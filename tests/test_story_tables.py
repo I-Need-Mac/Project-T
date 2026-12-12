@@ -101,6 +101,68 @@ class StoryTablesTest(unittest.TestCase):
                 self.assertEqual(loads[target]["Target1_type"], flag)
                 self.assertEqual(loads[target]["Target1_change_value"], "1")
 
+    def test_lab_playtime_and_endings(self):
+        """Random first playthroughs: 24 endings reachable, first-ending median near 120 minutes."""
+        times, hits = simulate(self, TABLES / "theLAB")
+        endings = self.table(TABLES / "theLAB", "Ending")
+        self.assertEqual(len(endings), 24)
+        self.assertEqual(set(hits), set(endings), sorted(set(endings) - set(hits)))
+        median = sorted(times)[len(times) // 2]
+        self.assertGreater(median, 110, median)
+        self.assertLess(median, 135, median)
+
+
+def simulate(case, folder, runs=3000, seed=7):
+    """Mirror mobile/src/story/engine.ts. Minutes = 500 chars/min + 1.5 s/scene + 3 s/multi-choice.
+    Each distinct text counts once per run, so loops and copied prose add nothing."""
+    import random
+    stories, loads, choices, items = [case.table(folder, n) for n in ("Story", "Story_load", "Choice", "Item_Definition")]
+    endings = case.table(folder, "Ending")
+    rng = random.Random(seed)
+
+    def meets(inv, kind, op, value):
+        if kind == "Null":
+            return False
+        amount, value = inv.get(kind, 0), int(value)
+        return amount > value if op == "More" else amount < value if op == "Less" else amount == value
+
+    times, hits = [], {}
+    for _ in range(runs):
+        node, inv, seen, seconds = "Story_0000", {}, set(), 0.0
+        for _ in range(3000):
+            if node in endings:
+                break
+            load = loads[node]
+            for n in ("1", "2"):
+                kind = load[f"Target{n}_type"]
+                if kind != "Null":
+                    amount = max(0, inv.get(kind, 0) + int(load[f"Target{n}_change_value"]))
+                    inv[kind] = min(amount, 1) if items[kind]["Item_type"] == "0" else amount
+            usable = []
+            for n in range(1, 5):
+                row = choices.get(load["choice_group_ID"] + str(n))
+                if row and (row["Choice_type"] == "Normal" or meets(inv, *(row["hidden_Choice_condition_" + k] for k in ("type", "Standard", "value")))):
+                    usable.append(row)
+            case.assertTrue(usable, node)
+            text = stories[node]["story"].replace("\\n", "")
+            if text not in seen:
+                seen.add(text)
+                seconds += len(text) / 500 * 60 + 1.5 + (3 if len(usable) > 1 else 0)
+            row = rng.choice(usable)
+            first = meets(inv, row["condition1_type"], row["condition1_standard"], row["condition1_value"])
+            second = meets(inv, row["condition2_type"], row["condition2_standard"], row["condition2_value"])
+            result = row[("fail_result", "Condition1_result", "Condition2_result", "And_result")[first + 2 * second]]
+            ticket = rng.randrange(100)
+            for kind, number, weight in re.findall(r"([RE])(\d+)_P(\d+)", result):
+                ticket -= int(weight)
+                if ticket < 0:
+                    node = ("Story_" if kind == "R" else "Ending_") + number
+                    break
+        case.assertIn(node, endings)
+        times.append(seconds / 60)
+        hits[node] = hits.get(node, 0) + 1
+    return times, hits
+
 
 if __name__ == "__main__":
     unittest.main()
