@@ -25,7 +25,7 @@ npm run typecheck
 npm run lint
 ```
 
-RYTA에서 원본 분기의 다음 장면이 아직 없는 세 곳은 수록분 종료로 표시합니다. the LAB은 저장소의 기존 CSV에 원고의 복도·창고·연구실·서고 장면과 별도 엔딩 탭을 연결한 편집본입니다. 원고에 미정으로 남은 경로에는 게임용 연결 조건을 적용했습니다.
+확장판은 RYTA의 오로라·로도드 숲·분수대 경로와 the LAB의 연구소 후반부를 포함하며 작품마다 결말이 24개입니다. 확장 장면을 고칠 때는 저장소 루트의 `manuscript/RYTA` 또는 `manuscript/theLAB`에서 해당 장을 수정하세요. 저장소 루트에서 해당 작품의 `python3 manuscript/RYTA/compile.py` 또는 `python3 manuscript/theLAB/compile.py`를 실행한 뒤 위의 모바일 변환과 검사를 진행합니다. RYTA 컴파일러는 Git 커밋 `e3a38676`의 표에서 시작하므로 RYTA CSV에만 직접 쓴 변경은 재생성할 때 사라집니다.
 
 [the LAB 원고](https://docs.google.com/spreadsheets/d/1j0eUjWVQxvgzUx2DrZRvJ8K4_h9K3V77tQY7sK3OEuo/edit)
 
