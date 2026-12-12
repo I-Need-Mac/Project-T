@@ -1,7 +1,7 @@
 # the LAB 확장 삽화 의뢰서
 
 원고: `manuscript/theLAB/ch03~ch09.txt` → 정본 CSV `Project-T/Assets/Resources/Table/theLAB/`.
-완성 파일은 `Project-T/Assets/Resources/Art/`에 넣고 `Resource.csv`의 `Illustration` 칸에 파일명을 적은 뒤 `manuscript/theLAB/compile.py`의 해당 `img=`도 같이 고쳐 주세요. (테스트는 Illustration에 적힌 파일이 실제로 있는지 검사하므로, 의뢰 컷은 지금 비워 두었습니다.)
+신규 필수 컷 22~33번은 장 원고의 `img=`, Unity의 Resource.csv, 모바일 앱에 연결했습니다. 34~37번은 선택 결말 컷 제안입니다.
 
 ## 공통 스타일 (기존 컷 기준)
 

@@ -1,5 +1,7 @@
 # 5장 · 조각
 
+!del Item Item_onyx
+
 == Item_pendant | kind=0 | show
 펜던트
 두 조각을 맞추자 둥근 펜던트가 되었다. 테두리에 두 개의 이름이 새겨져 있다.
