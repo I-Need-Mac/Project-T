@@ -1,0 +1,6 @@
+ending_ID,ending_text,ending_description,ending_type,ending_BG
+엔딩아이디,내용,설명,타입,배경
+string,string,string,int,string
+Ending_0001,다시 열린 문,선생님이 된 베스가 돌아왔다.,1,
+Ending_0002,반항 후 순종,연구소의 방으로 돌아왔다.,0,
+Ending_0003,긴급탈출,아이는 결심한 듯 벽 바깥으로 나아갔다.,1,

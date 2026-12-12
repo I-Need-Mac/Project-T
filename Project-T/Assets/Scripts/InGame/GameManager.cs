@@ -11,7 +11,7 @@ using Button = UnityEngine.UIElements.Button;
 
 public class GameManager : SingletonBehaviour<GameManager>
 {
-    public string gameFileName = "Test";
+
     public string gameStoryid = "Story_0000";
 
     private int timerInterval = 30;
@@ -19,9 +19,10 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     protected override void Awake()
     {
+        string gameFileName = SaveLoadManager.Instance.StoryFolder;
+        SoundManager.Instance.Init();
         StoryManager.Instance.SetStoryId(gameStoryid);
         StoryManager.Instance.StoryManagerInit(gameFileName);
-        InventoryManager.Instance.SetItemList(new Dictionary<string, Item>());
         InventoryManager.Instance.InventoryManagerInit(gameFileName);
         SoundManager.Instance.Clear();
     }
@@ -39,7 +40,8 @@ public class GameManager : SingletonBehaviour<GameManager>
         }
 
         StoryManager.Instance.StoryUpdate();
-        StartCoroutine("Save30Sec");
+        if (!SaveLoadManager.Instance.IsSaveData()) SaveLoadManager.Instance.SaveData();
+        StartCoroutine(Save30Sec());
     }
 
     IEnumerator Save30Sec()

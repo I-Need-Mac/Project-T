@@ -52,6 +52,7 @@ public class StoryManager : SingletonBehaviour<StoryManager>
             else
             {
                 InventoryManager.Instance.SettingMoney();
+                isSaveLoad = false;
             }
             outputChoices = new List<Dictionary<string, object>>();
 
@@ -84,28 +85,16 @@ public class StoryManager : SingletonBehaviour<StoryManager>
 
     private Dictionary<string, object>[] GetChoices(string choiceID)
     {
-        int countChoice = 0;
+        var choices = new List<Dictionary<string, object>>(4);
         for (int i = 1; i <= 4; i++)
-        {
-            if (choiceTable.ContainsKey(choiceID + i))
-            {
-                countChoice++;
-            }
-        }
-
-        Dictionary<string, object>[] Choices = new Dictionary<string, object>[countChoice];
-        for (int i = 1; i <= countChoice; i++)
-        {
-
-            Choices[i - 1] = choiceTable[choiceID + i];
-        }
-
-        return Choices;
+            if (choiceTable.TryGetValue(choiceID + i, out var row)) choices.Add(row);
+        return choices.ToArray();
     }
 
     public void SelectChoice(int btnNum)
     {
 
+        if (outputChoices == null || btnNum < 0 || btnNum >= outputChoices.Count) return;
         bool isCondition1 = InventoryManager.Instance.IsCondition((string)outputChoices[btnNum]["condition1_type"], (string)outputChoices[btnNum]["condition1_standard"], (string)outputChoices[btnNum]["condition1_value"]);
         bool isCondition2 = InventoryManager.Instance.IsCondition((string)outputChoices[btnNum]["condition2_type"], (string)outputChoices[btnNum]["condition2_standard"], (string)outputChoices[btnNum]["condition2_value"]);
 
@@ -132,6 +121,7 @@ public class StoryManager : SingletonBehaviour<StoryManager>
             }
         }
 
+        outputChoices = null;
         StoryUpdate();
     }
 
@@ -141,7 +131,7 @@ public class StoryManager : SingletonBehaviour<StoryManager>
 
         int randomNum = Random.Range(0, 100);
 
-        for (int i = 0; i < resultText.Length / 2; i++)
+        for (int i = 0; i < resultSplit.Length / 2; i++)
         {
             randomNum -= int.Parse(resultSplit[i * 2 + 1].Substring(1));
             if (randomNum < 0)
@@ -156,7 +146,7 @@ public class StoryManager : SingletonBehaviour<StoryManager>
                 }
             }
         }
-        return "오류";
+        throw new System.FormatException("잘못된 선택 결과: " + resultText);
     }
 
 }

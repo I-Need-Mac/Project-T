@@ -215,8 +215,8 @@ Choice_Story_03361,Choice_Story_0336,1,Normal,Null,Null,, \q그래서요.\q,Null
 Choice_Story_03381,Choice_Story_0338,1,Normal,Null,Null,, \q저보단 사장님께서 더 약아빠진 것 같은데.\q,Null,Null,,Null,Null,,,,,R0340_P100
 Choice_Story_03401,Choice_Story_0340,1,Normal,Null,Null,, \q거기다가 손님한테 같잖게 떠보기나 하고?\q,Null,Null,,Null,Null,,,,,R0342_P100
 Choice_Story_03421,Choice_Story_0342,1,Normal,Null,Null,, \q주는 것 없이 얻기만 하겠다는 식의 방법은 여기가 어떤 세상인지와 상관없이 통하지 않을 거에요.\q,Null,Null,,Null,Null,,,,,R0349_P100
-Choice_Story_03431,Choice_Story_0343,1,Normal,Null,Null,, \q그럼 전 할 얘기가 없는데.\q,Null,Null,,Null,Null,,,,,
-Choice_Story_03451,Choice_Story_0345,1,Normal,Null,Null,, \q그럼 까세요. 전 거기에 맞게 반응해 드릴 테니.\q,Null,Null,,Null,Null,,,,,
+Choice_Story_03431,Choice_Story_0343,1,Normal,Null,Null,, \q그럼 전 할 얘기가 없는데.\q,Null,Null,,Null,Null,,,,,R0345_P100
+Choice_Story_03451,Choice_Story_0345,1,Normal,Null,Null,, \q그럼 까세요. 전 거기에 맞게 반응해 드릴 테니.\q,Null,Null,,Null,Null,,,,,R0347_P100
 Choice_Story_03471,Choice_Story_0347,1,Normal,Null,Null,, \q주는 것 없이 얻기만 하겠다는 식의 방법은 여기가 어떤 세상인지와 상관없이 통하지 않을 거에요.\q,Null,Null,,Null,Null,,,,,R0349_P100
 Choice_Story_03491,Choice_Story_0349,1,Normal,Null,Null,, \q그게 제 매력이라.\q,Null,Null,,Null,Null,,,,,R0352_P100
 Choice_Story_03492,Choice_Story_0349,2,Normal,Null,Null,, \q다 아는 듯한 게 아니라 다 아는 거라고 생각해 주시죠?\q,Null,Null,,Null,Null,,,,,R0352_P100
@@ -1067,12 +1067,12 @@ Choice_Story_16472,Choice_Story_1647,2,Normal,Null,Null,, 빨간 모자의 시�
 Choice_Story_16473,Choice_Story_1647,3,Normal,Null,Null,, 사람이 가장 많은 곳.,Null,Null,,Null,Null,,,,,R1660_P100
 Choice_Story_16491,Choice_Story_1649,1,Normal,Null,Null,, 텔레비전 속?,Null,Null,,Null,Null,,,,,R1651_P100
 Choice_Story_16492,Choice_Story_1649,2,Normal,Null,Null,, 마법의 상점?,Null,Null,,Null,Null,,,,,R1654_P100
-Choice_Story_16511,Choice_Story_1651,1,Normal,Null,Null,, 사무실로 걸어간다. ,Null,Null,,Null,Null,,,,,
+Choice_Story_16511,Choice_Story_1651,1,Normal,Null,Null,, 사무실로 걸어간다. ,Null,Null,,Null,Null,,,,,E1701_P100
 Choice_Story_16541,Choice_Story_1654,1,Normal,Null,Null,, 어디로 가야 할까.,Null,Null,,Null,Null,,,,,R1656_P100
 Choice_Story_16561,Choice_Story_1656,1,Normal,Null,Null,, 빨간 모자의 시작.,Null,Null,,Null,Null,,,,,R1658_P100
 Choice_Story_16562,Choice_Story_1656,2,Normal,Null,Null,, 사람이 가장 많은 곳. ,Null,Null,,Null,Null,,,,,R1660_P100
-Choice_Story_16581,Choice_Story_1658,1,Normal,Null,Null,, 로도드 숲 앞에 도착한다.,Null,Null,,Null,Null,,,,,
-Choice_Story_16601,Choice_Story_1660,1,Normal,Null,Null,, 분수대에 도착한다.,Null,Null,,Null,Null,,,,,
+Choice_Story_16581,Choice_Story_1658,1,Normal,Null,Null,, 로도드 숲 앞에 도착한다.,Null,Null,,Null,Null,,,,,E1702_P100
+Choice_Story_16601,Choice_Story_1660,1,Normal,Null,Null,, 분수대에 도착한다.,Null,Null,,Null,Null,,,,,E1703_P100
 Choice_Story_16661,Choice_Story_1666,1,Normal,Null,Null,, 몇 시야.,Null,Null,,Null,Null,,,,,R1670_P100
 Choice_Story_16662,Choice_Story_1666,2,Normal,Null,Null,, 왜 안 오지?,Null,Null,,Null,Null,,,,,R1670_P100
 Choice_Story_16663,Choice_Story_1666,3,Normal,Null,Null,, 아직 11시 안 되긴 했으니까....,Null,Null,,Null,Null,,,,,R1670_P100
@@ -1087,9 +1087,10 @@ Choice_Story_16781,Choice_Story_1678,1,Normal,Null,Null,, \q어디에서 해야 
 Choice_Story_16801,Choice_Story_1680,1,Normal,Null,Null,, \q어디에서 해야 효과가 크려나.\q,Null,Null,,Null,Null,,,,,R1682_P100
 Choice_Story_16821,Choice_Story_1682,1,Normal,Null,Null,, 사람이 가장 많은 곳.,Null,Null,,Null,Null,,,,,R1684_P100
 Choice_Story_16822,Choice_Story_1682,2,Normal,Null,Null,, 사람들이 많이 보는 방송.,Null,Null,,Null,Null,,,,,R1687_P100
-Choice_Story_16841,Choice_Story_1684,1,Normal,Null,Null,,  분수대에 도착한다. ,Null,Null,,Null,Null,,,,,
+Choice_Story_16841,Choice_Story_1684,1,Normal,Null,Null,,  분수대에 도착한다. ,Null,Null,,Null,Null,,,,,E1703_P100
 Choice_Story_16871,Choice_Story_1687,1,Normal,Null,Null,, 김 사장.,Null,Null,,Null,Null,,,,,R1689_P100
 Choice_Story_16872,Choice_Story_1687,2,Normal,Null,Null,, 마법의 상점 사장.,Null,Null,,Null,Null,,,,,R1691_P100
-Choice_Story_16891,Choice_Story_1689,1,Normal,Null,Null,,  \q들어가시죠.\q,Null,Null,,Null,Null,,,,,
+Choice_Story_16891,Choice_Story_1689,1,Normal,Null,Null,,  \q들어가시죠.\q,Null,Null,,Null,Null,,,,,E1701_P100
 Choice_Story_16911,Choice_Story_1691,1,Normal,Null,Null,, \q'오로라'의 DJ 알아요?\q,Null,Null,,Null,Null,,,,,R1693_P100
-Choice_Story_16931,Choice_Story_1693,1,Normal,Null,Null,, 분수대에 도착한다.,Null,Null,,Null,Null,,,,,
+Choice_Story_16931,Choice_Story_1693,1,Normal,Null,Null,, 분수대에 도착한다.,Null,Null,,Null,Null,,,,,E1703_P100
+Choice_Story_09691,Choice_Story_0969,1,Normal,Null,Null,,이야기를 마저 듣는다,Null,Null,,Null,Null,,,,,R0970_P100

@@ -65,6 +65,7 @@ public class CSVReader
 
             for (int i = 3; i < lines.Length; i++)
             {
+                if (string.IsNullOrWhiteSpace(lines[i])) continue;
                 string[] val = Regex.Split(lines[i], SPLIT_RE);
 
                 Dictionary<string, object> _dataList = new Dictionary<string, object>();

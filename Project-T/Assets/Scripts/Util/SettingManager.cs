@@ -17,10 +17,10 @@ public class SettingData
     
     public SettingData()
     {
-        MASTER_SOUND = 50;
-        BGM_SOUND = 50;
-        SFX_SOUND = 50;
-        VOCIE_SOUND = 50;
+        MASTER_SOUND = 10;
+        BGM_SOUND = 10;
+        SFX_SOUND = 10;
+        VOCIE_SOUND = 10;
     }
 
     public void SetStting(string a, int b)
@@ -111,7 +111,7 @@ public class SettingManager : SingleTon<SettingManager>
 
 
     public int GetSettingValue(string target) {
-        return settingData.GetSetting(target);
+        return Mathf.Clamp(settingData.GetSetting(target), 0, 10);
         
     }
     public void SetSettingValue(string target, int value)

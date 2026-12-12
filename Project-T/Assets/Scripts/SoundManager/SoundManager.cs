@@ -48,6 +48,7 @@ public class SoundManager : SingleTon<SoundManager>
         }
         // 효과음 Dictionary 비우기
         _audioClips.Clear();
+        curentBGMPath = null;
     }
 
     public void SetVolume(string type, int volume)

@@ -66,10 +66,9 @@ public class SettingUITK : MonoBehaviour
 
     public void GotoCheat(ClickEvent evt)
     {
-        if (_cheatInput.value.Contains("Story_"))
+        if (SaveLoadManager.Instance.cheatData(_cheatInput.value ?? ""))
         {
-            SaveLoadManager.Instance.cheatData(_cheatInput.value);
-            SceneManager.LoadScene("Loading");
+            LoadManager.LoadScene("Playing");
         }
     }
 

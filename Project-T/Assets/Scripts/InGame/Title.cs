@@ -11,13 +11,13 @@ public class Title : SingletonBehaviour<Title>
     public VisualElement _newGameBtn;
     public VisualElement _storeBtn;
     public VisualElement _settingBtn;
-    private void Awake()
+    protected override void Awake()
     {
         var root = GetComponent<UIDocument>().rootVisualElement;
 
         _loadGameBtn = root.Q<VisualElement>("loadGameBtn");
         _newGameBtn = root.Q<VisualElement>("newGameBtn");
-        _storeBtn = root.Q<VisualElement>("storeBtn;");
+        _storeBtn = root.Q<VisualElement>("storeBtn");
         _settingBtn = root.Q<VisualElement>("settingBtn");
 
         _loadGameBtn.RegisterCallback<ClickEvent>(LoadGame);
@@ -28,20 +28,25 @@ public class Title : SingletonBehaviour<Title>
         SoundManager.Instance.Init();
         SoundManager.Instance.Clear();
 
-        if (SaveLoadManager.Instance.IsSaveData())
-        {
-            _loadGameBtn.style.display = DisplayStyle.Flex;
-            _newGameBtn.RemoveFromClassList("titleTopBtn");
-            _newGameBtn.AddToClassList("titleBtn");
-            
-        }
-        else
-        {
-            _loadGameBtn.style.display = DisplayStyle.None;
-            _newGameBtn.RemoveFromClassList("titleBtn");
-            _newGameBtn.AddToClassList("titleTopBtn");
-        }
+        var picker = root.Q<DropdownField>("storyPicker");
+        picker.choices = new List<string> { "RYTA", "the LAB" };
+        if (SaveLoadManager.Instance.HasLegacySave)
+            picker.choices.Add("기존 테스트 저장");
+        picker.index = picker.choices.IndexOf(SaveLoadManager.Instance.SelectedTitle);
+        if (picker.index < 0) picker.index = 0;
+        picker.RegisterValueChangedCallback(change => SelectStory(change.newValue));
+        SelectStory(picker.value);
+    }
 
+    private void SelectStory(string title)
+    {
+        SaveLoadManager.Instance.SelectStory(title);
+        bool hasSave = SaveLoadManager.Instance.IsSaveData();
+        _loadGameBtn.style.display = hasSave ? DisplayStyle.Flex : DisplayStyle.None;
+        _newGameBtn.style.display = title == "기존 테스트 저장" ? DisplayStyle.None : DisplayStyle.Flex;
+        _newGameBtn.SetEnabled(!hasSave);
+        _newGameBtn.EnableInClassList("titleTopBtn", !hasSave);
+        _newGameBtn.EnableInClassList("titleBtn", hasSave);
     }
 
     private void Start()

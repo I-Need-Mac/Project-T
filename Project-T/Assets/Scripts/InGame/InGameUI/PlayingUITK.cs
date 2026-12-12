@@ -122,10 +122,11 @@ public class PlayingUITK : MonoBehaviour
         // 엔딩 화면 버튼
         _goodendBtn[0].RegisterCallback<ClickEvent>(GotoNewStart);
         _goodendBtn[1].RegisterCallback<ClickEvent>(GotoTitle);
-        _goodendBtn[2].RegisterCallback<ClickEvent>(Nothing);
+        _goodendBtn[2].RegisterCallback<ClickEvent>(GotoTitle);
 
         _badendBtn[0].RegisterCallback<ClickEvent>(GotoLastSave);
-        _badendBtn[1].RegisterCallback<ClickEvent>(Nothing);
+        _badendBtn[1].text = "메인화면으로";
+        _badendBtn[1].RegisterCallback<ClickEvent>(GotoTitle);
         _badendBtn[2].RegisterCallback<ClickEvent>(GotoNewStart);
     }
 
@@ -144,15 +145,10 @@ public class PlayingUITK : MonoBehaviour
         SaveLoadManager.Instance.ResetData();
         LoadManager.LoadScene("Title");
     }
-    public void Nothing(ClickEvent evt)
-    {
-        DebugManager.Instance.PrintDebug("아직 개발 안됨.");
-    }
-
     public void EndingSetting(Dictionary<string, object> ending)
     {
         _endingMainText.text = ending["ending_text"].ToString();
-        _endingSubText.text = ending["ending_description"].ToString();
+        _endingSubText.text = ending["ending_description"].ToString().Replace("\\n", "\n").Replace("\\c", ",").Replace("\\q", "\"");
 
         string path = ending["ending_BG"].ToString();
         if (!string.Equals(path, ""))
@@ -167,9 +163,9 @@ public class PlayingUITK : MonoBehaviour
         }
         else
         {
-           _endingIcon.AddToClassList("goodend-trigger");
-            _goodendContainer.style.display = DisplayStyle.None;
-            _badendContainer.style.display = DisplayStyle.Flex;
+            _endingIcon.AddToClassList("goodend-trigger");
+            _goodendContainer.style.display = DisplayStyle.Flex;
+            _badendContainer.style.display = DisplayStyle.None;
         }
 
         _endingBG.AddToClassList("Scenepopup");

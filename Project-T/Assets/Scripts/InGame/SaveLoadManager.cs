@@ -24,24 +24,39 @@ public class SaveLoadManager : SingleTon<SaveLoadManager>
 
     private SaveData saveData = new SaveData();
 
-    private string SAVE_DATA_DIRECTORY;  // 저장할 폴더 경로
-    private string SAVE_FILENAME = "SaveFile.save"; // 파일 이름
-    private string SAVE_PATH;
+    private readonly string directory = Path.Combine(Application.persistentDataPath, "SAVE");
+    public string StoryFolder { get; private set; }
+    public string SelectedTitle => StoryFolder == "Test" ? "기존 테스트 저장" : StoryFolder == "theLAB" ? "the LAB" : "RYTA";
+    private string SavePath => Path.Combine(directory, StoryFolder == "Test" ? "SaveFile.save" : StoryFolder + ".json");
+    public bool HasLegacySave => File.Exists(Path.Combine(directory, "SaveFile.save"));
 
     public SaveLoadManager()
     {
-        SAVE_DATA_DIRECTORY = Path.Combine(Application.persistentDataPath, "SAVE");
+        Directory.CreateDirectory(directory);
+        SelectStory(PlayerPrefs.GetString("story.title", HasLegacySave ? "기존 테스트 저장" : "RYTA"));
+    }
 
-        if (!Directory.Exists(SAVE_DATA_DIRECTORY)) // 해당 경로가 존재하지 않는다면
-            Directory.CreateDirectory(SAVE_DATA_DIRECTORY); // 폴더 생성(경로 생성)
+    public void SelectStory(string title)
+    {
+        StoryFolder = title == "the LAB" ? "theLAB" : title == "기존 테스트 저장" && HasLegacySave ? "Test" : "RYTA";
+        PlayerPrefs.SetString("story.title", SelectedTitle);
+    }
 
-        SAVE_PATH = Path.Combine(SAVE_DATA_DIRECTORY, SAVE_FILENAME);
+    private void WriteSave()
+    {
+        string temporary = SavePath + ".tmp";
+        if (StoryFolder == "Test")
+        {
+            using (var stream = File.Create(temporary)) new BinaryFormatter().Serialize(stream, saveData);
+        }
+        else File.WriteAllText(temporary, JsonUtility.ToJson(saveData));
+        if (File.Exists(SavePath)) File.Replace(temporary, SavePath, null);
+        else File.Move(temporary, SavePath);
     }
 
     public void SaveData()
     {
-        BinaryFormatter formatter = new BinaryFormatter();
-
+        if (StoryManager.Instance.curStoryId == null || !StoryManager.Instance.curStoryId.StartsWith("Story_")) return;
         saveData.saveId = StoryManager.Instance.curStoryId;
 
         saveData.saveInvenItemid = new List<string>();
@@ -56,22 +71,20 @@ public class SaveLoadManager : SingleTon<SaveLoadManager>
 
         saveData.saveBGM = SoundManager.Instance.GetCurentBGM();
 
-        FileStream stream = new FileStream(SAVE_PATH, FileMode.Create);
-        formatter.Serialize(stream, saveData);
-        stream.Close();
+        WriteSave();
 
     }
 
     public void LoadData()
     {
-        if (File.Exists(SAVE_PATH))
+        if (File.Exists(SavePath))
         {
             // 전체 읽어오기
-            BinaryFormatter formatter = new BinaryFormatter();
-            FileStream stream = new FileStream(SAVE_PATH, FileMode.Open);
-
-            saveData = formatter.Deserialize(stream) as SaveData;
-            stream.Close();
+            if (StoryFolder == "Test")
+            {
+                using (var stream = File.OpenRead(SavePath)) saveData = (SaveData)new BinaryFormatter().Deserialize(stream);
+            }
+            else saveData = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
 
             StoryManager.Instance.curStoryId = saveData.saveId;
 
@@ -88,20 +101,19 @@ public class SaveLoadManager : SingleTon<SaveLoadManager>
     
     public bool IsSaveData()
     {
-        return File.Exists(SAVE_PATH);
+        return File.Exists(SavePath);
     }
     public void ResetData()
     {
-        if (File.Exists(SAVE_PATH))
+        if (File.Exists(SavePath))
         {
-            File.Delete(SAVE_PATH);
+            File.Delete(SavePath);
         }
     }
 
-    public void cheatData(string storyID)
+    public bool cheatData(string storyID)
     {
-        BinaryFormatter formatter = new BinaryFormatter();
-
+        if (!CSVReader.Read(StoryFolder + "/Story").ContainsKey(storyID)) return false;
         saveData.saveId = storyID;
 
         saveData.saveInvenItemid = new List<string>();
@@ -111,9 +123,8 @@ public class SaveLoadManager : SingleTon<SaveLoadManager>
 
         // 최종 전체 저장
 
-        FileStream stream = new FileStream(SAVE_PATH, FileMode.Create);
-        formatter.Serialize(stream, saveData);
-        stream.Close();
+        WriteSave();
+        return true;
 
     }
 }

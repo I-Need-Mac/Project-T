@@ -206,34 +206,10 @@ public class InventoryManager : SingletonBehaviour<InventoryManager>
             }
             else if (itemType == 3)
             {
-                int result = 1111;
-                switch (value)
-                {
-                    case "-1000":
-                        if (itemList[itemid].Data.amount / 1000 == 1)
-                        {
-                            result = itemList[itemid].Data.amount + int.Parse(value);
-                        }
-                        break;
-                    case "-100":
-                        if ((itemList[itemid].Data.amount % 1000) / 100 == 1)
-                        {
-                            result = itemList[itemid].Data.amount + int.Parse(value);
-                        }
-                        break;
-                    case "-10":
-                        if ((itemList[itemid].Data.amount % 100) / 10 == 1)
-                        {
-                            result = itemList[itemid].Data.amount + int.Parse(value);
-                        }
-                        break;
-                    case "-1":
-                        if ((itemList[itemid].Data.amount % 10) / 1 == 1)
-                        {
-                            result = itemList[itemid].Data.amount + int.Parse(value);
-                        }
-                        break;
-                }
+                int change = int.Parse(value);
+                int result = itemList[itemid].Data.amount;
+                if (change == 9) result = 1111;
+                else if (change < 0 && (result / -change) % 10 == 1) result += change;
                 itemList[itemid].Data.SetAmount(result);
                 //DebugManager.Instance.PrintDebug(itemList[itemid].Data.amount);
             }

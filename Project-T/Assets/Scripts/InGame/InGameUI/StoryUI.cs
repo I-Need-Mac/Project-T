@@ -22,7 +22,7 @@ public class StoryUI : MonoBehaviour, IPointerClickHandler
         float contentHeight = contentRect.rect.height;
 
         // 스크롤 영역의 높이를 가져옴
-        float scrollHeight = 749f;
+        float scrollHeight = scrollRect.viewport.rect.height;
 
         // 만약 스크롤 뷰의 높이가 컨텐츠 높이보다 작을 경우 스크롤이 필요 없으므로 리턴
         if (scrollHeight >= contentHeight) {
