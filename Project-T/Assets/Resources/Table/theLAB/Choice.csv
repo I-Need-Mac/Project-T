@@ -282,8 +282,21 @@ Choice_Story_03601,Choice_Story_0360,1,Normal,Null,Null,,'아이'에게 전임�
 Choice_Story_03602,Choice_Story_0360,2,Normal,Null,Null,,지금은 쉬게 둔다,Null,Null,,Null,Null,,,,,R0364_P100
 Choice_Story_03631,Choice_Story_0363,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0365_P100
 Choice_Story_03641,Choice_Story_0364,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0365_P100
-Choice_Story_03651,Choice_Story_0365,1,Normal,Null,Null,,밤을 기다린다,Null,Null,,Null,Null,,,,,R0400_P100
+Choice_Story_03651,Choice_Story_0365,1,Normal,Null,Null,,밤을 기다린다,Null,Null,,Null,Null,,,,,R0370_P100
 Choice_Story_07801,Choice_Story_0780,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0020_P100
+Choice_Story_03701,Choice_Story_0370,1,Normal,Null,Null,,처음부터 차근차근 배워본다,Null,Null,,Null,Null,,,,,R0371_P100
+Choice_Story_03702,Choice_Story_0370,2,Normal,Null,Null,,문 위의 글자가 무슨 뜻인지부터 묻는다,Null,Null,,Null,Null,,,,,R0372_P100
+Choice_Story_03711,Choice_Story_0371,1,Normal,Null,Null,,계속 배운다,Null,Null,,Null,Null,,,,,R0373_P100
+Choice_Story_03721,Choice_Story_0372,1,Normal,Null,Null,,계속 배운다,Null,Null,,Null,Null,,,,,R0373_P100
+Choice_Story_03731,Choice_Story_0373,1,Normal,Null,Null,,떠오르는 것을 말해준다,Null,Null,,Null,Null,,,,,R0374_P100
+Choice_Story_03732,Choice_Story_0373,2,Normal,Null,Null,,모르겠다고 한다,Null,Null,,Null,Null,,,,,R0375_P100
+Choice_Story_03741,Choice_Story_0374,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0376_P100
+Choice_Story_03751,Choice_Story_0375,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0376_P100
+Choice_Story_03761,Choice_Story_0376,1,Normal,Null,Null,,환풍구에 귀를 대보자고 한다,Null,Null,,Null,Null,,,,,R0377_P100
+Choice_Story_03762,Choice_Story_0376,2,Normal,Null,Null,,못 들은 척하자고 한다,Null,Null,,Null,Null,,,,,R0378_P100
+Choice_Story_03771,Choice_Story_0377,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0379_P100
+Choice_Story_03781,Choice_Story_0378,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0379_P100
+Choice_Story_03791,Choice_Story_0379,1,Normal,Null,Null,,문을 연다,Null,Null,,Null,Null,,,,,R0400_P100
 Choice_Story_04001,Choice_Story_0400,1,Normal,Null,Null,,창고 문을 연다,Null,Null,,Null,Null,,,,,R0401_P100
 Choice_Story_04011,Choice_Story_0401,1,Hidden,Item_fragment,More,0,'아이'에게 조각을 꺼내게 한다,Null,Null,,Null,Null,,,,,R0403_P100
 Choice_Story_04012,Choice_Story_0401,2,Hidden,Item_fragment,Less,1,무슨 조각인지 모른다고 한다,Null,Null,,Null,Null,,,,,R0402_P100
@@ -317,8 +330,18 @@ Choice_Story_04221,Choice_Story_0422,1,Normal,Null,Null,,'아이'를 대신해 �
 Choice_Story_04222,Choice_Story_0422,2,Normal,Null,Null,,'아이'가 스스로 말하게 둔다,Null,Null,,Null,Null,,,,,R0424_P100
 Choice_Story_04231,Choice_Story_0423,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0425_P100
 Choice_Story_04241,Choice_Story_0424,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0425_P100
-Choice_Story_04251,Choice_Story_0425,1,Normal,Null,Null,,아침을 기다린다,Null,Null,,Null,Null,,,,,R0450_P100
+Choice_Story_04251,Choice_Story_0425,1,Normal,Null,Null,,아침을 기다린다,Null,Null,,Null,Null,,,,,R0430_P100
 Choice_Story_07811,Choice_Story_0781,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0013_P100
+Choice_Story_04301,Choice_Story_0430,1,Normal,Null,Null,,함께 소리를 따라가 보자고 한다,Null,Null,,Null,Null,,,,,R0431_P100
+Choice_Story_04302,Choice_Story_0430,2,Normal,Null,Null,,내가 혼자 먼저 다녀오겠다고 한다,Null,Null,,Null,Null,,,,,R0432_P100
+Choice_Story_04311,Choice_Story_0431,1,Normal,Null,Null,,문틈을 들여다본다,Null,Null,,Null,Null,,,,,R0433_P100
+Choice_Story_04321,Choice_Story_0432,1,Normal,Null,Null,,방으로 돌아가 전한다,Null,Null,,Null,Null,,,,,R0434_P100
+Choice_Story_04341,Choice_Story_0434,1,Normal,Null,Null,,앰버와 눈이 마주친다,Null,Null,,Null,Null,,,,,R0436_P100
+Choice_Story_04331,Choice_Story_0433,1,Normal,Null,Null,,아기에게 말을 걸어본다,Null,Null,,Null,Null,,,,,R0435_P100
+Choice_Story_04332,Choice_Story_0433,2,Normal,Null,Null,,'아이'와 함께 가만히 있는다,Null,Null,,Null,Null,,,,,R0436_P100
+Choice_Story_04351,Choice_Story_0435,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0437_P100
+Choice_Story_04361,Choice_Story_0436,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0437_P100
+Choice_Story_04371,Choice_Story_0437,1,Normal,Null,Null,,문 쪽을 본다,Null,Null,,Null,Null,,,,,R0450_P100
 Choice_Story_04501,Choice_Story_0450,1,Normal,Null,Null,,따라가 보자고 한다,Null,Null,,Null,Null,,,,,R0451_P100
 Choice_Story_04502,Choice_Story_0450,2,Normal,Null,Null,,조심하자고 한다,Null,Null,,Null,Null,,,,,R0452_P100
 Choice_Story_04511,Choice_Story_0451,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0453_P100
@@ -344,8 +367,21 @@ Choice_Story_04661,Choice_Story_0466,1,Normal,Null,Null,,계속,Null,Null,,Null,
 Choice_Story_04671,Choice_Story_0467,1,Normal,Null,Null,,스노우를 마주한다,Null,Null,,Null,Null,,,,,R0468_P100
 Choice_Story_04681,Choice_Story_0468,1,Normal,Null,Null,,'아이'가 대꾸하게 둔다,Null,Null,,Null,Null,,,,,R0469_P100
 Choice_Story_04682,Choice_Story_0468,2,Normal,Null,Null,,지금은 침묵하자고 한다,Null,Null,,Null,Null,,,,,R0470_P100
-Choice_Story_04691,Choice_Story_0469,1,Normal,Null,Null,,방으로 돌아간다,Null,Null,,Null,Null,,,,,R0500_P100
-Choice_Story_04701,Choice_Story_0470,1,Normal,Null,Null,,밤이 온다,Null,Null,,Null,Null,,,,,R0500_P100
+Choice_Story_04691,Choice_Story_0469,1,Normal,Null,Null,,방으로 돌아간다,Null,Null,,Null,Null,,,,,R0480_P100
+Choice_Story_04701,Choice_Story_0470,1,Normal,Null,Null,,밤이 온다,Null,Null,,Null,Null,,,,,R0480_P100
+Choice_Story_04801,Choice_Story_0480,1,Normal,Null,Null,,환풍구 아래에서 귀를 기울이자고 한다,Null,Null,,Null,Null,,,,,R0481_P100
+Choice_Story_04802,Choice_Story_0480,2,Normal,Null,Null,,큐브를 돌리며 못 들은 척하자고 한다,Null,Null,,Null,Null,,,,,R0482_P100
+Choice_Story_04811,Choice_Story_0481,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0483_P100
+Choice_Story_04821,Choice_Story_0482,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0483_P100
+Choice_Story_04831,Choice_Story_0483,1,Hidden,Item_phone,More,0,틸에게 전화를 걸어보자고 한다,Null,Null,,Null,Null,,,,,R0484_P100
+Choice_Story_04832,Choice_Story_0483,2,Normal,Null,Null,,지금은 아무것도 하지 말자고 한다,Null,Null,,Null,Null,,,,,R0485_P100
+Choice_Story_04841,Choice_Story_0484,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0486_P100
+Choice_Story_04851,Choice_Story_0485,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0486_P100
+Choice_Story_04861,Choice_Story_0486,1,Normal,Null,Null,,엄마에 대해 더 물어보게 한다,Null,Null,,Null,Null,,,,,R0487_P100
+Choice_Story_04862,Choice_Story_0486,2,Normal,Null,Null,,낮에 들은 자장가를 흥얼거리게 한다,Null,Null,,Null,Null,,,,,R0488_P100
+Choice_Story_04871,Choice_Story_0487,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0489_P100
+Choice_Story_04881,Choice_Story_0488,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0489_P100
+Choice_Story_04891,Choice_Story_0489,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0500_P100
 Choice_Story_05001,Choice_Story_0500,1,Normal,Null,Null,,소리를 따라가 보자고 한다,Null,Null,,Null,Null,,,,,R0501_P100
 Choice_Story_05002,Choice_Story_0500,2,Normal,Null,Null,,오늘은 자자고 한다,Null,Null,,Null,Null,,,,,R0502_P100
 Choice_Story_05021,Choice_Story_0502,1,Normal,Null,Null,,내일도 여기 있을 거라고 대답한다,Null,Null,,Null,Null,,,,,R0503_P100
@@ -368,9 +404,22 @@ Choice_Story_05121,Choice_Story_0512,1,Normal,Null,Null,,계속,Null,Null,,Null,
 Choice_Story_05131,Choice_Story_0513,1,Normal,Null,Null,,담요를 걷는다,Null,Null,,Null,Null,,,,,R0514_P100
 Choice_Story_05141,Choice_Story_0514,1,Normal,Null,Null,,반드시 같이 나가자고 한다,Null,Null,,Null,Null,,,,,R0515_P100
 Choice_Story_05142,Choice_Story_0514,2,Normal,Null,Null,,지금은 숨죽이고 기회를 보자고 한다,Null,Null,,Null,Null,,,,,R0516_P100
-Choice_Story_05151,Choice_Story_0515,1,Normal,Null,Null,,마지막 하루가 밝는다,Null,Null,,Null,Null,,,,,R0550_P100
-Choice_Story_05161,Choice_Story_0516,1,Normal,Null,Null,,마지막 하루가 밝는다,Null,Null,,Null,Null,,,,,R0550_P100
+Choice_Story_05151,Choice_Story_0515,1,Normal,Null,Null,,마지막 하루가 밝는다,Null,Null,,Null,Null,,,,,R0520_P100
+Choice_Story_05161,Choice_Story_0516,1,Normal,Null,Null,,마지막 하루가 밝는다,Null,Null,,Null,Null,,,,,R0520_P100
 Choice_Story_07831,Choice_Story_0783,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0010_P100
+Choice_Story_05201,Choice_Story_0520,1,Normal,Null,Null,,누구에게 쓰고 싶은지 묻는다,Null,Null,,Null,Null,,,,,R0521_P100
+Choice_Story_05202,Choice_Story_0520,2,Normal,Null,Null,,아무 말 없이 지켜본다,Null,Null,,Null,Null,,,,,R0522_P100
+Choice_Story_05211,Choice_Story_0521,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0523_P100
+Choice_Story_05221,Choice_Story_0522,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0523_P100
+Choice_Story_05231,Choice_Story_0523,1,Normal,Null,Null,,끝까지 혼자 연필을 쥐어본다,Null,Null,,Null,Null,,,,,R0524_P100
+Choice_Story_05232,Choice_Story_0523,2,Normal,Null,Null,,첫날처럼 '아이'의 손을 빌린다,Null,Null,,Null,Null,,,,,R0525_P100
+Choice_Story_05241,Choice_Story_0524,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0526_P100
+Choice_Story_05251,Choice_Story_0525,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0526_P100
+Choice_Story_05261,Choice_Story_0526,1,Normal,Null,Null,,탁자 위의 조화에게 인사하게 한다,Null,Null,,Null,Null,,,,,R0527_P100
+Choice_Story_05262,Choice_Story_0526,2,Normal,Null,Null,,문 위의 글자에게 인사하게 한다,Null,Null,,Null,Null,,,,,R0528_P100
+Choice_Story_05271,Choice_Story_0527,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0529_P100
+Choice_Story_05281,Choice_Story_0528,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0529_P100
+Choice_Story_05291,Choice_Story_0529,1,Normal,Null,Null,,아침을 맞는다,Null,Null,,Null,Null,,,,,R0550_P100
 Choice_Story_05501,Choice_Story_0550,1,Normal,Null,Null,,앰버에게 도움을 청하게 한다,Null,Null,,Null,Null,,,,,R0551_P100
 Choice_Story_05502,Choice_Story_0550,2,Normal,Null,Null,,아무 말 없이 보내자고 한다,Null,Null,,Null,Null,,,,,R0552_P100
 Choice_Story_05511,Choice_Story_0551,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0553_P100
@@ -378,12 +427,12 @@ Choice_Story_05521,Choice_Story_0552,1,Normal,Null,Null,,계속,Null,Null,,Null,
 Choice_Story_05531,Choice_Story_0553,1,Normal,Null,Null,,창고 근처 소화전에서 호스를 꺼내두자,Null,Null,,Null,Null,,,,,R0554_P100
 Choice_Story_05532,Choice_Story_0553,2,Normal,Null,Null,,스노우의 연구실에 숨어들어 보자,Null,Null,,Null,Null,,,,,R0556_P100
 Choice_Story_05533,Choice_Story_0553,3,Hidden,Item_phone,More,0,틸에게 전화를 걸자,Null,Null,,Null,Null,,,,,R0558_P100
-Choice_Story_05541,Choice_Story_0554,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0560_P100
+Choice_Story_05541,Choice_Story_0554,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0570_P100
 Choice_Story_05561,Choice_Story_0556,1,Normal,Null,Null,,서랍 속 카드를 꺼내게 한다,Null,Null,,Null,Null,,,,,R0557_P100
 Choice_Story_05562,Choice_Story_0556,2,Normal,Null,Null,,가죽 일지를 읽어보게 한다,Null,Null,,Null,Null,,,,,R0559_P100
-Choice_Story_05571,Choice_Story_0557,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0560_P100
-Choice_Story_05591,Choice_Story_0559,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0560_P100
-Choice_Story_05581,Choice_Story_0558,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0560_P100
+Choice_Story_05571,Choice_Story_0557,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0570_P100
+Choice_Story_05591,Choice_Story_0559,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0570_P100
+Choice_Story_05581,Choice_Story_0558,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0570_P100
 Choice_Story_05601,Choice_Story_0560,1,Normal,Null,Null,,숨을 깊게 쉰다,Null,Null,,Null,Null,,,,,R0561_P100
 Choice_Story_05611,Choice_Story_0561,1,Normal,Null,Null,,온몸으로 저항하게 한다,Null,Null,,Null,Null,,,,,R0562_P100
 Choice_Story_05612,Choice_Story_0561,2,Normal,Null,Null,,시간을 끌게 한다 (질문을 던지게 한다),Null,Null,,Null,Null,,,,,R0563_P100
@@ -392,6 +441,11 @@ Choice_Story_05631,Choice_Story_0563,1,Normal,Null,Null,,계속,Null,Null,,Null,
 Choice_Story_05641,Choice_Story_0564,1,Normal,Null,Null,,복도로 뛰쳐나간다,Null,Null,,Null,Null,,,,,R0565_P100
 Choice_Story_05651,Choice_Story_0565,1,Normal,Null,Null,,어디로 갈지 정한다,Null,Null,,Null,Null,,,,,R0600_P100
 Choice_Story_07841,Choice_Story_0784,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0004_P100
+Choice_Story_05701,Choice_Story_0570,1,Normal,Null,Null,,'아이'에게 도토리 이야기를 해주게 한다,Null,Null,,Null,Null,,,,,R0571_P100
+Choice_Story_05702,Choice_Story_0570,2,Normal,Null,Null,,'아이'에게 자장가를 불러주게 한다,Null,Null,,Null,Null,,,,,R0572_P100
+Choice_Story_05711,Choice_Story_0571,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0573_P100
+Choice_Story_05721,Choice_Story_0572,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0573_P100
+Choice_Story_05731,Choice_Story_0573,1,Normal,Null,Null,,하얀 방으로 돌아간다,Null,Null,,Null,Null,,,,,R0560_P100
 Choice_Story_06001,Choice_Story_0600,1,Hidden,Item_card,More,0,출입증을 들고 정문으로 간다,Null,Null,,Null,Null,,,,,R0610_P100
 Choice_Story_06002,Choice_Story_0600,2,Normal,Null,Null,,옥상 온실로 올라간다,Null,Null,,Null,Null,,,,,R0630_P100
 Choice_Story_06003,Choice_Story_0600,3,Hidden,Item_glasses,More,0,깨진 안경을 쓰고 2층 복도로 간다,Null,Null,,Null,Null,,,,,R0650_P100
@@ -421,9 +475,9 @@ Choice_Story_06341,Choice_Story_0634,1,Normal,Null,Null,,엔딩 보기,Null,Null
 Choice_Story_06351,Choice_Story_0635,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0021_P100
 Choice_Story_06331,Choice_Story_0633,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0008_P100
 Choice_Story_06501,Choice_Story_0650,1,Normal,Null,Null,,벽을 살핀다,Null,Null,,Null,Null,,,,,R0233_P100
-Choice_Story_02331,Choice_Story_0233,1,Normal,Null,Null,,위험하니 돌아가자,Null,Null,,Null,Null,,,,,R0651_P100
+Choice_Story_02331,Choice_Story_0233,1,Normal,Null,Null,,위험하니 돌아가자,Item_escape,More,0,Null,Null,,,R0651_P100,,R0218_P100
 Choice_Story_02332,Choice_Story_0233,2,Hidden,Item_hose,More,0,다른 출구를 찾는다,Null,Null,,Null,Null,,,,,R0657_P100
-Choice_Story_02333,Choice_Story_0233,3,Hidden,Item_hose,Less,1,내려갈 것을 찾으러 간다,Null,Null,,Null,Null,,,,,R0652_P100
+Choice_Story_02333,Choice_Story_0233,3,Hidden,Item_escape,More,0,내려갈 것을 찾으러 간다,Item_hose,More,0,Null,Null,,,R0657_P100,,R0652_P100
 Choice_Story_06571,Choice_Story_0657,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0234_P100
 Choice_Story_06511,Choice_Story_0651,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0014_P100
 Choice_Story_06521,Choice_Story_0652,1,Normal,Null,Null,,계속,Item_name,More,0,Item_secret,More,0,R0656_P100,R0655_P100,R0654_P100,R0654_P100
