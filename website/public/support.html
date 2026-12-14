@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>고객지원 — 문장사이</title>
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="/">문장사이</a>
+    <nav aria-label="주 메뉴"><a href="/#stories">작품</a><a href="/support" aria-current="page">고객지원</a></nav>
+  </header>
+  <main id="main" class="document wrap">
+    <h1>고객지원</h1>
+    <p class="intro">작품 내려받기, 구매 복원, 앱 이용에 도움이 필요하신가요?</p>
+    <section class="faq" aria-labelledby="faq">
+      <h2 id="faq">자주 묻는 질문</h2>
+      <details><summary>구매한 작품을 다시 읽으려면 어떻게 하나요?</summary><p>처음 구매한 스토어 계정으로 로그인한 뒤 앱에서 구매 복원을 실행하고 작품을 다시 내려받으세요. 다른 기기의 읽기 진행 기록은 복원되지 않습니다.</p></details>
+      <details><summary>환불은 어디에서 요청하나요?</summary><p>결제한 스토어에서 신청할 수 있습니다. <a href="https://support.apple.com/ko-kr/118223">Apple 환불 안내</a> · <a href="https://support.google.com/googleplay/answer/2479637?hl=ko">Google Play 환불 안내</a></p></details>
+    </section>
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">이메일 문의</h2>
+      <p>메일에 이용 중인 작품, 기기 종류, 문제가 발생한 화면을 적어 주세요. 비밀번호와 결제수단 정보는 보내지 마세요.</p>
+      <div class="consent">
+        <h3 id="consent-title">문의 처리를 위한 개인정보 수집·이용 동의</h3>
+        <dl id="consent-details">
+          <dt>수집 항목</dt><dd>발신 이메일 주소와 문의 본문</dd>
+          <dt>이용 목적</dt><dd>문의 확인, 답변, 문제 해결</dd>
+          <dt>보유 기간</dt><dd>문의 처리가 끝날 때까지. 법령에 따라 보관해야 하는 경우 해당 기간 동안 보관합니다.</dd>
+          <dt>동의 거부</dt><dd>동의를 거부할 수 있습니다. 거부하면 이메일 문의를 이용하기 어려울 수 있으며 앱과 웹사이트 이용은 계속할 수 있습니다.</dd>
+        </dl>
+        <p><a href="/privacy#contact-data">개인정보처리방침</a></p>
+        <form id="support-consent" aria-labelledby="consent-title">
+          <label class="check"><input type="checkbox" required aria-describedby="consent-details"> 위 수집·이용에 동의합니다.</label>
+          <button class="button" type="submit">문의 메일 작성</button>
+          <p id="compose-status" role="status" hidden>메일 앱에서 초안에 내용을 작성한 뒤 직접 보내 주세요. 메일 앱이 열리지 않으면 <a href="mailto:will@jqklabs.com">will@jqklabs.com</a>으로 동의 여부와 문의 내용을 보내 주세요.</p>
+        </form>
+        <noscript><p>동의하시면 <a href="mailto:will@jqklabs.com">will@jqklabs.com</a>으로 동의 여부와 문의 내용을 보내 주세요.</p></noscript>
+      </div>
+    </section>
+    <script src="/assets/support.js" defer></script>
+  </main>
+  <footer class="site-footer wrap">
+    <a class="wordmark" href="/">문장사이</a>
+    <nav aria-label="서비스 안내"><a href="/privacy">개인정보처리방침</a><a href="/support" aria-current="page">고객지원</a></nav>
+  </footer>
+</body>
+</html>
