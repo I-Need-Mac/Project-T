@@ -31,8 +31,8 @@ nav a:hover { text-decoration: underline; }
 .hero-copy > p:not(.eyebrow) { color: var(--muted); font-size: clamp(.94rem, 1.4vw, 1.08rem); line-height: 1.9; word-break: keep-all; }
 .eyebrow, .genre { color: var(--accent); font-size: .81rem; font-weight: 700; letter-spacing: .04em; }
 h1, h2, h3 { font-family: var(--serif); word-break: keep-all; }
-.hero h1 { margin: .2em 0 .27em; font-size: clamp(3.1rem, 6.3vw, 6.55rem); line-height: 1.09; letter-spacing: -.078em; }
-.hero-art { margin-left: -8%; }
+.hero h1 { margin: .2em 0 .27em; font-size: clamp(3rem, 5.7vw, 6rem); line-height: 1.09; letter-spacing: -.078em; }
+.hero-art { margin-left: -3%; }
 .hero-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 .button { display: inline-flex; gap: 1.45em; align-items: center; justify-content: center; color: #fffaf1; background: var(--ink); min-height: 47px; border: 1px solid var(--ink); padding: .6rem 1.15rem; text-decoration: none; font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; }
 .button:hover { background: var(--accent); border-color: var(--accent); }
