@@ -1,8 +1,16 @@
+import { previewNodes } from '../src/story/pack.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { access, catalog, entitled, reconcile } from '../src/story/access.ts';
 import { choose, options, start, restore } from '../src/story/engine.ts';
+
+// Exercise the source manuscripts even when the shipped reader is remote-only.
+for (const id of ['RYTA', 'theLAB']) {
+  const source = JSON.parse(readFileSync('stories/' + id + '.json'));
+  const book = JSON.parse(readFileSync('src/data/' + id + '.json'));
+  catalog[id] = { ...source.store, free: previewNodes(book, source.store.previewStart, source.store.stops) };
+}
 
 for (const [id, item] of Object.entries(catalog)) {
   const book = JSON.parse(readFileSync(new URL('../src/data/' + id + '.json', import.meta.url)));

@@ -1,9 +1,10 @@
+import { previewNodes } from '../src/story/pack.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cues, typingSteps, sentenceEnds, reactToScene, splitScene } from '../src/story/pacing.ts';
 import { choose, options, restore, start } from '../src/story/engine.ts';
-import { access } from '../src/story/access.ts';
+import { access, catalog } from '../src/story/access.ts';
 
 function sentences(text) {
   const ends = sentenceEnds(text);
@@ -16,6 +17,14 @@ test('a wrapped sentence is one reveal, preserving quotes, ellipses and line bre
   assert.deepEqual(sentences('“... 정말이야?”\n그는 잠시\n말을 멈췄다.'), ['“... 정말이야?”', '그는 잠시\n말을 멈췄다.']);
   assert.deepEqual(sentences('3.5초. 딱.\n끝.'), ['3.5초.', '딱.', '끝.']);
 });
+
+// Exercise the source manuscripts even when the shipped reader is remote-only.
+for (const id of ['RYTA', 'theLAB']) {
+  const source = JSON.parse(readFileSync('stories/' + id + '.json'));
+  const book = JSON.parse(readFileSync('src/data/' + id + '.json'));
+  catalog[id] = { ...source.store, free: previewNodes(book, source.store.previewStart, source.store.stops) };
+  cues[id] = source.cues;
+}
 
 for (const [id, markers] of Object.entries(cues)) {
   const book = JSON.parse(readFileSync(new URL('../src/data/' + id + '.json', import.meta.url)));

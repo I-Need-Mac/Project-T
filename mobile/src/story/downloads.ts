@@ -6,10 +6,10 @@ import { books, bookIds, titles } from './books';
 import { cues } from './pacing';
 import { artwork, artworkRatio, clips, tracks, musicKeys, musicTitles } from './media';
 import { downloadFiles, matchCard, matchPurchase, resolvePack, validateCard, validatePack, type Card, type Pack } from './pack';
-
-// Deployment configuration only. No story IDs, receipt secrets or media hosts in the app.
-const root = process.env.EXPO_PUBLIC_STORY_STORE_URL?.replace(/\/+$/, '');
-const indexKey = 'project-t.catalog.v1.' + root;
+import * as db from './supabase';
+import { media } from '../data/story-media';
+const root = process.env.EXPO_PUBLIC_STORY_STORE_URL?.replace(/\/+$/, '') || undefined;
+const indexKey = 'project-t.catalog.v1.' + (root ?? db.project);
 const cards = new Map<string, Card>();
 const previews = new Map<string, Pack>();
 const installed = new Map<string, number>();
@@ -24,7 +24,8 @@ const folder = (p: Card, demo = false) => fs.documentDirectory + (demo ? 'story-
 
 function mount(p: Pack, base: string) {
   const { book, title, store, sources } = resolvePack(p, base);
-  for (const { key, asset, source } of sources) {
+  for (const { key, asset, source: remote } of sources) {
+    const source = root ? remote : media[asset.md5];
     if (asset.ratio) {
       artwork[key] = source;
       artworkRatio[key] = asset.ratio;
@@ -35,7 +36,7 @@ function mount(p: Pack, base: string) {
     } else clips[key] = source;
   }
   books[p.id] = book;
-  titles[p.id] = title;
+  titles[p.id] = { ...title, author: cards.get(p.id)?.title.author };
   catalog[p.id] = store;
   cues[p.id] = p.cues;
   if (!bookIds.includes(p.id)) bookIds.push(p.id);
@@ -61,11 +62,17 @@ async function cached(p: Card, demo = false) {
   const pack = validatePack(JSON.parse(await fs.readAsStringAsync(base + 'pack.json')), demo);
   if (pack.id !== p.id || pack.version !== v || pack.store.sku !== p.store.sku) return;
   if (v === p.version) matchCard(p, pack);
-  const files = new Set(await fs.readDirectoryAsync(base));
-  if (Object.values(pack.assets).some(a => !files.has(a.file))) return;
+  if (root) {
+    const files = new Set(await fs.readDirectoryAsync(base));
+    if (Object.values(pack.assets).some(a => !files.has(a.file))) return;
+  } else if (!available(pack)) return;
   mount(pack, base);
   if (demo) previews.set(pack.id, pack);
   else installed.set(pack.id, v);
+}
+
+function available(card: Card) {
+  return Object.values(card.assets).every(a => /^[a-f0-9]{32}$/.test(a.md5) && Object.hasOwn(media, a.md5));
 }
 
 function addIndex(entries: unknown) {
@@ -73,12 +80,13 @@ function addIndex(entries: unknown) {
   for (const entry of entries) {
     try {
       const p = validateCard(entry);
+      if (!root && !available(p)) continue;
       const prior = cards.get(p.id);
       if (bundled.has(p.id) || (prior && (prior.store.sku !== p.store.sku || prior.version >= p.version))
         || bookIds.some(id => id !== p.id && catalog[id].sku === p.store.sku)) continue;
       cards.set(p.id, p);
       const key = (name: string) => p.id + ':' + p.version + ':' + name;
-      for (const [name, asset] of Object.entries(p.assets)) artwork[key(name)] = { uri: publicBase(p) + asset.file };
+      for (const [name, asset] of Object.entries(p.assets)) artwork[key(name)] = root ? { uri: publicBase(p) + asset.file } : media[asset.md5];
       titles[p.id] = { ...p.title, cover: key(p.title.cover) };
       catalog[p.id] = { ...p.store, image: key(p.store.image) };
       if (!bookIds.includes(p.id)) bookIds.push(p.id);
@@ -87,7 +95,24 @@ function addIndex(entries: unknown) {
 }
 
 async function bootstrap() {
-  if (!root) return;
+  if (!root) {
+    try {
+      addIndex(await db.listings());
+      await AsyncStorage.setItem(indexKey, JSON.stringify([...cards.values()]));
+    } catch (error) {
+      if (__DEV__) console.warn('Using saved catalog', error);
+      addIndex(JSON.parse(await AsyncStorage.getItem(indexKey) ?? '[]'));
+    }
+  } else {
+    await loadExternalIndex(root);
+  }
+  await Promise.allSettled([...cards.values()].map(async p => {
+    await cached(p).catch(() => {});
+    if (!installed.has(p.id)) await cached(p, true);
+  }));
+}
+
+async function loadExternalIndex(root: string) {
   if (!root.startsWith('https://') && !(__DEV__ && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(root))) {
     throw new Error('Use an HTTPS story store');
   }
@@ -96,10 +121,6 @@ async function bootstrap() {
     addIndex(await request('/catalog.json'));
     await AsyncStorage.setItem(indexKey, JSON.stringify([...cards.values()]));
   } catch (error) { if (__DEV__) console.warn('Using saved catalog', error); }
-  await Promise.allSettled([...cards.values()].map(async p => {
-    await cached(p).catch(() => {});
-    if (!installed.has(p.id)) await cached(p, true);
-  }));
 }
 
 // Finish discovery before mounting billing listeners and restoring reader state.
@@ -111,8 +132,18 @@ async function install(id: string, proof?: Proof) {
   const card = cards.get(id);
   const demo = !proof;
   if (!card || (demo ? !!books[id] : !needsPack(id))) return;
-  let pack: Pack, urls: Record<string, string>;
-  if (proof) {
+  let pack: Pack, urls: Record<string, string> = {};
+  if (!root) {
+    const payload = proof ? await db.download({ id, version: card.version, ...proof }) : await db.preview(card);
+    pack = matchCard(card, validatePack(payload, demo));
+    if (!available(pack)) throw new Error('This edition needs updated media');
+    if (!fs.documentDirectory) {
+      if (proof) throw new Error('Native file storage required');
+      mount(pack, '');
+      previews.set(id, pack);
+      return;
+    }
+  } else if (proof) {
     if (!fs.documentDirectory) throw new Error('Native file storage required');
     const response = await request('/download', { id, version: card.version, sku: card.store.sku, ...proof });
     ({ pack, urls } = matchPurchase(previews.get(id) ?? card, response));
@@ -130,7 +161,7 @@ async function install(id: string, proof?: Proof) {
   await fs.deleteAsync(stage, { idempotent: true });
   await fs.makeDirectoryAsync(stage, { intermediates: true });
   try {
-    await downloadFiles(pack, urls, async (url, asset) => {
+    if (root) await downloadFiles(pack, urls, async (url, asset) => {
       const dest = stage + asset.file;
       const result = await fs.downloadAsync(url, dest, { md5: true });
       if (result.status !== 200) throw new Error('Story media HTTP ' + result.status);

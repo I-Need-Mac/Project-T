@@ -36,6 +36,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "stories": "node --experimental-strip-types scripts/build-stories.mjs",
+    "release:stories": "npm run stories && npm run packs -- dist/db-release --app-media --bundled ../LastSignal-v4/LastSignal",
     "packs": "node --experimental-strip-types scripts/publish-packs.mjs",
     "catalog": "node --experimental-strip-types scripts/index-packs.mjs"
   },

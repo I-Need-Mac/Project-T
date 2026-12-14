@@ -5,7 +5,7 @@ import { previewNodes } from '../src/story/pack.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const directory = path.join(root, 'stories');
-const remoteOnly = process.argv.includes('--remote-only');
+const remoteOnly = !process.argv.includes('--bundled');
 const titles = {}, entries = [];
 for (const file of readdirSync(directory).filter(f => f.endsWith('.json')).sort()) {
   if (remoteOnly) break;
@@ -80,11 +80,11 @@ writeFileSync(path.join(root, 'src/story/books.ts'), [
   remoteOnly ? 'export const localArt: Record<string, number> = {}, artworkRatio: Record<string, number> = {};'
     : "export { artwork as localArt, artworkRatio } from '../data/artwork';",
   'export type BookId = string;',
-  'export type Title = { name: string; description: string; color: string; cover: string };',
+  'export type Title = { name: string; description: string; color: string; cover: string; author?: { slug: string; display_name: string } };',
   'export const titles: Record<BookId, Title> = ' + literal(titles) + ';',
   'export const books: Record<BookId, Book> = {', ...registrations, '};',
   'export const bookIds = Object.keys(titles);',
-  '/* eslint-disable @typescript-eslint/no-require-imports */',
+  ...(remoteOnly ? [] : ['/* eslint-disable @typescript-eslint/no-require-imports */']),
   'export const bundledAudio: { music: Record<string, number>; effects: Record<string, number> }[] = [' + audio.join(', ') + '];',
   'export const bundledIcons = { ' + icons.join(', ') + ' };', '',
 ].join('\n'));

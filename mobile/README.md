@@ -1,6 +1,6 @@
 # 문장사이
 
-RYTA와 the LAB을 읽는 작품별 단건 구매 방식의 분기형 스토리 앱입니다. Expo와 React Native를 사용합니다.
+RYTA, the LAB, 두 번 울린 종을 읽는 작품별 단건 구매 방식의 분기형 스토리 앱입니다. Expo와 React Native를 사용합니다.
 
 ## 실행
 
@@ -13,12 +13,22 @@ npm start
 
 웹과 Expo Go에서는 무료 미리보기만 가능합니다. 결제는 네이티브 모듈이 포함된 iOS 및 Android 빌드에서 테스트하세요. 작품별 진행과 소지품은 각 선택 후 기기에 저장됩니다. 구매 복원은 스토어의 소장권을 확인하며 다른 기기의 진행 기록을 가져오지는 않습니다.
 
+## Supabase 연결
+
+기본 빌드는 [Supabase 프로젝트](https://supabase.com/dashboard/project/wjuchinjswbgafmnsraz)의 공개 목록을 불러옵니다. EXPO_PUBLIC_STORY_STORE_URL은 비워 둡니다. 미리보기와 본편 JSON은 각각 요청할 때 받아 기기에 저장합니다. 앱에는 삽화와 음원이 포함되므로 미디어를 추가하거나 교체할 때는 앱도 업데이트해야 합니다. 기기에 저장한 콘텐츠는 추출될 수 있습니다.
+
+- [DB 스키마](../supabase/story_catalog.sql)는 이미 적용했습니다. authors에 고유 slug와 display_name을 등록하고 stories.author_id에 해당 UUID를 연결합니다. 필명 변경 시 slug와 UUID를 유지하면 작가별 페이지 주소와 작품 목록이 유지됩니다. 작가 정보는 앱을 다시 열 때 갱신됩니다.
+- 원고를 수정할 때 version을 올리고 `npm run release:stories`를 실행합니다. `node --experimental-strip-types scripts/story-sql.mjs LastSignal` 출력을 검토한 뒤 Supabase MCP execute_sql로 실행합니다. 본편이 포함되므로 SQL 출력은 공개하거나 커밋하지 않습니다. 신규 작품은 즉시 공개되고 기존 작품은 공개 상태와 작가를 유지합니다. 반환 행이 없으면 버전과 SKU를 확인합니다.
+- `node --experimental-strip-types scripts/check-stories.mjs`로 배포된 무료 구간 일치 여부와 무증빙 접근 차단을 검사합니다.
+- [story-download](../supabase/functions/story-download/index.ts)는 스토어 증빙을 직접 검사합니다. Supabase Edge Function Secrets에 iOS용 APPLE_ROOT_CA_BASE64(Apple Root CA G3 DER의 base64), APPLE_APP_ID(숫자), APPLE_IAP_KEY, APPLE_KEY_ID, APPLE_ISSUER_ID와 Android용 PLAY_SERVICE_ACCOUNT_JSON을 설정합니다. 비밀값은 앱 환경변수에 넣지 않습니다. GET 응답은 키 설정 여부만 나타냅니다. 운영용 증빙만 허용하며 판매 전 별도 테스트 환경에서 구매, 복원, 환불을 확인합니다. 현재 계정 연동이 없으므로 유효한 구매 토큰을 가진 사람이 사용할 수 있습니다.
+
 ## 작품별 구매 설정
 
 앱 ID는 두 플랫폼 모두 `games.theblack.projectt`입니다. App Store Connect에서는 비소모성 상품으로, Google Play Console에서는 소비하지 않는 일회성 상품으로 아래 ID를 등록합니다. 가격과 판매 지역은 스토어에서 설정합니다.
 
 | 작품 | 양쪽 스토어에서 사용할 상품 ID | 무료 구간의 마지막 장면 |
 |---|---|---|
+| 두 번 울린 종 | `games.theblack.projectt.lastsignal` | 0005 |
 | RYTA | `games.theblack.projectt.ryta` | 0093 |
 | the LAB | `games.theblack.projectt.thelab` | 0055, 0062, 0071, 0200 중 한 곳 |
 
@@ -101,9 +111,9 @@ npm run packs
 - 선택지의 `kind`는 Normal, Hidden, Dimmed입니다. `gate`, `first`, `second`는 null 또는 [아이템 ID, 비교 연산, 숫자 문자열]입니다. More, Less, Equal을 사용합니다. `results`에는 기본, first만 참, second만 참, 둘 다 참 순으로 네 그룹을 선언합니다. 가능한 각 그룹의 [목적지 ID, 확률] 합계는 100이어야 합니다. `book.endings`에 결말 제목·본문·good을 둡니다.
 - 앱은 JSON과 지정된 형식의 리소스만 읽습니다. 기존 엔진에 없는 규칙이나 화면을 추가할 때는 앱 업데이트가 필요합니다.
 
-### 운영 환경 최초 연결
+### 별도 파일 서버를 사용하는 경우
 
-1. `EXPO_PUBLIC_STORY_STORE_URL`에 공개 루트의 HTTPS 주소를 지정하고 앱을 빌드합니다. 기본 빌드는 기존 두 작품을 유지하고 새 원격 ID를 추가합니다. 내장 ID와 상품 ID는 원격에서 덮어쓸 수 없습니다. 리타·더랩도 원격으로만 판매하려면 빌드 전 `npm run stories -- --remote-only`를 실행합니다. 기본 내장 구성으로 되돌릴 때는 `npm run stories`를 사용합니다. 개인용 빌드의 무료 열람은 내장 작품에만 적용됩니다.
+1. `EXPO_PUBLIC_STORY_STORE_URL`에 별도 서버의 HTTPS 주소를 지정하면 Supabase 대신 해당 서버를 사용합니다. 개발용으로 리타와 더랩을 내장하려면 `npm run stories -- --bundled`를 사용합니다. 배포 전 `npm run release:stories`로 본편 내장을 해제합니다.
 2. 공개 루트의 `GET /catalog.json`은 상점 소개와 표지 참조, 구매 및 미리보기 설정을 제공합니다. 무료로 미리 읽기를 누르면 해당 작품의 `/<id>/<version>/preview.json`과 전용 미디어만 요청합니다. 모바일에서는 작품별로 파일을 보관합니다. 웹은 미디어를 URL로 읽습니다. 구매 복원 시에는 서재에서 선택한 작품만 내려받습니다. 구매 여부는 매번 별도로 확인합니다.
 3. [서버 다운로드 어댑터](scripts/store-download.mjs)를 같은 루트의 `POST /download`에 연결합니다. `storeDownload(request, { directory, verify, sign })`에서 directory는 public과 private을 담은 배포 루트입니다. verify는 플랫폼, 증빙, 상품 ID와 원 요청을 받아 서버에서 앱·구매자·상품·활성 상태를 검증한 후 `{ active: true, platform, sku }`를 반환해야 합니다. iOS는 transactionId, Android는 purchaseToken을 사용합니다. sign은 private 기준 상대 경로에 대해 다운로드가 가능한 임시 HTTPS URL을 반환합니다. 인증 정보와 서명 키는 앱에 넣지 않습니다. 테스트의 모의 검증기는 운영에 사용하지 않습니다.
 4. 응답은 `{ pack, urls }`이며 urls는 파일명별 임시 URL입니다. 기기는 별도 폴더에서 모든 미디어의 크기와 MD5를 검사하고 저장 데이터와 호환되는 경우에만 새 판으로 전환합니다. MD5는 손상 검사용입니다. 파일 다운로드 실패 시 서재에서 재시도하거나 이미 설치한 이전 판을 읽을 수 있습니다. 저장 후에도 앱을 다시 열면 스토어 소장권 확인이 필요합니다.

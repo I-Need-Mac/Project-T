@@ -53,13 +53,14 @@ export default function Shelf() {
         const action = !ready ? '불러오는 중' : mine && downloads[id] === 'loading' ? '다운로드 중'
           : mine && downloads[id] === 'error' ? hasInstalledPack(id) ? '기존 버전 읽기' : '다운로드 재시도' : mine && needsPack(id) ? '다운로드' : mine ? !progress ? '읽기 시작' : books[id].endings[progress.run.node] ? '결말 보기' : '이어 읽기'
           : preview === 'boundary' || preview === 'locked' ? '본편 보기' : progress ? '미리보기 계속' : '무료 미리보기';
-        return <Pressable accessibilityRole="button" accessibilityLabel={title.name + ' ' + action} disabled={!ready}
+        return <Pressable accessibilityRole="button" accessibilityLabel={title.name + ' ' + (title.author?.display_name ?? '작가 미등록') + ' ' + action} disabled={!ready}
           key={id} onPress={() => open(id)} style={({ pressed }) => [s.card, layout.columns && { width: '49%' }, pressed && s.pressed]}>
           <View style={[s.cover, { backgroundColor: title.color }]}>
             {artwork[mine ? title.cover : catalog[id].image] ? <Image source={artwork[mine ? title.cover : catalog[id].image]} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : <Text style={s.coverTitle}>{title.name}</Text>}
           </View>
           <View style={s.cardBody}>
             <View style={s.row}><Text style={[s.title, { color: theme.dark ? theme.color : title.color }]}>{title.name}</Text><Text style={s.action}>{action}  ›</Text></View>
+            <Text style={s.caption}>{title.author ? '글 · ' + title.author.display_name : '작가 미등록'}</Text>
             <Text style={s.description}>{title.description}</Text>
             <View style={[s.row, { marginTop: 12 }]}>
               <Text style={s.caption}>{catalog[id].genre}</Text>

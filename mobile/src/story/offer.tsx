@@ -6,7 +6,7 @@ import { artwork } from './media';
 import { useAppearance } from './library';
 import { catalog } from './access';
 import { titles, type BookId } from './books';
-import { market, supported, useStore } from './store';
+import { supported, useStore } from './store';
 
 export function Restore() {
   const t = useAppearance();
@@ -21,7 +21,7 @@ export function Restore() {
 
 export function Offer({ id, preview, resume }: { id: BookId; preview?: () => void; resume?: boolean }) {
   const t = useAppearance();
-  const { prices, busy, buy, refresh, awaiting } = useStore();
+  const { canBuy, prices, busy, buy, refresh, awaiting } = useStore();
   const { color, name } = titles[id];
   const price = prices[id];
   const pending = awaiting.includes(id);
@@ -29,12 +29,12 @@ export function Offer({ id, preview, resume }: { id: BookId; preview?: () => voi
     {preview && <Pressable accessibilityRole="button" onPress={preview} style={[s.button, { backgroundColor: color }]}>
       <Text style={s.light}>{resume ? '미리보기 이어 읽기' : '무료로 미리 읽기'}</Text>
     </Pressable>}
-    {supported && <Pressable accessibilityRole="button" disabled={busy || pending}
+    {supported && canBuy && <Pressable accessibilityRole="button" disabled={busy || pending}
       onPress={() => price ? buy(id) : refresh()}
       style={[s.button, { borderColor: t.dark ? t.line : color, borderWidth: 1, backgroundColor: preview ? 'transparent' : color, opacity: busy ? .6 : 1 }]}>
       <Text style={[s.light, preview && { color: t.dark ? t.color : color }]}>{pending ? '결제 승인 대기 중' : busy ? '스토어 확인 중…' : price ? name + ' 구매  ·  ' + price : '가격 다시 불러오기'}</Text>
     </Pressable>}
-    <Text style={[s.note, { color: t.muted }]}>{supported ? market + '에서 ' : ''}한 번 구매하면 이 작품의 모든 분기와 결말을 읽을 수 있어요.</Text>
+    <Text style={[s.note, { color: t.muted }]}>{supported && !canBuy ? '현재 구매를 이용할 수 없어요. 무료 미리보기는 계속 읽을 수 있어요.' : '한 번 구매하면 이 작품의 모든 분기와 결말을 읽을 수 있어요.'}</Text>
     <Restore />
   </View>;
 }
@@ -55,6 +55,7 @@ export function Introduction({ id, preview, leave, saved, resume }: {
       <Image source={artwork[info.image]} resizeMode="contain" style={layout.columns ? { width: '44%', height: Math.min(420, layout.imageHeight) } : s.art} accessibilityLabel={title.name + ' 삽화'} />
       <View style={layout.columns && { flex: 1 }}>
       <Text style={[s.name, { color: t.dark ? t.color : title.color }]}>{title.name}</Text>
+      <Text style={{ color: t.muted, marginTop: 5 }}>{title.author ? '글 · ' + title.author.display_name : '작가 미등록'}</Text>
       <Text style={[s.hook, { color: t.color }]} accessibilityRole="header">{info.hook}</Text>
       <Text style={[s.intro, { color: t.color }]}>{info.intro}</Text>
       {saved && <Text style={[s.saved, { color: t.dark ? t.color : title.color }]}>이전에 읽던 곳이 저장돼 있어요. 구매하면 그 자리에서 이어집니다.</Text>}

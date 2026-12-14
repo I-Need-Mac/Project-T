@@ -1,3 +1,4 @@
+import { billingReady } from './supabase';
 import { installStory, isRemote, needsPack, type Proof } from './downloads';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -8,6 +9,7 @@ import { catalog, entitled, reconcile } from './access';
 
 type Billing = typeof import('expo-iap');
 type Store = {
+  canBuy: boolean;
   downloads: Record<string, 'loading' | 'error' | 'ready'>;
   retry: (id: string) => void;
   owned: BookId[]; awaiting: BookId[]; prices: Partial<Record<BookId, string>>; busy: boolean; message: string;
@@ -31,6 +33,7 @@ const failed = '스토어 확인에 실패했어요. 연결을 확인하고 다�
 const pending = '결제 승인 대기 중입니다. 승인 후 자동으로 열립니다.';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const [canBuy, setCanBuy] = useState(false);
   const [owned, setOwned] = useState<BookId[]>(personal ? bookIds.filter(id => !isRemote(id)) : []);
   const [downloads, setDownloads] = useState<Store['downloads']>({});
   const proofs = useRef(new Map<string, Proof>());
@@ -51,6 +54,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const actions = useRef<Pick<Store, 'buy' | 'restore' | 'refresh'>>({
     buy() {}, restore() {}, refresh() {},
   });
+  useEffect(() => {
+    if (!supported || !bookIds.length) return;
+    let mounted = true;
+    billingReady(Platform.OS).then(ready => { if (mounted) setCanBuy(ready); });
+    return () => { mounted = false; };
+  }, []);
   useEffect(() => {
     if (!supported || !bookIds.length) return;
     const skus = bookIds.map(id => catalog[id].sku);
@@ -86,7 +95,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             if (!needsPack(id)) continue;
             const purchase = purchases.find(p => p.productId === catalog[id].sku && entitled(p, Platform.OS));
             if (!purchase) continue;
-            proofs.current.set(id, { platform: Platform.OS, transactionId: purchase.transactionId, purchaseToken: purchase.purchaseToken });
+            proofs.current.set(id, { platform: Platform.OS, transactionId: purchase.transactionId, purchaseToken:
+              Platform.OS === 'ios' && !process.env.EXPO_PUBLIC_STORY_STORE_URL
+                ? await api.getTransactionJwsIOS(purchase.productId).catch(() => null) : purchase.purchaseToken });
             if (event?.productId === purchase.productId || waiting === id) retry(id);
           }
           setOwned(snapshot.owned);
@@ -168,8 +179,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       void api.endConnection().catch(() => {});
     };
   }, []);
-  return <Context.Provider value={{ downloads, retry, owned, awaiting, prices, busy, message,
-    buy: id => actions.current.buy(id), restore: () => actions.current.restore(), refresh: () => actions.current.refresh() }}>
+  return <Context.Provider value={{ canBuy, downloads, retry, owned, awaiting, prices, busy, message,
+    buy: id => { if (canBuy) actions.current.buy(id); }, restore: () => actions.current.restore(), refresh: () => actions.current.refresh() }}>
     {children}
   </Context.Provider>;
 }
