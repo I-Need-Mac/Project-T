@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "id": "LastPost",
+  "version": 1,
+  "title": {
+    "name": "마지막 수거",
+    "description": "철거 전날, 우체통 안에서 아버지의 기침 소리가 났다.",
+    "color": "#783D36",
+    "cover": "cover"
+  },
+  "store": {
+    "sku": "games.theblack.projectt.lastpost",
+    "genre": "가족 판타지",
+    "image": "cover",
+    "hook": "아버지에게 편지를 보낼 기회가 한 번 남았다.",
+    "intro": "폐국한 우체국 앞. 수거 시각은 아버지가 숨을 거둔 밤 열한 시에 멈춰 있었다.",
+    "question": "십 년 전 그 밤으로, 무슨 말을 부칠까?",
+    "previewStart": "Story_0000",
+    "stops": [
+      "Story_0003"
+    ]
+  },
+  "assets": {
+    "cover": {
+      "file": "letter.png",
+      "ratio": 1
+    },
+    "coin": {
+      "file": "coin.png",
+      "ratio": 1
+    },
+    "paper": {
+      "file": "page.wav"
+    }
+  },
+  "cues": {
+    "0000": [
+      "수거함 안에서",
+      "귀를 댄다.",
+      "한 발 물러선다."
+    ]
+  },
+  "book": {
+    "start": "Story_0000",
+    "inheritMusic": {},
+    "items": {
+      "fare": {
+        "name": "우편 토큰",
+        "description": "한 통에 하나씩 든다.",
+        "kind": 2,
+        "visible": false,
+        "image": "coin"
+      },
+      "letter": {
+        "name": "밀봉한 편지",
+        "description": "아버지의 마지막 근무일에 쓴 편지.",
+        "kind": 0,
+        "visible": true,
+        "image": "cover",
+        "details": [
+          {
+            "type": "image",
+            "image": "cover",
+            "caption": "밀봉한 편지"
+          },
+          {
+            "type": "text",
+            "text": "아버지의 마지막 근무일에 쓴 편지다. 아직 봉투를 뜯지 않았다."
+          },
+          {
+            "type": "audio",
+            "sound": "paper",
+            "label": "봉투를 만지는 소리"
+          }
+        ]
+      },
+      "copy": {
+        "name": "먹지 사본",
+        "description": "종이를 비스듬히 들면 글씨가 보인다.",
+        "kind": 1,
+        "visible": true,
+        "image": "cover"
+      },
+      "honest": {
+        "name": "고백",
+        "description": "편지에 사실을 적었다.",
+        "kind": 0,
+        "visible": false
+      },
+      "search": {
+        "name": "조사 기록",
+        "description": "일의 자리는 서랍, 십의 자리는 외투.",
+        "kind": 3,
+        "visible": false
+      }
+    },
+    "scenes": {
+      "Story_0000": {
+        "text": "우체국 유리문에 철거 안내문이 붙었다. 수거함 안에서 아버지가 마른기침을 했다.\n“막차 놓치겠다. 편지는 다 썼니?”",
+        "image": "cover",
+        "toast": "",
+        "changes": [
+          [
+            "fare",
+            1
+          ],
+          [
+            "letter",
+            1
+          ],
+          [
+            "search",
+            9
+          ]
+        ],
+        "choices": [
+          {
+            "id": "enter",
+            "text": "우편 창구로 간다.",
+            "kind": "Normal",
+            "important": false,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0001",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ],
+        "imageOrder": "image-text"
+      },
+      "Story_0001": {
+        "text": "창구 밑에 서랍이 있다. 의자 등받이에는 아버지의 외투가 걸려 있다. 초침이 한 칸 움직였다.",
+        "image": null,
+        "toast": "",
+        "changes": [],
+        "choices": [
+          {
+            "id": "drawer",
+            "text": "서랍에서 사본을 찾는다.",
+            "kind": "Hidden",
+            "important": false,
+            "gate": [
+              "search",
+              "Equal",
+              "1"
+            ],
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0002",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          },
+          {
+            "id": "coat",
+            "text": "외투 주머니를 뒤진다.",
+            "kind": "Hidden",
+            "important": false,
+            "gate": [
+              "search",
+              "Equal",
+              "10"
+            ],
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0005",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          },
+          {
+            "id": "ready",
+            "text": "편지를 들고 우체통으로 간다.",
+            "kind": "Normal",
+            "important": false,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0003",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      "Story_0002": {
+        "text": "서랍에 먹지가 끼워져 있었다. 봉투 위를 연필로 문질러 내 글씨를 한 장 떠냈다.",
+        "image": null,
+        "toast": "",
+        "changes": [
+          [
+            "copy",
+            1
+          ],
+          [
+            "search",
+            -1
+          ]
+        ],
+        "choices": [
+          {
+            "id": "back",
+            "text": "창구로 돌아간다.",
+            "kind": "Normal",
+            "important": false,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0001",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ],
+        "sfx": "paper",
+        "sfxAt": "먹지가"
+      },
+      "Story_0005": {
+        "text": "주머니에서 그날의 버스표가 나왔다. 나는 막차를 놓친 게 아니었다. 일부러 타지 않았다. 봉투를 뜯고 사실대로 고쳐 썼다.",
+        "image": null,
+        "toast": "",
+        "changes": [
+          [
+            "honest",
+            1
+          ],
+          [
+            "search",
+            -10
+          ]
+        ],
+        "choices": [
+          {
+            "id": "back",
+            "text": "창구로 돌아간다.",
+            "kind": "Normal",
+            "important": false,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0001",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      "Story_0003": {
+        "text": "투입구에 불이 들어왔다. “이번에 넣으면 아빠가 읽어. 그래도 보낼 거니?”",
+        "image": null,
+        "toast": "",
+        "changes": [],
+        "choices": [
+          {
+            "id": "post",
+            "text": "토큰을 넣고 편지를 부친다.",
+            "kind": "Dimmed",
+            "important": true,
+            "gate": [
+              "fare",
+              "More",
+              "0"
+            ],
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0004",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          },
+          {
+            "id": "keep",
+            "text": "편지를 도로 품에 넣는다.",
+            "kind": "Normal",
+            "important": true,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Ending_0005",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      "Story_0004": {
+        "text": "토큰이 떨어졌다. 편지를 삼킨 우체통이 하얀 봉투 하나를 뱉었다. 발신인 칸에는 아버지의 지장이 찍혀 있었다.",
+        "image": "cover",
+        "toast": "",
+        "changes": [
+          [
+            "fare",
+            -1
+          ],
+          [
+            "letter",
+            -1
+          ]
+        ],
+        "choices": [
+          {
+            "id": "read",
+            "text": "도착한 답장을 읽는다.",
+            "kind": "Normal",
+            "important": false,
+            "gate": null,
+            "first": [
+              "honest",
+              "More",
+              "0"
+            ],
+            "second": [
+              "copy",
+              "More",
+              "0"
+            ],
+            "results": [
+              [
+                [
+                  "Ending_0000",
+                  75
+                ],
+                [
+                  "Ending_0004",
+                  25
+                ]
+              ],
+              [
+                [
+                  "Ending_0001",
+                  100
+                ]
+              ],
+              [
+                [
+                  "Ending_0002",
+                  100
+                ]
+              ],
+              [
+                [
+                  "Ending_0003",
+                  100
+                ]
+              ]
+            ]
+          }
+        ],
+        "imageOrder": "text-image-text",
+        "imageAfter": "토큰이 떨어졌다."
+      }
+    },
+    "endings": {
+      "Ending_0000": {
+        "title": "빈칸",
+        "text": "“다음 차는 몇 시니?” 나는 사라진 정류장 앞에서 첫차가 올 때까지 기다렸다.",
+        "good": false
+      },
+      "Ending_0001": {
+        "title": "걸어서",
+        "text": "“나도 가끔은 타기 싫었다.” 집까지 두 시간, 나는 천천히 걸었다.",
+        "good": true
+      },
+      "Ending_0002": {
+        "title": "두 장의 거짓말",
+        "text": "답장과 사본을 포개자 글씨가 꼭 맞았다. 아버지도 막차를 놓쳤다고 썼다.",
+        "good": false
+      },
+      "Ending_0003": {
+        "title": "마중",
+        "text": "사본에 없던 한 줄이 답장에 있었다. “그래서 그날은 내가 데리러 갔지.” 유리문 너머로 낡은 외투가 펄럭였다.",
+        "good": true
+      },
+      "Ending_0004": {
+        "title": "소인",
+        "text": "답장은 백지였다. 소인만 오늘 날짜로 열 번 찍혀 있었다.",
+        "good": false
+      },
+      "Ending_0005": {
+        "title": "내일 할 말",
+        "text": "집으로 돌아와 딸의 방문을 두드렸다. “오늘은 버스 타기 싫었어?” 문 안에서 작은 발소리가 났다.",
+        "good": true
+      }
+    }
+  }
+}

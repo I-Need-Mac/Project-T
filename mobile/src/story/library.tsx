@@ -1,71 +1,93 @@
+import { needsPack } from './downloads';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { books, bookIds, type BookId } from './books';
 import { restore, type Progress } from './engine';
 
-export const readingSpeeds = [
-  { id: 'slow', label: '느리게', ms: 1100 },
-  { id: 'normal', label: '보통', ms: 650 },
-  { id: 'fast', label: '빠르게', ms: 280 },
-  { id: 'instant', label: '한 번에 보기', ms: 0 },
-] as const;
-type Speed = typeof readingSpeeds[number];
-const speedKey = 'project-t.settings.reading-speed';
+import { appearance, defaults, loadPreferences, readingSpeeds, type Preferences } from './preferences';
 
+const Appearance = createContext(appearance(defaults));
+export const useAppearance = () => useContext(Appearance);
+const prefsKey = 'project-t.preferences.v1';
 type Shelf = Partial<Record<BookId, Progress>>;
-type Change = (id: BookId, update: (previous?: Progress) => Progress) => void;
-const Library = createContext<{ shelf: Shelf; ready: boolean; issue: string; change: Change; speed: Speed; setSpeed: (value: Speed) => void } | null>(null);
+type Change = (id: BookId, update: (previous?: Progress) => Progress, onSaved?: (saved: Progress) => void) => void;
+const Library = createContext<{ deferred: ReadonlySet<string>; shelf: Shelf; ready: boolean; issue: string; change: Change; speed: typeof readingSpeeds[number]; prefs: Preferences; theme: ReturnType<typeof appearance>; configure: (patch: Partial<Preferences>) => void } | null>(null);
 const key = (id: BookId) => 'project-t.v1.' + id;
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const [shelf, setShelf] = useState<Shelf>({});
-  const [speed, updateSpeed] = useState<Speed>(readingSpeeds[1]);
+  const [prefs, setPrefs] = useState(defaults);
+  const latest = useRef(defaults);
+  const speed = readingSpeeds.find(s => s.id === prefs.speed) ?? readingSpeeds[1];
+  const theme = useMemo(() => appearance(prefs), [prefs]);
   const [ready, setReady] = useState(false);
   const [issue, setIssue] = useState('');
   const current = useRef<Shelf>({});
+  const [pendingSlots, setPendingSlots] = useState<Set<string>>(() => new Set());
+  const deferred = useRef(new Map<string, unknown>());
   const writes = useRef(Promise.resolve());
   useEffect(() => {
     let active = true;
     async function load() {
       const loaded: Shelf = {};
       let warning = '';
-      const savedSpeed = await AsyncStorage.getItem(speedKey);
-      if (active) updateSpeed(readingSpeeds.find(option => option.id === savedSpeed) ?? readingSpeeds[1]);
+      const saved = loadPreferences(await AsyncStorage.getItem(prefsKey),
+        await AsyncStorage.getItem('project-t.settings.reading-speed'));
+      if (active) { latest.current = saved; setPrefs(saved); }
       for (const id of bookIds) {
         const raw = await AsyncStorage.getItem(key(id));
         if (!raw) continue;
         try {
-          const progress = restore(books[id], JSON.parse(raw));
+          const slot = JSON.parse(raw);
+          const progress = books[id] && restore(books[id], slot);
+          if (!progress && needsPack(id)) {
+            // The paid node may be missing until the device finishes a re-download.
+            deferred.current.set(id, slot);
+            continue;
+          }
           if (!progress) throw new Error('invalid slot');
           loaded[id] = progress;
         } catch {
           warning = '일부 저장 기록을 읽을 수 없습니다.';
         }
       }
-      if (active) { current.current = loaded; setShelf(loaded); setIssue(warning); setReady(true); }
+      if (active) { setPendingSlots(new Set(deferred.current.keys())); current.current = loaded; setShelf(loaded); setIssue(warning); setReady(true); }
     }
     load().catch(() => { if (active) setIssue('저장소를 열 수 없습니다. 앱을 다시 열어 주세요.'); });
     return () => { active = false; };
   }, []);
-  const change = useCallback<Change>((id, update) => {
-    const previous = current.current[id];
+  const change = useCallback<Change>((id, update, onSaved) => {
+    let previous = current.current[id];
+    if (deferred.current.has(id)) {
+      const saved = restore(books[id], deferred.current.get(id));
+      if (!saved) return;
+      deferred.current.delete(id);
+      setPendingSlots(new Set(deferred.current.keys()));
+      previous = saved;
+    }
     const next = update(previous);
-    if (previous === next) return;
+    if (current.current[id] === next) return;
     current.current = { ...current.current, [id]: next };
     setShelf(current.current);
     writes.current = writes.current.then(async () => {
       try { await AsyncStorage.setItem(key(id), JSON.stringify(next)); }
-      catch { setIssue('진행 상황을 저장하지 못했습니다. 기기의 저장 공간을 확인해 주세요.'); }
+      catch { setIssue('진행 상황을 저장하지 못했습니다. 기기의 저장 공간을 확인해 주세요.'); return; }
+      onSaved?.(next);
     });
   }, []);
-  const setSpeed = (value: Speed) => {
-    updateSpeed(value);
+  const configure = useCallback((patch: Partial<Preferences>) => {
+    const next = { ...latest.current, ...patch };
+    latest.current = next;
+    setPrefs(next);
     writes.current = writes.current.then(async () => {
-      try { await AsyncStorage.setItem(speedKey, value.id); }
-      catch { setIssue('읽기 속도를 저장하지 못했습니다.'); }
+      if (latest.current !== next) return;
+      try { await AsyncStorage.setItem(prefsKey, JSON.stringify(next)); }
+      catch { setIssue('설정을 저장하지 못했습니다.'); }
     });
-  };
-  return <Library.Provider value={{ shelf, ready, issue, change, speed, setSpeed }}>{children}</Library.Provider>;
+  }, []);
+  return <Library.Provider value={{ deferred: pendingSlots, shelf, ready, issue, change, speed, prefs, theme, configure }}>
+    <Appearance.Provider value={theme}>{children}</Appearance.Provider>
+  </Library.Provider>;
 }
 
 export function useLibrary() {

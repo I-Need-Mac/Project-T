@@ -57,3 +57,17 @@
 | Story_2700 | `story_Image_RYTA_27.png` | 로도드 숲 표지판 |
 | Story_2735 | `story_Image_RYTA_30.png` | 빨간 모자 집 내부 |
 | Story_2766 | `story_Image_RYTA_29.png` | 캠코더 녹화 화면 |
+
+## 추가 삽화 배치
+
+| 파일명 | 장면 | 내용 |
+|---|---|---|
+| `story_Image_RYTA_48.png` | `Story_1563` | 1번가의 거리 |
+| `story_Image_RYTA_49.png` | `Story_1268` | 발 앞에 튄 탱탱볼 |
+| `story_Image_RYTA_50.png` | `Story_2010` | 분수대와 군중 |
+| `story_Image_RYTA_51.png` | `Story_2554` | 201호 숙박부 |
+| `story_Image_RYTA_52.png` | `Story_2835` | 비둘기가 날아오르는 분수대 |
+| `story_Image_RYTA_53.png` | `Story_2107` | 문고리를 다시 쥔 집주인 |
+| `story_Image_RYTA_54.png` | `Story_2508` | 슬그머니 열린 창문 |
+| `story_Image_RYTA_55.png` | `Story_2315` | 가방에 숨긴 장부 |
+| `story_Image_RYTA_56.png` | `Story_1181` | 야시장 사인회 |

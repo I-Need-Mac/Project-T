@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "Letter",
+  "version": 1,
+  "title": {
+    "name": "편지",
+    "description": "어제 보낸 편지가 열 해 뒤의 소인을 달고 돌아왔다.",
+    "color": "#693753",
+    "cover": "letter"
+  },
+  "store": {
+    "sku": "games.theblack.projectt.letter",
+    "genre": "시간 미스터리",
+    "image": "letter",
+    "hook": "아직 쓰지 않은 답장이 도착했다.",
+    "intro": "봉투에는 내 이름이 적혀 있었다. 글씨도 내 것이었다.",
+    "question": "편지 끝에 적힌 날짜는 내일이었다.",
+    "previewStart": "Story_0000",
+    "stops": ["Story_0001"]
+  },
+  "assets": {
+    "letter": { "file": "letter.png", "ratio": 1 },
+    "coin": { "file": "coin.png", "ratio": 1 },
+    "rustle": { "file": "page.wav" }
+  },
+  "cues": { "0000": ["손끝에", "봉투를 뒤집는다.", "소인을 살핀다."] },
+  "book": {
+    "start": "Story_0000",
+    "items": {
+      "stamp": { "name": "우표", "description": "우편 요금", "kind": 2, "visible": false, "image": "coin" },
+      "note": { "name": "편지", "description": "내 글씨로 쓴 편지다.", "kind": 0, "visible": true, "image": "letter" },
+      "read": { "name": "확인", "description": "", "kind": 0, "visible": false }
+    },
+    "scenes": {
+      "Story_0000": {
+        "text": "우편함 속에 봉투가 한 장 있었다. 손끝에 마른 풀이 묻어났다.",
+        "image": "letter", "imageOrder": "image-text", "toast": "", "changes": [["stamp", 2], ["note", 1]],
+        "choices": [
+          { "id": "open", "text": "편지를 펼친다.", "kind": "Normal", "gate": null, "first": null, "second": null, "results": [[["Story_0001", 100]], [], [], []] }
+        ]
+      },
+      "Story_0001": {
+        "text": "내일은 절대 편지를 보내지 마.", "image": null, "toast": "", "changes": [["read", 1]],
+        "choices": [
+          { "id": "send", "text": "답장을 보낸다.", "kind": "Hidden", "gate": ["stamp", "More", "0"], "first": null, "second": null, "results": [[["Story_0002", 100]], [], [], []] }
+        ]
+      },
+      "Story_0002": {
+        "text": "봉투가 떨어지는 소리가 두 번 들렸다.", "image": null, "sfx": "rustle", "toast": "", "changes": [["stamp", -1]],
+        "choices": [
+          { "id": "look", "text": "우편함을 다시 연다.", "kind": "Normal", "gate": null, "first": null, "second": null, "results": [[["Ending_0000", 100]], [], [], []] }
+        ]
+      }
+    },
+    "endings": { "Ending_0000": { "title": "반송", "text": "이번에는 어제의 내 글씨였다.", "good": true } }
+  }
+}

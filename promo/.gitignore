@@ -1,0 +1,17 @@
+node_modules/
+mix.wav
+proof.jpg
+check.jpg
+small.jpg
+qa.jpg
+art.jpg
+*.log
+game.wav
+*.jpg
+!thumbnail.jpg
+!output/playwright/*/shot[1-5].jpg
+output/playwright/*.png
+!gameplay-preview.jpg
+
+!theLAB_cover.jpg
+!RYTA_cover.jpg

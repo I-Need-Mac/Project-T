@@ -81,7 +81,9 @@ public class PlayUI : SingletonBehaviour<PlayUI>
         }
         if (!string.Equals(curResourseTable["SFX"].ToString(), ""))
         {
-            SoundManager.Instance.Play(Define.SOUND_PATH + storyPath + "/" + curResourseTable["SFX"].ToString(), Define.Sound.SFX);
+            string effect = curResourseTable["SFX"].ToString();
+            string folder = effect.StartsWith("fx_") ? "Shared" : storyPath;
+            SoundManager.Instance.Play(Define.SOUND_PATH + folder + "/" + effect, Define.Sound.SFX);
         }
         if (!string.Equals(curResourseTable["Illustration"].ToString(), ""))
         {

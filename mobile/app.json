@@ -1,21 +1,31 @@
 {
   "expo": {
-    "name": "Project T",
+    "name": "문장사이",
     "slug": "project-t-reader",
     "scheme": "projectt",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "games.theblack.projectt"
     },
     "android": {
       "package": "games.theblack.projectt"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-iap",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ]
     ]
   }
 }

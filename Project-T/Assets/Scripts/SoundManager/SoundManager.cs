@@ -79,6 +79,7 @@ public class SoundManager : SingleTon<SoundManager>
         if (type == Define.Sound.Bgm) // BGM 배경음악 재생
         {
             AudioSource audioSource = _audioSources[(int)Define.Sound.Bgm];
+            if (audioSource.isPlaying && audioSource.clip == audioClip) return;
             if (audioSource.isPlaying)
                 audioSource.Stop();
 

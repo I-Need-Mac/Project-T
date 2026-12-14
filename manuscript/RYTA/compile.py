@@ -157,19 +157,43 @@ for sc in new_scenes:
     for n, ch in enumerate(sc['choices'], 1):
         put('Choice', choice_row(i, n, ch))
 
-# item definitions
+# The base revision marks internal repeat masks as visible.
+for item in rows['Item_Definition'].values():
+    if item[3] == '3':
+        item[4] = 'False'
+
 for row in [
     ['Item_bookmark', '관리자의 책갈피', '이야기가 끝나려는 순간 딱 한 번 책장을 붙잡아 준다는 검은 책갈피이다.', '0', 'True', ''],
     ['Item_note', '낡은 수첩', '1번가 1의 문 앞에 남겨져 있던 이전 방문자의 수첩이다.', '0', 'True', ''],
     ['Item_receipt', '외상 장부 한 장', '소품 가게 장부에서 찢어 온 한 장. 빨간 물감과 회색 털옷 값이 \'오로라\' 앞으로 달려 있다.', '0', 'True', ''],
     ['Item_newpaper', '새 목격담', '넷째 날 아침 안내판에 새로 붙은 늑대 목격 종이이다.', '0', 'True', ''],
     ['Item_ally', '2번가 아가씨', '함께 빨간 모자를 무너뜨리기로 한 2번가 아가씨가 곁에 있다.', '0', 'False', ''],
-    ['Item_chief', '이장의 약속', '정오에 무슨 일이 생기든 와 보겠다는 로 이장의 약속이다.', '0', 'True', ''],
+    ['Item_chief', '이장의 약속', '정오에 무슨 일이 생기든 와 보겠다는 로 이장의 약속이다.', '0', 'False', ''],
     ['Item_fur', '젖은 회색 털옷', '빨간 모자 집 우물에서 건져 낸 늑대 흉내용 털옷이다.', '0', 'True', ''],
     ['Item_proof', '증거', '사람들 앞에 내놓은 증거의 수이다.', '1', 'False', ''],
     ['Item_hood', '빨간 모자', '빨간 모자가 스스로 벗어 건넨 밝은 빨간 모자이다.', '0', 'True', ''],
 ]:
     put('Item_Definition', [esc(c) if k in (1, 2) else c for k, c in enumerate(row)])
+
+# Preserve the pack's illustrations and currency label across rebuilds.
+with (ROOT / TBL / 'Item_Definition.csv').open(encoding='utf-8-sig', newline='') as f:
+    for item in csv.DictReader(f):
+        row = rows['Item_Definition'].get(item['Item_ID'])
+        if row:
+            row[5] = item['Image_Path']
+            if row[3] == '2':
+                row[1] = item['Item_name']
+
+# Keep scene effects assigned in the current resource table across manuscript rebuilds.
+with (ROOT / TBL / 'Resource.csv').open(encoding='utf-8-sig', newline='') as f:
+    for resource in csv.DictReader(f):
+        key = resource['Resourses_ID']
+        if key in rows['Resource']:
+            rows['Resource'][key][1:4] = [resource['BGM'], resource['Voice'], resource['SFX']]
+
+# Additional illustrations in scenes imported from the base manuscript.
+for scene, number in [('1563', 48), ('1268', 49), ('1181', 56)]:
+    rows['Resource'][sid(scene)][4] = f'story_Image_RYTA_{number}.png'
 
 # integrity
 stories = set(rows['Story'])

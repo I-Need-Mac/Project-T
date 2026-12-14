@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "id": "NewBook",
+  "version": 1,
+  "title": {
+    "name": "[작품명]",
+    "description": "[서재 소개]",
+    "color": "#604635",
+    "cover": "cover"
+  },
+  "store": {
+    "sku": "games.theblack.projectt.newbook",
+    "genre": "[장르]",
+    "image": "cover",
+    "hook": "[한 줄 훅]",
+    "intro": "[도입부]",
+    "question": "[구매 직전 질문]",
+    "previewStart": "Story_0000",
+    "stops": [
+      "Story_0001"
+    ]
+  },
+  "assets": {
+    "cover": {
+      "file": "letter.png",
+      "ratio": 1
+    }
+  },
+  "cues": {},
+  "book": {
+    "start": "Story_0000",
+    "inheritMusic": {},
+    "items": {
+      "clue": {
+        "name": "[단서명]",
+        "description": "[단서 설명]",
+        "kind": 0,
+        "visible": true,
+        "image": "cover"
+      }
+    },
+    "scenes": {
+      "Story_0000": {
+        "text": "[도입과 단서 획득]",
+        "image": null,
+        "toast": "",
+        "changes": [
+          [
+            "clue",
+            1
+          ]
+        ],
+        "choices": [
+          {
+            "id": "go",
+            "text": "[이동한다]",
+            "kind": "Normal",
+            "important": false,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0001",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      "Story_0001": {
+        "text": "[사건 발생 및 미리보기 끝]",
+        "image": null,
+        "toast": "",
+        "changes": [],
+        "choices": [
+          {
+            "id": "use",
+            "text": "[단서를 쓴다]",
+            "kind": "Dimmed",
+            "important": true,
+            "gate": [
+              "clue",
+              "More",
+              "0"
+            ],
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Story_0002",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          },
+          {
+            "id": "leave",
+            "text": "[돌아간다]",
+            "kind": "Normal",
+            "important": true,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Ending_0001",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      "Story_0002": {
+        "text": "[단서를 소모한 결과]",
+        "image": null,
+        "toast": "",
+        "changes": [
+          [
+            "clue",
+            -1
+          ]
+        ],
+        "choices": [
+          {
+            "id": "finish",
+            "text": "[결과를 확인한다]",
+            "kind": "Normal",
+            "important": false,
+            "gate": null,
+            "first": null,
+            "second": null,
+            "results": [
+              [
+                [
+                  "Ending_0000",
+                  100
+                ]
+              ],
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      }
+    },
+    "endings": {
+      "Ending_0000": {
+        "title": "[결말 A]",
+        "text": "[사용한 대가]",
+        "good": true
+      },
+      "Ending_0001": {
+        "title": "[결말 B]",
+        "text": "[떠난 대가]",
+        "good": false
+      }
+    }
+  }
+}

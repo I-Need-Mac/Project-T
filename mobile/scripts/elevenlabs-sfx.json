@@ -1,0 +1,76 @@
+{
+  "model": "eleven_text_to_sound_v3",
+  "flow": "WyaoWtlhyt5sg6j0W2tC",
+  "clips": [
+    {
+      "name": "ryta_book",
+      "generation": "eaQdkgyxnsHt5eFpW45h",
+      "prompt": "Old clothbound book opening, soft parchment pages flutter with a faint crystalline shimmer."
+    },
+    {
+      "name": "ryta_fountain",
+      "generation": "9xgqbu0jqx9EYLIuByUS",
+      "prompt": "Gentle fountain splashing into a small stone basin in a quiet village square, delicate water droplets."
+    },
+    {
+      "name": "ryta_steps",
+      "generation": "rVzhJPk7qFvAbHc2DLfy",
+      "prompt": "Two slow enormous heavy footfalls on forest soil, deep earthy thumps with leaves crunching."
+    },
+    {
+      "name": "ryta_birds",
+      "generation": "DRsxaE5YbWTG7mRC2trd",
+      "prompt": "A pair of small songbirds chirping outside a cottage window in the still morning air."
+    },
+    {
+      "name": "lab_cube",
+      "generation": "cGPEbNaVduiSJkeQERVP",
+      "prompt": "Several quick twists of a plastic Rubik’s cube, crisp little ratchet clicks, close mic."
+    },
+    {
+      "name": "lab_static",
+      "generation": "m3Uf3WKsOSgKZS40TCyL",
+      "prompt": "Short burst of analogue intercom static, crackling hiss clicks off abruptly."
+    },
+    {
+      "name": "lab_steps",
+      "generation": "W3BdoC5OgvsWjhc5FWTM",
+      "prompt": "Distant hard-soled shoes walking across tile in a long empty laboratory corridor, cold echoes."
+    },
+    {
+      "name": "lab_door",
+      "generation": "EcuvEC0jhpbI24IomO50",
+      "prompt": "Heavy laboratory door unlatches with a metallic clack and slides open with a soft pneumatic hiss."
+    },
+    {
+      "name": "lab_hum",
+      "generation": "UX6zVXdrAE09IRwFg29N",
+      "prompt": "Quiet fluorescent light buzz above a steady low ventilation hum in an empty sealed white room."
+    },
+    {
+      "name": "ryta_bell",
+      "generation": "kLlt0bVvZcRhAD79ybMJ",
+      "prompt": "Tiny brass shop door bell jingles twice as a wooden door opens, delicate bright ring fading naturally."
+    },
+    {
+      "name": "ryta_leaves",
+      "generation": "yeWIzjM3vjeHwXNGIWCU",
+      "prompt": "A light breeze stirs dry leaves in a quiet woodland, soft detailed leafy rustle."
+    },
+    {
+      "name": "lab_blackout",
+      "generation": "PjGMeAGzTpIJl3zJrVTb",
+      "prompt": "Electrical breaker trips with a muffled clunk, a low machinery whirr winds down quickly to silence."
+    },
+    {
+      "name": "ryta_snap",
+      "generation": "TvnnJd4gzzy9X4f25vPF",
+      "prompt": "One sharp close-mic finger snap, dry skin click followed by a tiny airy echo."
+    },
+    {
+      "name": "lab_siren",
+      "generation": "kfklfiITPoHPFTXZOKQd",
+      "prompt": "Distant two-tone evacuation siren pulsing behind thick concrete laboratory walls, muffled low electronic alarm."
+    }
+  ]
+}

@@ -26,6 +26,13 @@ class StoryTablesTest(unittest.TestCase):
         ]
         self.assertEqual(stories.keys(), loads.keys())
         self.assertEqual(stories.keys(), resources.keys())
+        for key, item in items.items():
+            self.assertIn(item["Is_Show"], ("True", "False"), key)
+            if item["Is_Show"] == "True" or item["Item_type"] == "2":
+                self.assertTrue((TABLES.parent / "Art" / item["Image_Path"]).is_file(), key)
+            if item["Is_Show"] == "True":
+                self.assertIn(item["Item_type"], ("0", "1"), key)
+                self.assertTrue(item["Item_name"].strip(), key)
         edges = {}
         used_choices = set()
         for story, row in loads.items():

@@ -13,8 +13,9 @@ for (const name of ['RYTA', 'theLAB']) {
       let state = start(book);
       for (let step = 0; step < 500; step++) {
         if (book.endings[state.run.node]) {
-          assert.ok(state.checkpoint);
-          assert.ok(book.scenes[state.checkpoint.node]);
+          assert.equal('checkpoint' in state, false);
+          const last = state.run.history.findLastIndex(h => book.scenes[h.node].choices.some(c => c.id === h.choice && c.important));
+          assert.equal(state.important?.index ?? -1, last);
           assert.ok(state.endings.includes(state.run.node));
           assert.deepEqual(restore(book, JSON.parse(JSON.stringify(state))), state);
           reached.add(state.run.node);

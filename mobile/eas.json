@@ -1,0 +1,13 @@
+{
+  "build": {
+    "mobile": {
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_READER_EDITION": "mobile" },
+      "android": { "buildType": "apk" }
+    },
+    "tablet": {
+      "extends": "mobile",
+      "env": { "EXPO_PUBLIC_READER_EDITION": "tablet" }
+    }
+  }
+}

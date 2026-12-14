@@ -1,0 +1,61 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>두 번 울린 종 · 문장사이</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102a2e;color:#f1e7ce;font:16px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;word-break:keep-all}main,header{max-width:640px;margin:auto;padding:16px 22px}header{position:sticky;top:0;background:#102a2ef7;display:flex;align-items:center;gap:8px;border-bottom:1px solid #436064;z-index:2}header b{margin-right:auto;color:#f0b275;font-size:13px;letter-spacing:.12em}button{font:inherit;text-align:left;color:inherit;background:#1c3a3e;border:1px solid #526967;border-radius:8px;padding:13px 16px;cursor:pointer;display:block;width:100%;margin:9px 0;transition:background .2s}button:hover{background:#2e5052}button:disabled{opacity:.46;cursor:default}header button,dialog nav button{font-size:14px;width:auto;margin:0;padding:6px 10px}h1,h2,p{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif}h1{font-size:clamp(28px,6vw,43px);line-height:1.2;margin:12px 0}p{font-size:18px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#e6b983}img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px;margin:14px auto;cursor:zoom-in}main>img{max-width:480px}dialog{width:min(94%,570px);max-height:90dvh;border:1px solid #547475;background:#102a2e;color:inherit;border-radius:12px;padding:0 18px 20px}dialog::backdrop{background:#040f12d9}dialog nav{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#102a2e;padding:14px 0;border-bottom:1px solid #536562}dialog img{max-width:330px}#zoom{width:min(97vw,93dvh);padding:0;overflow:hidden;background:#061013}#zoom img{cursor:zoom-out;margin:0;max-width:none;max-height:90dvh}audio{display:block;width:100%;margin-bottom:16px}.gold{background:#f2bf81;color:#142d30;font-weight:700;text-align:center}.gold:hover{background:#ffdaa7}.muted{background:transparent;color:#c1d1cc;text-align:center;font-size:14px}footer{font-size:13px;color:#aec2c0;text-align:center;margin:30px auto 60px}main button img{width:48px;display:inline-block;margin:0 14px 0 0;vertical-align:middle}main button img,dialog button img{cursor:pointer}dialog button img{width:42px;display:inline-block;margin:0 12px 0 0;vertical-align:middle}@media(max-width:390px){header{padding:12px;gap:5px}header button{padding:6px 7px}header b{letter-spacing:0}main{padding:14px 17px}p{font-size:17px}}
+</style>
+<header><b>문장사이</b><button id="sound">소리 켜기</button><button id="bag">증거 0</button><button id="ends">결말 0/30</button></header>
+<main></main><dialog id="panel"><nav><strong></strong><button id="close">닫기</button></nav><section></section></dialog><dialog id="zoom" aria-label="확대 이미지"></dialog>
+<script>
+/*ENGINE*/
+const data=/*DATA*/,media=/*MEDIA*/,book=data.book,$=s=>document.querySelector(s),main=$('main'),panel=$('#panel'),section=$('section'),zoom=$('#zoom'),music=new Audio(),effect=new Audio();
+let state,playing=false,track='',begun=false;
+const key='LastSignal.reader.v1';
+try{state=restore(book,JSON.parse(localStorage.getItem(key)))}catch{}
+state ||=start(book);
+music.loop=true;music.volume=.32;effect.volume=.7;
+function el(parent,tag,text,click,style){const x=document.createElement(tag);if(text)x.textContent=text;if(click)x.onclick=click;if(style)x.className=style;parent.append(x);return x}
+const btn=(p,t,f,s)=>el(p,'button',t,f,s);
+function art(p,k,alt='삽화'){const a=el(p,'img');a.src=media[k];a.alt=alt;if(p!==zoom)a.onclick=()=>{zoom.replaceChildren();art(zoom,k,alt);zoom.showModal()};return a}
+zoom.onclick=()=>zoom.close();
+function stopDetail(){section.querySelectorAll('audio').forEach(a=>a.pause())}
+panel.onclose=stopDetail;
+$('#close').onclick=()=>panel.close();
+function show(t){stopDetail();section.replaceChildren();$('strong').textContent=t;if(!panel.open)panel.showModal();panel.scrollTop=0}
+function inspect(k){
+ const v=book.items[k];show(v.name);
+ for(const x of v.details){
+ if(x.type==='image'){art(section,x.image,x.caption);el(section,'small',x.caption)}
+ if(x.type==='text')el(section,'p',x.text);
+ if(x.type==='audio'){el(section,'small',x.label);const a=el(section,'audio');a.controls=true;a.src=media[x.sound];a.onplay=()=>{effect.pause();section.querySelectorAll('audio').forEach(other=>{if(other!==a)other.pause()})}}
+ }
+ btn(section,'증거 목록으로',inventoryList,'muted')
+}
+function inventoryList(){show('증거 수첩');const list=visibleInventory(book,state.run.inventory);if(!list.length)el(section,'p','아직 수집한 증거가 없습니다.');for(const i of list){const a=btn(section,i.name,()=>inspect(i.id));const icon=art(a,i.image,i.name);icon.onclick=null;a.prepend(icon)}}
+$('#bag').onclick=inventoryList;
+$('#ends').onclick=()=>{show('발견한 결말');for(const k of state.endings){const e=book.endings[k];btn(section,e.title,()=>{show(e.title);el(section,'p',e.text);if(e.image)art(section,e.image,e.title);btn(section,'목록으로',$('#ends').onclick)})}if(!state.endings.length)el(section,'p','이야기를 마치면 결말이 이곳에 남습니다.')};
+function play(k,sfx){effect.pause();if(!playing)return;if(track!==k){track=k;music.src=media[k]}music.play().catch(()=>{});if(sfx){effect.src=media[sfx];effect.play().catch(()=>{})}}
+$('#sound').onclick=()=>{playing=!playing;$('#sound').textContent=playing?'소리 끄기':'소리 켜기';if(!playing){music.pause();effect.pause()}else{const a=book.scenes[state.run.node];play(a?.bgm||'home',a?.sfx)}};
+function rewind(){state=rewindImportant(state);render()}
+function render(){
+ begun=true;main.replaceChildren();window.scrollTo(0,0);
+ const n=state.run.node,s=book.scenes[n],e=book.endings[n];
+ let saved=true;try{localStorage.setItem(key,JSON.stringify(state))}catch{saved=false}
+ $('#bag').textContent='증거 '+visibleInventory(book,state.run.inventory).length;
+ $('#ends').textContent='결말 '+state.endings.length+'/30';
+ play(s?.bgm||book.scenes[state.run.history.at(-1)?.node]?.bgm||'home',s?.sfx);
+ if(e){el(main,'small','결말  ·  '+n.slice(-2));el(main,'h1',e.title);el(main,'p',e.text);if(e.image)art(main,e.image,e.title)}
+ else{
+ el(main,'small','두 번 울린 종   /   '+({tide:'물 아래서',glass:'빈 의자',wire:'회선 너머',reel:'밤손님',mist:'마지막 배',trace:'네 사람의 말',alibi:'4분의 공백',home:'남겨진 목소리'})[s.bgm]);
+ const body=t=>{if(t.trim())el(main,'p',t.trim())};
+ if(s.imageAfter){const offset=s.text.indexOf(s.imageAfter)+s.imageAfter.length;body(s.text.slice(0,offset));art(main,s.image);body(s.text.slice(offset))}
+ else{if(s.image&&s.imageOrder!=='text-image')art(main,s.image);body(s.text);if(s.image&&s.imageOrder==='text-image')art(main,s.image)}
+ for(const [id,delta] of s.changes)if(delta>0&&book.items[id].visible)btn(main,'＋ '+book.items[id].name+'  ·  살펴보기',()=>inspect(id),'gold');
+ if(s.toast)el(main,'small',s.toast);
+ for(const {choice:c,enabled} of options(book,state.run)){const b=btn(main,c.text,()=>{state=choose(book,state,c.id);render()});b.dataset.choice=c.id;b.disabled=!enabled}
+ }
+ if(state.important)btn(main,'직전 중요 선택으로 돌아가기',rewind,'muted');
+ btn(main,'처음부터 읽기',()=>{if(e||confirm('진행을 초기화할까요? 발견한 결말은 유지됩니다.')){state=start(book,state.endings);render()}},'muted');
+ el(main,'footer',saved?'이 브라우저에 진행 기록 저장됨':'현재 창에서만 진행 기록이 유지됩니다.')
+}
+art(main,'square','무연도 방송국');el(main,'small','1998 · 무연도 해무방송');el(main,'h1',data.title.name);el(main,'p',data.title.description);btn(main,state.run.turns?'이어서 읽기':'첫 장 펼치기',render,'gold');el(main,'footer','정사각형 그림을 누르면 확대됩니다. 소리는 상단에서 켤 수 있습니다.');
+</script></html>

@@ -114,7 +114,9 @@ def main():
             if "keep" not in opts:
                 t["Story"]["rows"][key] = [key, esc(body)]
                 t["Story_load"]["rows"][key] = [key, group, *slots[0], *slots[1]]
-                t["Resource"]["rows"][key] = [key, "", "", "", opts.get("img", ""), esc(opts.get("toast", ""))]
+                previous = t["Resource"]["rows"].get(key)
+                audio = previous[1:4] if previous else ["", "", ""]
+                t["Resource"]["rows"][key] = [key, *audio, opts.get("img", ""), esc(opts.get("toast", ""))]
             for old in [k for k, r in t["Choice"]["rows"].items() if r[1] == group]:
                 del t["Choice"]["rows"][old]
             for i, c in enumerate(b["choices"], 1):
@@ -126,8 +128,9 @@ def main():
             t["Ending"]["rows"][key] = [key, esc(title), esc(desc), "1" if "good" in opts else "0", ""]
         elif key.startswith("Item_"):
             title, _, desc = body.partition("\n")
+            previous = t["Item_Definition"]["rows"].get(key)
             t["Item_Definition"]["rows"][key] = [key, esc(title), esc(desc), opts.get("kind", "0"),
-                                                 "True" if "show" in opts else "False", ""]
+                                                 "True" if "show" in opts else "False", previous[5] if previous else ""]
         else:
             raise ValueError(key)
     for cmd in commands:

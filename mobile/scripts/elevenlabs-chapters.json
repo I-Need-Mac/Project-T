@@ -1,0 +1,217 @@
+{
+  "flow": "SUlRZCVBAeht1uJwzP7t",
+  "musicModel": "eleven_music_v2_5",
+  "sfxModel": "eleven_text_to_sound_v3",
+  "assets": {
+    "bgm_ryta_library": {
+      "title": "진보라색 책",
+      "generation": "c6lHUtswypf2sXDg2h24",
+      "source": "ryta_library"
+    },
+    "bgm_ryta_06": {
+      "title": "다섯째 날 아침",
+      "generation": "st90rHv3toSvUXbRMcp2",
+      "source": "ryta_library"
+    },
+    "bgm_ryta_09": {
+      "title": "분수대",
+      "generation": "ULYzaV9dSamEE2VszVjh",
+      "source": "ryta_library"
+    },
+    "bgm_ryta_village": {
+      "title": "로도드의 거리",
+      "generation": "CffHzAbCYLaFDOr7WGOD",
+      "source": "ryta_village"
+    },
+    "bgm_ryta_02": {
+      "title": "1번가 1",
+      "generation": "Kooqi282he3pGlmXaXMY",
+      "source": "ryta_village"
+    },
+    "bgm_ryta_04": {
+      "title": "야시장과 오로라",
+      "generation": "i2VNLAYazT4vVzTQk9V5",
+      "source": "ryta_village"
+    },
+    "bgm_ryta_07": {
+      "title": "오로라",
+      "generation": "819o620XTFZuCbihgGEn",
+      "source": "ryta_village"
+    },
+    "bgm_ryta_03": {
+      "title": "숲의 갈림길",
+      "generation": "dQgCIMWYYUYwhDfpYxmM",
+      "source": "ryta_03"
+    },
+    "bgm_ryta_08": {
+      "title": "로도드 숲",
+      "generation": "s1cUfo7iYTQYCz7zyzEj",
+      "source": "ryta_03"
+    },
+    "bgm_ryta_05": {
+      "title": "다시 붙은 종이",
+      "generation": "1DpGpY2MllPGaPV1wmZO",
+      "source": "ryta_03"
+    },
+    "bgm_ryta_01": {
+      "title": "멈춘 아침",
+      "generation": "msgMwlGuwLQEjCM6DF8I",
+      "source": "ryta_03"
+    },
+    "bgm_lab_01": {
+      "title": "하얀 방",
+      "generation": "XxRFCQolTXgyOR1ll3eI",
+      "source": "lab_01"
+    },
+    "bgm_lab_03": {
+      "title": "그날 밤",
+      "generation": "PYS4IzWRZdv8LD3FwQPB",
+      "source": "lab_01"
+    },
+    "bgm_lab_02": {
+      "title": "복도와 별관",
+      "generation": "e8xNI0NtVZDEMhHYKwpy",
+      "source": "lab_01"
+    },
+    "bgm_lab_05": {
+      "title": "조각",
+      "generation": "2ikzhaPbkl6mGwQcOeKZ",
+      "source": "lab_05"
+    },
+    "bgm_lab_06": {
+      "title": "옥상 온실",
+      "generation": "SZUP3egKPJPsZrwCij0d",
+      "source": "lab_05"
+    },
+    "bgm_lab_09": {
+      "title": "문",
+      "generation": "rF4cf3YqkSL5PXiOVnou",
+      "source": "lab_05"
+    },
+    "bgm_lab_08": {
+      "title": "정전",
+      "generation": "jfOMgZuIpb9K5fPmWRyu",
+      "source": "lab_08"
+    },
+    "bgm_lab_04": {
+      "title": "검사",
+      "generation": "tp7nXiwyejfQf8A13H3M",
+      "source": "lab_08"
+    },
+    "bgm_lab_07": {
+      "title": "푸른 시계",
+      "generation": "1qXurhpC3AjwA05paoM3",
+      "source": "lab_08"
+    },
+    "fx_paper": {
+      "title": "종이",
+      "generation": "QrgATiEFgug2rNONvNFh",
+      "source": "paper"
+    },
+    "fx_cloth": {
+      "title": "옷자락",
+      "generation": "dWFjyfIJwb2KvsS8aLWo",
+      "source": "cloth"
+    },
+    "fx_cloth2": {
+      "title": "옷자락",
+      "generation": "DrlfWA9H7BrY7sQ0AOlD",
+      "source": "cloth"
+    },
+    "fx_wood": {
+      "title": "나무문",
+      "generation": "gEFU0Zxit0SdVWWsxSdE",
+      "source": "wood"
+    },
+    "fx_wood2": {
+      "title": "나무문",
+      "generation": "9IhbntaZp1Fx8I9ngLeW",
+      "source": "wood"
+    },
+    "fx_bag": {
+      "title": "가방",
+      "generation": "tH9mJK819TcCAYVwGP0y",
+      "source": "bag"
+    },
+    "fx_bag2": {
+      "title": "가방",
+      "generation": "eTk1r9tMwnpjTZjZR6S4",
+      "source": "bag"
+    },
+    "fx_walk": {
+      "title": "걸음",
+      "generation": "l6ZYl02I3Ac8ZR5xE5J9",
+      "source": "walk"
+    },
+    "fx_walk2": {
+      "title": "걸음",
+      "generation": "mA2eL2SqsQTfdRrMVDnt",
+      "source": "walk"
+    },
+    "fx_crowd": {
+      "title": "거리",
+      "generation": "H695CZrCNtVnsUmN3pmt",
+      "source": "crowd"
+    },
+    "fx_radio": {
+      "title": "라디오",
+      "generation": "HXqarbEAFVYhPW0pcTOF",
+      "source": "radio"
+    },
+    "fx_ball": {
+      "title": "공",
+      "generation": "uNDPlEixC3ozGt6PnAvx",
+      "source": "ball"
+    },
+    "fx_coins": {
+      "title": "동전",
+      "generation": "uiX2jWQ51NL7pFyzt8LU",
+      "source": "coins"
+    },
+    "fx_pencil": {
+      "title": "필기",
+      "generation": "p8p5B5YfpIqjKYgIeXKb",
+      "source": "pencil"
+    },
+    "fx_beep": {
+      "title": "단말기",
+      "generation": "SfSYFXi3KjPxWxRHEJ7N",
+      "source": "beep"
+    },
+    "fx_knock": {
+      "title": "노크",
+      "generation": "oWocdKXUVP27cxUo4Ee9",
+      "source": "knock"
+    },
+    "fx_wind": {
+      "title": "바람",
+      "generation": "Ek8gyf0uF9JCl42m5Pcd",
+      "source": "wind"
+    },
+    "fx_wind2": {
+      "title": "바람",
+      "generation": "f0OEW2hebU3F2c2dUQGd",
+      "source": "wind"
+    },
+    "fx_switch": {
+      "title": "스위치",
+      "generation": "diuaV7eroVdzRWYctQVi",
+      "source": "switch"
+    },
+    "fx_metal": {
+      "title": "금속",
+      "generation": "wNiRHtocIgRubp8TNDmY",
+      "source": "metal"
+    },
+    "fx_run": {
+      "title": "달리기",
+      "generation": "WVBNJAYfRtyA1KQLg4Gi",
+      "source": "run"
+    },
+    "fx_run2": {
+      "title": "달리기",
+      "generation": "62Kp63VpKc3Q2iv6YI00",
+      "source": "run"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+for(let id of ['L','R']){
+ for(let i of [1,2,3,4,5])pics[id+i]=await loadImage('output/playwright/'+id+'/shot'+i+'.jpg')
+ pics[id+'bag']=await loadImage('../mobile/dist/preview/'+(id=='L'?'lab-clue':'ryta-photo')+'.jpg')
+}
+function game(t,r,bag=false){
+ const id=r?'R':'L',tone=r?gold:blue,bg=r?wine:ink,hit=r?5.5:5,u=t-hit
+ photo(r?'r04':'l10',0,0,W,H,1.2+t*.018,.8,.32)
+ shade(0,0,W,0,bg+'80',bg+'eb',bg+'fa')
+ dust(t,r)
+ let x=410-225*(1-ease(t/.8)),y=540,xx=1240
+ const before=pics[id+1],after=pics[id+(r?4:5)],item=pics[id+'bag']
+ let h=966,w=h*(bag?item.width/item.height:.5)
+ function round(x,y,w,h,rad){g.beginPath();g.roundRect(x,y,w,h,rad);g.clip()}
+ function screen(im){
+ layer(1,()=>{round(x-w/2,y-h/2,w,h,33);g.drawImage(im,x-w/2,y-h/2,w,h)})
+ }
+ layer(1,()=>{round(x-w/2-10,y-h/2-10,w+20,h+20,42);box(0,0,W,H,'#19191c');round(x-w/2-7,y-h/2-7,w+14,h+14,40);box(0,0,W,H,'#777477')})
+ if(bag)screen(item)
+ else{
+ screen(before)
+ layer(s(u/.26),()=>{screen(after);let a=y-h/2+h/780*(r?96:125)
+ box(x-w/2+2,a+(r?134:99)*s((u-.15)/1.58),w-4,290,'#faf7f1')})
+ }
+ words(r?'RYTA':'the LAB',xx,133,56,t,tone,roman,5)
+ rule(xx,201,410,t-.04,tone)
+ const name=bag?(r?'사진 뒷면에 남은 한마디':'문틈으로 들어온 쪽지'):(r?'동화란 어떤 이야기일까?':'아이에게 어떻게 다가갈까?')
+ layer(bag?1:1-s((u+.06)/.27),()=>words(name,xx,311,66,t-.04))
+ if(!bag)words(r?'책을 덮고 돌아서려는 순간':'아이에게 목소리가 닿았다.',xx,311,64,u-.14)
+ function detail(im,top,height,alpha,offset=0){
+ let width=996,hh=width*height/390,Y=690-hh/2+offset
+ layer(alpha,()=>{round(xx-width/2,Y,width,hh,28);g.drawImage(im,0,top*im.height/780,im.width,height*im.height/780,xx-width/2,Y,width,hh)})
+ }
+ if(bag){
+ detail(item,r?292:470,r?190:144,ease(t/.45),80*(1-ease(t/.7)))
+ return
+ }
+ let z=s((u-.04)/.36)
+ detail(before,r?557:581,r?223:199,(1-z)*ease((t-.2)/.6),80*(1-ease((t-.2)/.75))-z*120)
+ let ty=r?682:625,sy=r?557:581
+ layer((1-z)*s((u+.85)/.48),()=>{
+ let cy=690+(ty-(780+sy)/2)*996/390-z*120
+ g.strokeStyle=r?'#91345e':'#316471';g.lineWidth=6;g.beginPath();g.roundRect(xx-455,cy-64,910,128,16);g.stroke()
+ for(let [X,Y,d] of [[xx+325,cy,1],[x+143,y+(ty-390)*h/780,.54]]){
+ let m=s((u+.44)/.5)
+ layer(1-m*.75,()=>{g.fillStyle=r?'#903363aa':'#255362aa';g.beginPath();g.arc(X,Y,(14+m*35)*d,0,Math.PI*2);g.fill()})
+ }
+ })
+ let ht=r?180:170,yy=690-ht*996/780+(1-z)*120
+ detail(after,55,ht,z,(1-z)*120)
+ layer(z,()=>{let Y=yy+((r?41:70)+(r?139:100)*s((u-.18)/1.65))*996/390
+ box(xx-497,Y,994,Math.max(0,yy+ht*996/390-Y),'#faf7f1')})
+}
