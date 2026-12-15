@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>운영 관리 · 문장사이</title><link rel="icon" href="/assets/icon.png">
-<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/admin.css"><script defer src="/assets/admin.js"></script><link rel="stylesheet" href="/assets/branch.css"></head>
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/admin.css"><script defer src="/assets/admin.js"></script><link rel="stylesheet" href="/assets/branch.css"><link rel="stylesheet" href="/assets/image-detail.css"></head>
 <body><header class="wrap site-header"><a class="wordmark" href="/">문장사이</a><nav><a href="/authors">작가 목록</a><a href="/review">검수실</a><button id="exit" hidden>로그아웃</button></nav></header>
 <main class="wrap">
 <form id="login" class="editor"><p class="eyebrow">문장사이 운영실</p><h1>관리자 로그인</h1><label>관리자 키<input type="password" id="key" required autocomplete="current-password"></label><button class="button">로그인</button></form>
@@ -12,7 +12,7 @@
 <p role="status" id="status"></p>
 <section id="originals" hidden>
 <div class="share"><select id="bookSelect" aria-label="원본 작품"></select><span class="hint">한국어 본편 · 수정본은 관리자만 볼 수 있습니다. 독자용 앱과 미리보기는 별도 발행 후 바뀝니다.</span></div>
-<div id="workModes"><button id="branches" aria-pressed="true">분기 편집</button><button id="pictures" aria-pressed="false">이미지</button><button id="sounds" aria-pressed="false">사운드</button><span class="hint" id="workState" role="status"></span><button id="boardSave" disabled>수정본 저장</button></div>
+<div id="workModes"><button id="branches" aria-pressed="true">분기 편집</button><button id="pictures" aria-pressed="false">이미지</button><button id="sounds" aria-pressed="false">사운드</button><button id="revisions" aria-pressed="false">변경 내역</button><span class="hint" id="workState" role="status"></span><button id="boardSave" disabled>수정본 저장</button></div>
 <div id="library" hidden></div>
 <div id="branchBoard"></div>
 <div class="workspace" id="sceneWorkspace">

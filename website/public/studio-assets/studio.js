@@ -1,6 +1,7 @@
 import {branchMap} from '../assets/branch.js'
 import {mergeAssets,assetUses,assignFile,create,node,choice,validate,book,code,uid,end,snapshot} from './model.js'
-import {db,rpc,request,workbook,backup,read} from './io.js'
+import {attachImage} from '../assets/image-detail.js'
+import {saveVersion,changes,loadVersion,db,rpc,request,workbook,backup,read} from './io.js'
 import {start,choose,options} from '../previews/engine.js'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))
@@ -57,12 +58,12 @@ async function market(){
  const rows=await rpc('market')
  main.innerHTML=`<section><small>문장사이 / 마켓</small><h1>창작자 서재</h1><p>작가가 직접 만든 이야기를 읽고 선택해 보세요.</p><div class="grid">${rows.map(r=>`<article><small>${esc(r.genre)} · 무료</small><h2>${esc(r.title)}</h2>${esc(r.author)}<p>${esc(r.intro)}</p>${primary('작품 읽기','read',r.id)}</article>`).join('')||'<article><h2>첫 작품을 기다립니다.</h2><p>운영자 검수를 마친 작품이 이곳에 공개됩니다.</p><a href="/studio">내 작품 만들기 →</a></article>'}</div></section>`
 }
-async function save(){
+async function save(reason){
  if(!p||mode!=='edit')return
  clearTimeout(saveTimer)
  const id=++serial
  p.time=Date.now()
- try{await db('put',p);if(id===serial&&$('#saved'))$('#saved').textContent='✓ 저장됨'}
+ try{await saveVersion(p,reason);if(id===serial&&$('#saved'))$('#saved').textContent='✓ 저장됨'}
  catch(e){if($('#saved'))$('#saved').textContent='저장 실패 · ZIP 백업 필요';throw e}
 }
 function dirty(){
@@ -117,7 +118,7 @@ function blocks(host,edit){
 function editor(){
  const board=$('#draftBoard')
  run=null;audio?.pause()
- main.innerHTML=`<div class="bar">${btn('← 목록','back')}<strong>${esc(p.title)}</strong><small id="saved">✓ 저장됨</small><div class="tools">${btn('지도 확대','map')}${btn('이미지 · 사운드','library')}${btn('파일','files')}${btn('▶ 처음부터','play')}${primary('검수 요청','submit')}</div></div>
+ main.innerHTML=`<div class="bar">${btn('← 목록','back')}<strong>${esc(p.title)}</strong><small id="saved">✓ 저장됨</small><div class="tools">${btn('지도 확대','map')}${btn('이미지 · 사운드','library')}${btn('변경 내역','versions')}${btn('파일','files')}${btn('▶ 처음부터','play')}${primary('검수 요청','submit')}</div></div>
  <div id="draftBoard"></div><div class="layout"><aside><h3>장면과 결말</h3><input id="find" placeholder="ID · 제목 · 본문 검색">
  <div id="nodes">${p.nodes.map(x=>btn(x.id+'　'+(x.title||'제목 없음'),'jump',x.id,x===n?'selected':'plain')).join('')}</div>
  <div class="tools">${btn('＋ 장면','add','S')}${btn('＋ 결말','add','E')}</div><h3>아이템 · 재화</h3>
@@ -157,16 +158,31 @@ function library(type='image'){
     <label class="button">공유 파일 교체<input hidden type="file" data-replace="${esc(name)}" accept="${images?'.jpg,.jpeg,.png,.webp':'.mp3,.wav,.m4a'}"></label></div></article>`
  }).join('')||'<p>파일을 추가하면 여러 장면에서 함께 쓸 수 있습니다.</p>'}</div>`)
  dialog.classList.add('large')
- dialog.querySelectorAll('input[type=file]').forEach(input=>input.onchange=async()=>{
-  const name=input.dataset.replace
-  if(!input.files.length)return
-  if(name&&!confirm(name+' 파일을 사용하는 '+assetUses(p,name).length+'곳을 함께 변경할까요?')){input.value='';return}
+ async function apply(name,files){
+  if(!files.length)return
+  if(name&&!confirm(name+' 파일을 사용하는 '+assetUses(p,name).length+'곳을 함께 변경할까요?'))return
   dialog.inert=true
   try{
-    await addFiles(input.files,name)
-    await save();editor();library(type)
+    await addFiles(files,name)
+    await save(name?(images?'이미지':'사운드')+' 교체 · '+name+' → '+files[0].name:undefined)
+    editor();library(type)
   }catch(e){fail(e)}finally{dialog.inert=false}
+ }
+ dialog.querySelectorAll('input[type=file]').forEach(input=>input.onchange=()=>apply(input.dataset.replace,input.files))
+ dialog.querySelectorAll('.libraryItem img').forEach((img,i)=>{
+   const name=entries[i]
+   attachImage(img,()=>({name,src:img.src,
+    uses:assetUses(p,name).map(({node})=>({key:node.id,title:node.title,text:node.text})),
+    jump:key=>act('jump',key).catch(fail),replace:file=>apply(name,[file]),
+    history:()=>act('versions').catch(fail)
+   }))
  })
+}
+async function versionsDialog(){
+ await save()
+ const rows=await changes(p.id)
+ modal('변경 내역 · '+p.title,'<p>이 브라우저에 저장된 작품 전체를 선택한 시점으로 복원합니다. 현재 버전은 내역에 남습니다.</p>'+
+  rows.map(({number,time,label},i)=>`<article class="row"><div><small>v${number} ${i?'':'· 현재'}　${new Date(time).toLocaleString('ko-KR')}</small><p>${esc(label)}</p></div>${i?btn('이 버전 복원','restoreVersion',number):''}</article>`).join(''))
 }
 dialog.addEventListener('close',()=>dialog.querySelectorAll('audio').forEach(a=>a.pause()))
 async function addFiles(files,replace,attach=false){
@@ -244,7 +260,7 @@ async function act(a,v){
  case 'new':modal('새 작품',field('작품 제목','title')+primary('작성 시작','create'));return
  case 'template':return workbook(create('우편함',true))
  case 'copy':case 'delete':case 'open':case 'create':case 'sample':{
- if(a==='delete'){if(confirm('이 기기의 초안을 삭제할까요? 백업이 없으면 복구할 수 없습니다.'))await db('delete',v);return shelf()}
+ if(a==='delete'){if(confirm('이 기기의 초안과 변경 내역을 삭제할까요? 백업이 없으면 복구할 수 없습니다.'))await db('delete',v);return shelf()}
  if(a==='create'&&!val('title'))throw Error('제목을 입력하세요')
  p=a==='create'?create(val('title')):a==='sample'?create('내일의 소인',true):await db('get',v)
  mergeAssets(p)
@@ -253,6 +269,15 @@ async function act(a,v){
  case 'back':await save();p=null;return shelf()
  case 'jump':dialog.close();await save();n=p.nodes.find(x=>x.id===v);return editor()
  case 'map':return mapView()
+ case 'versions':return versionsDialog()
+ case 'restoreVersion':{
+  if(!confirm('이 작품 전체를 v'+v+' 상태로 복원할까요?'))return
+  const restored=await loadVersion(p.id,+v)
+  restored.time=Date.now()
+  await saveVersion(restored,'v'+v+' 복원')
+  p=restored;n=p.nodes.find(x=>x.id===n.id)||p.nodes[0]
+  dialog.close();editor();toast('v'+v+' 상태로 복원했습니다.');return
+ }
  case 'library':return library(v||'image')
  case 'useImage':case 'useBgm':case 'useSfx':
  n[{useImage:'image',useBgm:'bgm',useSfx:'sfx'}[a]]=v;dialog.close();break

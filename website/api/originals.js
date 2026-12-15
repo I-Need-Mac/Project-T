@@ -1,5 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
+import {snapshot,versions,describe,restore} from '../lib/revisions.js';
 import {authorized} from '../lib/admin-auth.js';
 import {fields,invalid,isPicture,mediaType,search,validate,routes,targets,inventory,overview,replaceShared} from '../lib/originals.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
@@ -56,7 +57,30 @@ export default async function handler(req,res){
     const path=prefix+'draft.json';
     const file=await read(path);
     const draft=file?await new Response(file.stream).json():{edits:{},uploads:{}};
+    const before=post?snapshot(draft):null;
     const assets=inventory(source,draft);
+    async function historical(number){
+      if(!Number.isSafeInteger(number)||number<0||!draft.history?.[number])invalid();
+      const record=await read(prefix+'versions/'+draft.history[number].object+'.json');
+      if(!record)throw Object.assign(Error('missing snapshot'),{status:404});
+      return new Response(record.stream).json();
+    }
+    if(params.has('history')){
+      if(post)return fail(405);
+      if(!params.get('history'))return res.json(versions(draft));
+      const number=Number(params.get('history'));
+      const saved=await historical(number);
+      if(media){
+        const old=inventory(source,saved);
+        if(!Object.hasOwn(old,media))return fail(404);
+        return await serve(old[media].file);
+      }
+      const scene=params.get('scene');
+      if(!Object.hasOwn(source.scenes,scene)&&!Object.hasOwn(source.endings,scene))return fail(404);
+      const row=source.scenes[scene]||source.endings[scene];
+      const values=saved.edits[scene]||fields(row);
+      return res.json({values,edges:routes(row,values)});
+    }
     const version=()=>digest(JSON.stringify(draft));
     const commit=()=>put(path,JSON.stringify(draft),{...options,contentType:'application/json',allowOverwrite:!!file,ifMatch:file?.blob.etag});
     const pending=new Map();
@@ -79,31 +103,52 @@ export default async function handler(req,res){
       pending.set(name,bytes);
       return {file:name,sha,size:bytes.length,name:String(label||name).slice(0,100)};
     }
-    async function store(){
+    async function store(info){
+      const after=snapshot(draft);
+      if(before===after)return;
+      async function archive(bytes,entry){
+        const object=randomUUID();
+        await put(prefix+'versions/'+object+'.json',bytes,{...options,contentType:'application/json',allowOverwrite:false});
+        draft.history.push({...entry,object,at:Date.now()});
+      }
       for(const [name,bytes] of pending){
         try{await put(prefix+name,bytes,{...options,allowOverwrite:false});}
         catch(e){if(!/already exists/i.test(e.message))throw e;}
       }
+      draft.history??=[];
+      if(!draft.history.length)await archive(before,{kind:'base'});
+      await archive(after,info);
       await commit();
     }
     if(params.has('overview')){
       if(post){
         if(req.body?.version!==version())return fail(409);
-        const target=req.body.target;
-        if(typeof target!=='string'||!Object.hasOwn(assets,target))invalid();
-        if(req.body.restore===true){
-          if(!Object.hasOwn(draft.replacements||{},target))invalid();
-          for(const [key,a] of Object.entries(draft.replacements))if(a.file===assets[target].file)delete draft.replacements[key];
+        if(Object.hasOwn(req.body,'restoreVersion')){
+          const {restoreVersion:number,scope,change}=req.body;
+          const saved=await historical(number);
+          if(!Number.isSafeInteger(change)||!draft.history[change]||![change,change-1].includes(number))invalid();
+          const entry=draft.history[change];
+          restore(draft,saved,entry,scope);
+          const info=scope==='book'?{kind:'book'}:describe(source,JSON.parse(before),draft,
+            entry.kind==='scene'?entry.key:null,entry.key);
+          await store({...info,restored:number});
         }else{
-          const next=await upload(req.body.bytes,req.body.name);
-          if(next.file!==assets[target].file)replaceShared(source,draft,target,next);
+          const target=req.body.target;
+          if(typeof target!=='string'||!Object.hasOwn(assets,target))invalid();
+          if(req.body.restore===true){
+            if(!Object.hasOwn(draft.replacements||{},target))invalid();
+            for(const [key,a] of Object.entries(draft.replacements))if(a.file===assets[target].file)delete draft.replacements[key];
+          }else{
+            const next=await upload(req.body.bytes,req.body.name);
+            if(next.file!==assets[target].file)replaceShared(source,draft,target,next);
+          }
+          await store({...describe(source,JSON.parse(before),draft,null,target),reset:req.body.restore===true});
         }
-        await store();
       }
       const data=overview(source,draft);
       const replacements=JSON.stringify(draft.replacements||{});
       for(const node of data.nodes)node.revision=digest('['+JSON.stringify(node.values)+','+replacements+']');
-      return res.json({...data,version:version()});
+      return res.json({...data,version:version(),history:versions(draft)});
     }
     if(media){
       if(post||!Object.hasOwn(assets,media))return fail(404);
@@ -142,12 +187,12 @@ export default async function handler(req,res){
         if(Object.keys(links).length)edit.targets=links;
         draft.edits[key]=edit;
       }
-      await store();
+      await store({...describe(source,JSON.parse(before),draft,key),reset:req.body.reset===true});
     }
     const counts=new Map();
     const {library}=overview(source,draft);
     for(const item of library)for(const id of item.aliases)counts.set(id,item.uses.length);
-    return res.json({key,version:synced?version():undefined,library:synced?library:undefined,edges:routes(row,current()),values:current(),revision:revision(),changed:!!draft.edits[key],
+    return res.json({key,history:post?versions(draft):undefined,version:synced?version():undefined,library:synced?library:undefined,edges:routes(row,current()),values:current(),revision:revision(),changed:!!draft.edits[key],
       assets:params.has('assets')||post?Object.entries(assets).map(([id,a])=>({id,name:a.name||id,image:isPicture(a.file),uses:counts.get(id)})):undefined});
   }catch(error){
     if(error instanceof BlobPreconditionFailedError||/already exists/i.test(error.message))return fail(409);

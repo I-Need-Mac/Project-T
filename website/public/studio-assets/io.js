@@ -1,17 +1,85 @@
 import {create,node,choice,uid} from './model.js'
 const ready=new Promise((resolve,reject)=>{
- const r=indexedDB.open('munjang-studio',1)
- r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'id'})
+ const r=indexedDB.open('munjang-studio',2)
+ r.onupgradeneeded=()=>{
+  if(!r.result.objectStoreNames.contains('drafts'))r.result.createObjectStore('drafts',{keyPath:'id'})
+  for(const name of ['versions','media','changes'])r.result.createObjectStore(name)
+ }
+ r.onblocked=()=>reject(Error('다른 작업실 탭을 닫고 새로고침하세요.'))
  r.onerror=()=>reject(r.error)
- r.onsuccess=()=>resolve(r.result)
+ r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();resolve(r.result)}
 })
+const range=id=>IDBKeyRange.bound([id],[id,[]])
+const stores=['drafts','versions','media','changes']
 export async function db(method,...args){
  const base=await ready
  return new Promise((resolve,reject)=>{
- const tx=base.transaction('drafts',method.startsWith('get')?'readonly':'readwrite')
- const q=tx.objectStore('drafts')[method](...args)
- tx.oncomplete=()=>resolve(q.result)
- tx.onabort=()=>reject(tx.error)
+  const tx=base.transaction(method==='delete'?stores:['drafts'],method.startsWith('get')?'readonly':'readwrite')
+  const q=tx.objectStore('drafts')[method](...args)
+  if(method==='delete')for(const name of stores.slice(1))tx.objectStore(name).delete(range(args[0]))
+  tx.oncomplete=()=>resolve(q.result)
+  tx.onabort=()=>reject(tx.error)
+ })
+}
+export async function saveVersion(project,reason){
+ const copy=structuredClone(project)
+ const {id,time,files,...story}=copy
+ const base=await ready
+ return new Promise((resolve,reject)=>{
+  const tx=base.transaction(stores,'readwrite')
+  const drafts=tx.objectStore('drafts'),versions=tx.objectStore('versions')
+  const previous=drafts.get(id)
+  const last=versions.openCursor(range(id),'prev')
+  last.onsuccess=()=>{
+   const prior=last.result?.value,old=previous.result
+   const number=prior?prior.number+1:0
+   const refs=Object.create(null),changed=[]
+   for(const [name,data] of Object.entries(files)){
+    if(prior&&old?.files[name]===data&&Object.hasOwn(prior.refs,name))refs[name]=prior.refs[name]
+    else{
+     changed.push(name)
+     refs[name]=number
+     tx.objectStore('media').put(data,[id,number,name])
+    }
+   }
+   for(const name of Object.keys(old?.files||{}))if(!Object.hasOwn(files,name))changed.push(name)
+   if(prior&&!changed.length&&JSON.stringify(story)===JSON.stringify(prior.story))return
+   const oldNodes=new Map(prior?.story.nodes.map(n=>[n.id,JSON.stringify(n)]))
+   const scenes=story.nodes.filter(n=>oldNodes.get(n.id)!==JSON.stringify(n)).map(n=>n.id)
+   for(const n of story.nodes)oldNodes.delete(n.id)
+   scenes.push(...oldNodes.keys())
+   const label=reason||(!prior?'기준 버전':changed.length?'파일 변경 · '+changed.join(', '):scenes.length?'장면 수정 · '+scenes.join(', '):'작품 정보 변경')
+   versions.add({number,story,refs},[id,number])
+   tx.objectStore('changes').add({number,time,label},[id,number])
+   drafts.put(copy)
+  }
+  tx.oncomplete=()=>resolve()
+  tx.onabort=()=>reject(tx.error)
+ })
+}
+export async function changes(id){
+ const base=await ready
+ return new Promise((resolve,reject)=>{
+  const q=base.transaction('changes').objectStore('changes').getAll(range(id))
+  q.onsuccess=()=>resolve(q.result.reverse())
+  q.onerror=()=>reject(q.error)
+ })
+}
+export async function loadVersion(id,number){
+ const base=await ready
+ return new Promise((resolve,reject)=>{
+  const tx=base.transaction(['versions','media'])
+  const q=tx.objectStore('versions').get([id,number])
+  const files=Object.create(null)
+  q.onsuccess=()=>{
+   if(!q.result)return tx.abort()
+   for(const [name,version] of Object.entries(q.result.refs)){
+    const asset=tx.objectStore('media').get([id,version,name])
+    asset.onsuccess=()=>{if(asset.result==null)tx.abort();else files[name]=asset.result}
+   }
+  }
+  tx.oncomplete=()=>resolve({...q.result.story,id,files})
+  tx.onabort=()=>reject(Error('저장한 버전을 읽지 못했습니다.'))
  })
 }
 const host='https://wjuchinjswbgafmnsraz.supabase.co'

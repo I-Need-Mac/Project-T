@@ -1,3 +1,5 @@
+import {attachImage} from './image-detail.js';
+import {renderHistory} from './revisions.js';
 import {branchMap} from './branch.js';
 const $=id=>document.getElementById(id);
 function make(tag,text){
@@ -30,6 +32,38 @@ export function mount(books,token){
   const urls=new Map();
   let metadata,loadingMap,view='branches',galleryRequest;
   const galleryUrls=new Set();
+  let historyAsset;
+  function jump(key){
+    if(busy)return;
+    view='branches';updateView();
+    if(scene?.key!==key)open(key);
+    board.scrollIntoView({block:'start'});
+  }
+  function picture(area,asset,src){
+    attachImage(area,()=>({name:asset.name,src,jump,
+      uses:asset.uses.map(({key})=>({key,...metadata.byKey.get(key).values})),
+      replace:file=>replaceAsset(asset,file),
+      history:()=>{historyAsset=asset;view='revisions';updateView();}
+    }));
+  }
+  async function restoreVersion(entry,number,scope){
+    if(busy)return;
+    if(dirty){hint.textContent='분기 편집에서 먼저 수정본을 저장하세요.';return;}
+    const target=scope==='book'?'이 작품 전체의 본문과 공유 파일':entry.key+(entry.kind==='scene'?' 장면의 본문·분기·파일 연결 전체':' 공유 파일');
+    if(!confirm(target+'을 v'+number+' 상태로 복원할까요? 현재 버전도 변경 내역에 유지됩니다.'))return;
+    busy=true;selector.disabled=gallery.inert=true;
+    hint.textContent='복원 중…';
+    try{
+      const result=await api({overview:1},{version:metadata.version,restoreVersion:number,change:entry.number,scope});
+      const key=scene?.key,changed=result.version!==metadata.version;
+      clear();indexBook(result);refresh();
+      busy=false;
+      if(key)open(key);
+      updateView();
+      hint.textContent=changed?'v'+number+' 상태로 복원했습니다.':'이미 같은 상태입니다.';
+    }catch(e){hint.textContent=e.message;}
+    finally{busy=false;selector.disabled=gallery.inert=false;}
+  }
   const board=$('branchBoard'),gallery=$('library'),hint=$('workState');
   function releaseGallery(){
     galleryRequest?.abort();
@@ -74,7 +108,7 @@ export function mount(books,token){
   }
   function updateView(){
     const editing=view==='branches';
-    for(const tab of ['branches','pictures','sounds'])$(tab).setAttribute('aria-pressed',String(view===tab));
+    for(const tab of ['branches','pictures','sounds','revisions'])$(tab).setAttribute('aria-pressed',String(view===tab));
     gallery.hidden=editing;
     $('boardSave').hidden=$('sceneWorkspace').hidden=board.hidden=!editing;
     releaseGallery();
@@ -82,12 +116,17 @@ export function mount(books,token){
     if(editing){
       hint.textContent='블록 본문으로 이동 · 아래 번호를 도착 블록으로 끌어 연결 변경';
       drawBoard();
+    }else if(view==='revisions'){
+      galleryRequest=new AbortController();
+      const entries=metadata.history||[];
+      hint.textContent=selector.selectedOptions[0].text+' · '+(entries.length?'현재 수정본 v'+entries.at(-1).number:'최초 변경 전');
+      renderHistory(gallery,{entries,asset:historyAsset,api,signal:galleryRequest.signal,urls:galleryUrls,restore:restoreVersion});
     }else showGallery();
   }
-  for(const tab of ['branches','pictures','sounds'])$(tab).onclick=()=>{
+  for(const tab of ['branches','pictures','sounds','revisions'])$(tab).onclick=()=>{
     if(busy)return;
     body.querySelectorAll('audio').forEach(a=>a.pause());
-    view=tab;updateView();
+    historyAsset=null;view=tab;updateView();
     if(!metadata)loadMap();
   };
   function showGallery(){
@@ -119,7 +158,7 @@ export function mount(books,token){
             if(signal.aborted)return;
             const src=URL.createObjectURL(blob),player=make(image?'img':'audio');
             galleryUrls.add(src);player.src=src;
-            if(image)player.alt=asset.name;
+            if(image){player.alt=asset.name;picture(preview,asset,src);}
             else{
               player.controls=true;
               player.onplay=()=>grid.querySelectorAll('audio').forEach(a=>{if(a!==player)a.pause();});
@@ -160,6 +199,7 @@ export function mount(books,token){
   async function replaceAsset(asset,file){
     if(busy)return;
     if(dirty){hint.textContent='분기 편집에서 먼저 수정본을 저장하세요.';return;}
+    if(asset.image&&file&&!/\.(png|webp|jpe?g)$/i.test(file.name)){hint.textContent='JPG, PNG, WebP 이미지를 선택하세요.';return;}
     if(file&&file.size>3145728){hint.textContent='3MB 이하 파일을 선택하세요.';return;}
     if(!confirm(asset.name+' · 연결된 '+asset.uses.length+'곳에 모두 '+(file?file.name+' 파일을 적용':'원래 파일을 복원')+'할까요?'))return;
     busy=true;selector.disabled=gallery.inert=true;
@@ -304,7 +344,11 @@ export function mount(books,token){
         const media=make(image?'img':'audio');
         media.src=url;
         media.onerror=()=>{preview.textContent='미리보기를 열 수 없습니다.';};
-        if(image)media.alt='장면 삽화';
+        if(image){
+          media.alt='장면 삽화';
+          const item=metadata.library.find(a=>a.aliases.includes(select.value));
+          if(item&&!file.files.length)picture(media,item,url);
+        }
         else{
           media.controls=true;
           media.onplay=()=>body.querySelectorAll('audio').forEach(a=>{if(a!==media)a.pause();});
@@ -414,6 +458,7 @@ export function mount(books,token){
         label:v.title||v.text.trim().slice(0,85),changed:result.changed});
       if(result.version){
         metadata.version=result.version;
+        metadata.history=result.history;
         metadata.library=result.library;
       }
       clear();
@@ -440,7 +485,7 @@ export function mount(books,token){
     if(!canLeave()){selector.value=id;return;}
     clearTimeout(timer);
     clear();
-    id=selector.value;metadata=null;board.replaceChildren();updateView();loadMap();
+    historyAsset=null;id=selector.value;metadata=null;board.replaceChildren();updateView();loadMap();
     assets=null;
     list.replaceChildren(spacer);spacer.style.height='0px';matches=[];buttons.clear();
     $('findScene').value=$('sceneFilter').value='';
