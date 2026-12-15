@@ -158,6 +158,7 @@ export function spatialIndex(blocks){
   };
 }
 const boards=new WeakMap();
+export function focusBlock(host,key){boards.get(host)?.focus(key);}
 export function branchMap(host,options){
   const previous=boards.get(host);
   if(previous?.scope===options.scope&&host.contains(previous.stage))return previous.update(options);
@@ -182,7 +183,17 @@ export function branchMap(host,options){
   toolbar.append(percent);
   button('＋',()=>zoom(1.2));
   button('선택 위치',()=>{scale=Math.max(.8,scale);center(key);});
-  button('자동 정렬',()=>{positions={};remember();reset();});
+  const stack=options.stack;
+  function place(next){positions={...next};remember();reset(true);}
+  button('자동 정렬',()=>{
+    if(Object.keys(positions).length)stack?.record(place,{...positions},{});
+    positions={};remember();reset();
+  });
+  if(stack){
+    button('실행 취소',()=>stack.step()).title='Ctrl/⌘ + Z';
+    button('다시 실행',()=>stack.step(true)).title='Ctrl/⌘ + Shift + Z';
+    button('검색',options.find).title='Ctrl/⌘ + F';
+  }
   toolbar.append(note);
   const miniature=tag('canvas','branchMini');
   plane.append(svg);
@@ -193,7 +204,7 @@ export function branchMap(host,options){
     for(const path of paths.values())path.remove();
     paths.clear();
   }
-  function reset(keep=false){
+  function reset(keep=false,fixed=false){
     const anchor=keep&&blocks?.get(key);
     wire=null;
     blocks=layout(nodes);
@@ -204,6 +215,7 @@ export function branchMap(host,options){
     reindex();
     for(const card of cards.values())card.remove();
     cards.clear();
+    if(fixed){paint();return;}
     if(anchor&&blocks.has(key)){
       x+=(inlet(anchor)-inlet(blocks.get(key)))*scale;
       y+=(anchor.y-blocks.get(key).y)*scale;
@@ -409,7 +421,14 @@ export function branchMap(host,options){
     const b=drag?.b;
     if(b){
       b.bottom=b.y+b.h;
-      positions['all/'+b.key]=[b.x,b.y];remember();
+      if(b.x!==drag.x||b.y!==drag.y){
+        const slot='all/'+b.key;
+        stack?.record(pos=>{
+          if(pos)positions[slot]=pos;else delete positions[slot];
+          remember();reset(false,true);
+        },positions[slot],[b.x,b.y]);
+        positions[slot]=[b.x,b.y];remember();
+      }
       const card=cards.get(b.key);
       if(card)card.style.transform='translate('+b.x+'px,'+b.y+'px)';
       reindex();schedule();
@@ -432,6 +451,6 @@ export function branchMap(host,options){
     schedule();
   });
   observer.observe(stage);
-  boards.set(host,{scope,stage,update,dispose(){observer.disconnect();cancelAnimationFrame(frame);}});
+  boards.set(host,{scope,stage,update,focus(k){scale=Math.max(.8,scale);center(k);},dispose(){observer.disconnect();cancelAnimationFrame(frame);}});
   reset();
 }
