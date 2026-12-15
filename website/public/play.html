@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>무료 미리보기 — 문장사이</title>
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/play.css">
+  <script type="module" src="/assets/play.js"></script>
+<script src="/assets/traffic.js" defer></script></head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="/">문장사이</a>
+    <nav aria-label="주 메뉴"><a href="/support">고객지원</a></nav>
+  </header>
+  <main id="main" class="wrap reader">
+    <header class="reader-header">
+      <div><p class="eyebrow">무료 미리보기</p><h1 id="reader-title">작품 미리보기</h1></div>
+      <div id="reader-controls" class="reader-controls" hidden>
+        <button id="sound" type="button" aria-pressed="false">소리 켜기</button>
+        <button id="restart" type="button">처음부터</button>
+      </div>
+    </header>
+    <p id="reader-status" role="status">작품을 불러오는 중입니다.</p>
+    <noscript><p>미리보기를 플레이하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+    <section id="scene" class="scene" tabindex="-1" aria-label="현재 장면" hidden>
+      <div id="passage"></div>
+      <p id="inventory" hidden></p>
+      <div id="choices" class="choices" aria-label="선택지" role="group"></div>
+    </section>
+    <section id="preview-end" class="preview-end" aria-labelledby="end-title" hidden>
+      <h2 id="end-title">무료 미리보기는 여기까지예요.</h2>
+      <a class="button" href="/download">앱 다운로드</a>　<a href="/#stories">다른 작품 보기</a>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <a class="wordmark" href="/">문장사이</a>
+    <nav aria-label="서비스 안내"><a href="/privacy">개인정보처리방침</a><a href="/support">고객지원</a></nav>
+  </footer>
+</body>
+</html>

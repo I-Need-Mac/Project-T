@@ -1,22 +1,34 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" itemscope itemtype="https://schema.org/WebPage">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>문장사이 — 직접 다음 장면을 고르는 삽화 소설</title>
   <meta name="description" content="섬의 마지막 방송, 보랏빛 책, 하얀 연구실. 문장사이에서 당신의 선택으로 달라지는 세 편의 이야기를 만나보세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://munjangsai-reader.vercel.app/">
   <meta property="og:title" content="문장사이">
   <meta property="og:description" content="당신의 선택으로 달라지는 세 편의 삽화 소설.">
-  <meta property="og:image" content="https://munjangsai-reader.vercel.app/assets/anthology.webp">
+  <meta property="og:image" content="https://munjangsai-reader.vercel.app/assets/munjangsai-social-cover.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="문장사이, 선택으로 읽는 삽화 소설. 연구실의 아이, 섬 방송국 인물, 붉은 두건 소녀가 그려진 표지.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://munjangsai-reader.vercel.app/assets/munjangsai-social-cover.jpg">
+  <meta name="twitter:image:alt" content="문장사이, 선택으로 읽는 삽화 소설. 연구실의 아이, 섬 방송국 인물, 붉은 두건 소녀가 그려진 표지.">
   <link rel="canonical" href="https://munjangsai-reader.vercel.app/">
+  <link itemprop="primaryImageOfPage" href="https://munjangsai-reader.vercel.app/assets/munjangsai-search-cover.jpg">
   <link rel="icon" href="/assets/icon.png" type="image/png">
   <link rel="stylesheet" href="/assets/site.css">
-</head>
+  <script defer src="/assets/catalog.js"></script>
+<script src="/assets/traffic.js" defer></script></head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
   <header class="site-header wrap">
     <a class="wordmark" href="/">문장사이</a>
-    <nav aria-label="주 메뉴"><a href="#stories">작품</a><a href="/support">고객지원</a></nav>
+    <nav aria-label="주 메뉴"><a href="/download">앱 다운로드</a><a href="/authors">작가</a><a href="/support">고객지원</a></nav>
   </header>
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="title">
@@ -31,19 +43,19 @@
       </div>
     </section>
     <section class="stories" id="stories" aria-labelledby="story-title">
-      <h2 id="story-title">수록 작품</h2>
+      <h2 id="story-title">수록 작품</h2><p id="period"></p>
       <div class="shelf">
         <article class="book">
           <img class="last-signal" src="/assets/last-signal.webp" loading="lazy" alt="비 내리는 섬 선착장에 걸린 황동 종">
-          <div class="book-copy"><p class="genre">섬 방송국 미스터리</p><h3>두 번 울린 종</h3><p>1998년 무연도. 마지막 방송에서 사라진 릴을 찾아 네 사람의 증언과 카세트 양면의 소리를 비교합니다.</p></div>
+          <div class="book-copy"><p class="genre">섬 방송국 미스터리</p><h3>두 번 울린 종</h3><p>1998년 무연도. 마지막 방송에서 사라진 릴을 찾아 네 사람의 증언과 카세트 양면의 소리를 비교합니다.</p><a class="button" href="/play?story=LastSignal" aria-label="두 번 울린 종 무료 미리보기">무료 미리보기</a></div>
         </article>
         <article class="book">
           <img src="/assets/ryta.webp" loading="lazy" alt="빛나는 보랏빛 책을 마주한 붉은 두건 소녀">
-          <div class="book-copy"><p class="genre">뒤틀린 동화</p><h3>RYTA</h3><p>책장에서 빛나는 책을 펼치는 순간, 익숙한 동화가 당신의 대답을 따라 달라집니다.</p></div>
+          <div class="book-copy"><p class="genre">뒤틀린 동화</p><h3>RYTA</h3><p>책장에서 빛나는 책을 펼치는 순간, 익숙한 동화가 당신의 대답을 따라 달라집니다.</p><a class="button" href="/play?story=RYTA" aria-label="RYTA 무료 미리보기">무료 미리보기</a></div>
         </article>
         <article class="book">
           <img src="/assets/the-lab.webp" loading="lazy" alt="흑백으로 그려진 연구소의 아이">
-          <div class="book-copy"><p class="genre">연구소 미스터리</p><h3>the LAB</h3><p>새하얀 방에 큐브를 맞추는 아이가 있습니다. 당신의 목소리를 듣는 아이와 함께 출구를 찾습니다.</p></div>
+          <div class="book-copy"><p class="genre">연구소 미스터리</p><h3>the LAB</h3><p>새하얀 방에 큐브를 맞추는 아이가 있습니다. 당신의 목소리를 듣는 아이와 함께 출구를 찾습니다.</p><a class="button" href="/play?story=theLAB" aria-label="the LAB 무료 미리보기">무료 미리보기</a></div>
         </article>
       </div>
     </section>

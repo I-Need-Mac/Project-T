@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>운영 관리 · 문장사이</title><link rel="icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/admin.css"><script defer src="/assets/admin.js"></script></head>
+<body><header class="wrap site-header"><a class="wordmark" href="/">문장사이</a><nav><a href="/authors">작가 목록</a><a href="/review">검수실</a><button id="exit" hidden>로그아웃</button></nav></header>
+<main class="wrap">
+<form id="login" class="editor"><p class="eyebrow">문장사이 운영실</p><h1>관리자 로그인</h1><label>관리자 키<input type="password" id="key" required autocomplete="current-password"></label><button class="button">로그인</button></form>
+<div id="desk" hidden>
+<nav class="tabs" aria-label="운영 메뉴"><button data-tab="overview">운영 현황</button><button data-tab="works">작품·구매·진행률</button><button data-tab="downloads">다운로드 관리</button><button data-tab="authors">작가 관리</button><button data-tab="logs">접속·작업 이력</button></nav>
+<div class="lead"><h1 id="title">운영 현황</h1><div class="filters"><select id="period" aria-label="집계 기간"><option value="1">오늘</option><option selected value="7">최근 7일</option><option value="30">최근 30일</option></select><button id="refresh">새로고침</button><button id="csv">CSV 저장</button></div></div>
+<p id="updated" class="hint"></p>
+</div>
+<p role="status" id="status"></p>
+<section id="overview" hidden>
+<div class="cards" id="kpi"></div>
+<div class="panel"><h2>접속과 구매</h2><div id="access" class="scroll"></div>
+<p class="hint">재방문은 선택 기간 중 이틀 이상 접속한 방문자입니다. 앱 구매 전환은 기간 내 앱 접속 이후 한 작품 이상 구매한 방문자 비율입니다.</p></div>
+<div class="panel"><h2>방문 추이</h2><div id="trend"></div><p class="hint">막대는 일별 방문 추정치입니다. 2026년 12월 15일 집계 시작 전의 방문 정보는 없습니다. 날짜별 상세 수치는 CSV에서도 확인할 수 있습니다.</p></div>
+<div class="panels"><div class="panel"><h2>접속 기기</h2><div id="devices"></div></div><div class="panel"><h2>접속 국가</h2><div id="countries"></div></div><div class="panel"><h2>유입 경로</h2><div id="sources"></div></div><div class="panel"><h2>페이지 조회</h2><div id="pages"></div></div></div>
+<p class="hint">방문은 네트워크와 기기 유형을 기준으로 추정합니다. 같은 네트워크의 같은 기기 유형은 한 건으로 합쳐질 수 있습니다. 동일 페이지의 30초 이내 반복 조회는 제외합니다.</p>
+</section>
+<section id="works" hidden>
+<div id="sales" class="cards"></div>
+<div class="panel"><h2>앱 구매 전환</h2><div class="scroll" id="conversion"></div>
+<p class="hint">선택 기간에 같은 작품을 미리 보거나 구매를 시도한 뒤 구매가 확인된 방문자를 집계합니다. 전체 행에서는 여러 작품을 이용한 방문자를 한 번만 셉니다.</p></div>
+<div class="panel"><h2>독서 진행률</h2><div class="scroll" id="progress"></div>
+<p class="hint">방문자별 최고 진행률을 10% 단위로 기록합니다. 각 구간은 해당 지점 이상에 도달한 인원입니다. 진행률은 중복을 뺀 지난 장면 수와 가장 가까운 종료 지점까지의 예상 거리를 기준으로 계산합니다. 선택지 조건에 따라 실제 길이는 달라집니다. 미리보기 끝 또는 본편 결말에 도달하면 100%입니다. 기록이 없는 구간은 —로 표시합니다.</p></div>
+<div class="panel"><h2>작품별 읽기와 전환</h2><div class="scroll" id="funnel"></div>
+<p class="hint">인기 순위는 최근 7일 기준입니다. 나머지 항목은 선택 기간의 일별 중복 제거 합계입니다. 전환율은 앱 미리보기 후 같은 네트워크·기기 유형에서 구매가 확인된 비율입니다. 복원은 구매에서 제외합니다.</p></div>
+<div class="panel"><h2>작품별 다운로드</h2><div id="transfers" class="scroll"></div><p class="hint">완료는 작품과 미디어를 모두 받은 경우입니다. 구매·다운로드 수치는 앱에서 전송한 운영 참고용으로 스토어 정산 내역과 다를 수 있습니다.</p></div>
+</section>
+<section id="downloads" hidden>
+<div class="cards" id="traffic"></div>
+<div class="panel editor"><h2>앱 배포 링크</h2>
+<p class="hint">공유 주소를 열면 iPhone과 iPad는 App Store로, Android는 Google Play로 이동합니다. PC에서는 스토어를 선택합니다.</p>
+<div class="share"><a href="/download?choose=1" id="share" target="_blank" rel="noopener">/download</a><button id="copy">주소 복사</button></div>
+<form id="links"><label>App Store <span id="iosState"></span><input type="url" id="ios" maxlength="1500" placeholder="https://apps.apple.com/kr/app/…/id1234567890"></label>
+<label>Google Play <span id="androidState"></span><input type="url" id="android" maxlength="1500" placeholder="https://play.google.com/store/apps/details?id=…"></label>
+<p class="hint">공식 스토어의 앱 상세 주소만 허용합니다. 빈칸으로 저장하면 해당 기기에 출시 준비 중으로 표시합니다. 스토어 이동은 설치 완료를 의미하지 않습니다.</p>
+<button class="button">링크 저장</button> <a href="/download?choose=1" target="_blank" rel="noopener">선택 화면 미리보기 ↗</a></form></div>
+</section>
+<section id="authors" hidden>
+<form id="edit" class="panel editor"><label>작품<select id="story"></select></label>
+<label>담당 작가<select id="author"></select></label>
+<section id="profile" hidden><label>필명<input id="name" maxlength="60" required></label>
+<label>작가 소개<textarea rows="5" id="bio" maxlength="800"></textarea></label><p class="hint" id="shared"></p></section>
+<button class="button">저장하기</button> <a id="view" hidden>작가 페이지 보기 ↗</a></form>
+</section>
+<section id="logs" hidden><div class="panel"><h2>최근 접속과 이용 기록</h2><div class="scroll" id="recent"></div><p class="hint">선택 기간 중 최근 이용 기록 50건을 표시합니다. IP와 구매 토큰은 표시하지 않습니다.</p></div><div class="panel"><h2>관리자 활동</h2><div class="scroll" id="history"></div><p class="hint">공용 관리자 키 로그인과 저장 작업을 최근 100건까지 표시합니다. 개인별 식별은 하지 않습니다.</p></div>
+<div class="panel"><h2>서버 운영</h2><p>Vercel 계정으로 원본 요청과 함수 오류를 확인할 수 있습니다.</p><a href="https://vercel.com/product-d3d1/munjangsai/observability" target="_blank" rel="noopener">트래픽 분석 ↗</a>　<a href="https://vercel.com/product-d3d1/munjangsai/logs" target="_blank" rel="noopener">서버 로그 ↗</a></div></section>
+</main></body></html>
