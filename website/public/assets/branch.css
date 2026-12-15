@@ -33,3 +33,10 @@
 
 #sceneList mark{background:#ffe19b;color:#442709;border-radius:3px}
 #writing ::selection{background:#ffdb86;color:#291f18}
+.editorKeys{width:min(420px,92vw);max-height:88dvh;overflow:auto;padding:22px;border:1px solid #dbd4c9;border-radius:14px;background:#fffdf7;color:#342d25;box-shadow:0 16px 70px #25170830}
+.editorKeys::backdrop{background:#241b135c}
+.editorKeys h2{margin:0;font-size:19px}
+.editorKeys p{margin:6px 0 14px;color:#786a5f;font-size:13px}
+.editorKeys div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #eee7dc;font-size:14px}
+.editorKeys kbd{white-space:nowrap;padding:3px 7px;border:1px solid #dbd4c9;border-bottom-width:2px;border-radius:5px;background:white;font:500 12px system-ui}
+.editorKeys button{width:100%;margin-top:14px}

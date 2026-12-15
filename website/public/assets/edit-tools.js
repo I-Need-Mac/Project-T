@@ -69,16 +69,69 @@ export function reveal(control,hit){
   control.scrollIntoView({block:'center',behavior:'instant'});
 }
 
-export function shortcuts(active,search,stack,next){
+export function showShortcuts(){
+  const dialog=document.createElement('dialog');
+  dialog.className='editorKeys';
+  dialog.setAttribute('aria-labelledby','editorKeysTitle');
+  dialog.innerHTML='<h2 id="editorKeysTitle">분기 편집 단축키</h2><p>Mac에서는 Ctrl 대신 ⌘를 사용하세요.<br>지도 맞춤과 확대·축소는 입력 칸 밖에서 동작합니다.</p>';
+  for(const [name,keys] of [
+    ['현재 장면 수정본 저장','Ctrl + S'],
+    ['실행 취소','Ctrl + Z'],['다시 실행','Ctrl + Shift + Z'],
+    ['장면 검색','Ctrl + F'],['다음 일치 문구','Ctrl + G'],['이전 일치 문구','Ctrl + Shift + G'],
+    ['본문과 선택 블록 오가기','Ctrl + Enter'],
+    ['전체 맞춤','Shift + 1'],['선택 블록 보기','Shift + 2'],
+    ['지도 확대 · 축소','+ / −'],['연결 취소 · 창 닫기','Esc'],['단축키 안내','Ctrl + /']
+  ]){
+    const row=document.createElement('div'),kbd=document.createElement('kbd');
+    kbd.textContent=keys;row.append(name,kbd);dialog.append(row);
+  }
+  const close=document.createElement('button');
+  close.textContent='닫기';
+  close.onclick=()=>dialog.close();
+  dialog.append(close);
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+export function commandFor(e,typing){
+  const mod=e.ctrlKey||e.metaKey,key=(e.code.startsWith('Key')?e.code.slice(3):e.key).toLowerCase();
+  if(mod){
+    if(key==='s'&&!e.shiftKey)return 'save';
+    if(key==='enter'&&!e.shiftKey)return 'toggle';
+    if(e.code==='Slash'&&!e.shiftKey)return 'help';
+    if(key==='f'&&!e.shiftKey)return 'find';
+    if(key==='g')return 'match';
+    if(key==='z'||key==='y')return e.shiftKey||key==='y'?'redo':'undo';
+  }else{
+    if(key==='f3')return 'match';
+    if(typing)return;
+    if(key==='escape')return 'cancel';
+    if(e.shiftKey&&e.code==='Digit1')return 'fit';
+    if(e.shiftKey&&e.code==='Digit2')return 'center';
+    if(key==='+'||key==='=')return 'in';
+    if(key==='-')return 'out';
+    if(key==='?')return 'help';
+  }
+}
+
+export function shortcuts({active,busy,input,stack,next,save,toggle,board}){
   document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.isComposing||e.altKey||!active()||document.querySelector('dialog[open]'))return;
-    const mod=e.ctrlKey||e.metaKey,key=(e.code.startsWith('Key')?e.code.slice(3):e.key).toLowerCase(),input=search();
-    if(mod&&key==='f'){
-      e.preventDefault();input.focus();input.select();
-    }else if((key==='f3'||mod&&key==='g'||e.target===input&&key==='enter')&&input.value.trim()){
-      e.preventDefault();next(e.shiftKey?-1:1);
-    }else if(mod&&(key==='z'||key==='y')&&e.target!==input){
-      e.preventDefault();stack.step(e.shiftKey||key==='y');
+    const searching=e.target===input;
+    const typing=e.target.isContentEditable||e.target.matches?.('input,textarea,select');
+    const action=commandFor(e,typing)||(searching&&e.key==='Enter'?'match':null);
+    if(!action||searching&&['undo','redo'].includes(action)||action==='match'&&!input.value.trim())return;
+    e.preventDefault();
+    if(busy()||e.repeat&&!['in','out','match','undo','redo'].includes(action))return;
+    switch(action){
+      case 'save':return save();
+      case 'toggle':return toggle();
+      case 'help':return showShortcuts();
+      case 'find':input.focus();input.select();return;
+      case 'match':return next(e.shiftKey?-1:1);
+      case 'undo':case 'redo':return stack.step(action==='redo');
+      default:board(action);
     }
   });
 }

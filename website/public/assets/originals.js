@@ -1,7 +1,7 @@
 import {attachImage} from './image-detail.js';
 import {renderHistory} from './revisions.js';
-import {occurrences,snippet,reveal,shortcuts,undoStack} from './edit-tools.js';
-import {branchMap,focusBlock} from './branch.js';
+import {occurrences,snippet,reveal,shortcuts,showShortcuts,undoStack} from './edit-tools.js';
+import {branchMap,focusBlock,boardCommand} from './branch.js';
 const $=id=>document.getElementById(id);
 function make(tag,text){
   const n=document.createElement(tag);
@@ -36,7 +36,22 @@ export function mount(books,token){
   let historyAsset;
   const stack=undoStack(),find=$('findScene');
   let cursor=-1,fields,baseline,last;
-  shortcuts(()=>!busy&&scene&&view==='branches'&&!$('originals').hidden,()=>find,stack,advance);
+  for(const button of [save,$('boardSave')]){
+    button.title='현재 장면 저장 (Ctrl/⌘ + S)';
+    button.setAttribute('aria-keyshortcuts','Control+S Meta+S');
+  }
+  shortcuts({
+    active:()=>scene&&view==='branches'&&!$('originals').hidden,
+    busy:()=>busy,input:find,stack,next:advance,
+    save:()=>dirty?persist(false):status('저장할 변경 사항이 없습니다.'),
+    toggle:()=>{
+      if(body.contains(document.activeElement))return boardCommand(board,'center');
+      const text=body.querySelector('[name=text]');
+      text.focus({preventScroll:true});
+      text.scrollIntoView({block:'center'});
+    },
+    board:action=>boardCommand(board,action)
+  });
   const navigation=make('div');
   for(const [name,direction] of [['이전',-1],['다음',1]]){
     const button=make('button',name);
@@ -107,7 +122,7 @@ export function mount(books,token){
     const nodes=metadata.nodes.map(b=>b.key===scene.key?{...b,
       values:scene.values,label:scene.values.title||scene.values.text.slice(0,85),
       edges:scene.edges.map(e=>({...e,text:scene.values.choices[e.i]}))}:b);
-    branchMap(board,{nodes,key:scene.key,scope:id,stack,find:()=>{find.focus();find.select();},open:key=>{
+    branchMap(board,{nodes,key:scene.key,scope:id,stack,help:showShortcuts,find:()=>{find.focus();find.select();},open:key=>{
       if(key!==scene.key)open(key);
       else $('draftHead').scrollIntoView({block:'start'});
     },connect:(edge,to)=>{
@@ -455,6 +470,10 @@ export function mount(books,token){
   }
   async function persist(reset){
     if(busy||!scene||reset&&!confirm('이 장면의 수정본을 삭제하고 원본을 복원할까요?'))return;
+    const active=document.activeElement,index=fields.indexOf(active);
+    const caret=index>=0&&active.selectionStart!=null&&{
+      start:active.selectionStart,end:active.selectionEnd,scroll:active.scrollTop
+    };
     busy=true;
     board.inert=body.inert=true;
     selector.disabled=save.disabled=$('boardSave').disabled=$('revert').disabled=true;
@@ -502,7 +521,16 @@ export function mount(books,token){
       status(reset?'원본을 복원했습니다.':'수정본을 저장했습니다.');
       refresh();if(!result.version)loadMap();
     }catch(e){status(e.message);}
-    finally{busy=false;board.inert=body.inert=false;selector.disabled=$('revert').disabled=false;save.disabled=$('boardSave').disabled=!dirty;}
+    finally{
+      busy=false;board.inert=body.inert=false;
+      selector.disabled=$('revert').disabled=false;save.disabled=$('boardSave').disabled=!dirty;
+      if(caret&&fields[index]&&document.activeElement===document.body&&view==='branches'&&!$('originals').hidden){
+        const el=fields[index];
+        el.focus({preventScroll:true});
+        el.setSelectionRange(caret.start,caret.end);
+        el.scrollTop=caret.scroll;
+      }
+    }
   }
   body.oninput=({target:el})=>{
     const i=fields.indexOf(el);

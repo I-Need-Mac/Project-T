@@ -159,6 +159,7 @@ export function spatialIndex(blocks){
 }
 const boards=new WeakMap();
 export function focusBlock(host,key){boards.get(host)?.focus(key);}
+export function boardCommand(host,action){boards.get(host)?.command(action);}
 export function branchMap(host,options){
   const previous=boards.get(host);
   if(previous?.scope===options.scope&&host.contains(previous.stage))return previous.update(options);
@@ -193,6 +194,7 @@ export function branchMap(host,options){
     button('실행 취소',()=>stack.step()).title='Ctrl/⌘ + Z';
     button('다시 실행',()=>stack.step(true)).title='Ctrl/⌘ + Shift + Z';
     button('검색',options.find).title='Ctrl/⌘ + F';
+    button('단축키',options.help).title='Ctrl/⌘ + /';
   }
   toolbar.append(note);
   const miniature=tag('canvas','branchMini');
@@ -399,12 +401,24 @@ export function branchMap(host,options){
       cards.set(b.key,card);plane.append(card);
     }
   }
+  function cancelWire(){
+    if(wire){wire=null;cards.get(key)?.remove();cards.delete(key);paint();}
+  }
+  function command(action){
+    if(action==='cancel')return cancelWire();
+    if(action==='fit')fit();
+    if(action==='center'){scale=Math.max(.8,scale);center(key);}
+    if(action==='in'||action==='out')zoom(action==='in'?1.2:1/1.2);
+    stage.tabIndex=-1;
+    stage.focus({preventScroll:true});
+    stage.scrollIntoView({block:'nearest'});
+  }
   stage.onpointerdown=e=>{
     if(e.target.closest('button')||e.button!==0)return;
     const b=blocks.get(e.target.closest('[data-block]')?.dataset.block);
     drag={b,px:e.clientX,py:e.clientY,x:b?b.x:x,y:b?b.y:y};
     stage.setPointerCapture(e.pointerId);
-    if(wire){wire=null;cards.get(key)?.remove();cards.delete(key);paint();}
+    cancelWire();
   };
   stage.onpointermove=e=>{
     if(!drag||!stage.hasPointerCapture(e.pointerId))return;
@@ -451,6 +465,6 @@ export function branchMap(host,options){
     schedule();
   });
   observer.observe(stage);
-  boards.set(host,{scope,stage,update,focus(k){scale=Math.max(.8,scale);center(k);},dispose(){observer.disconnect();cancelAnimationFrame(frame);}});
+  boards.set(host,{scope,stage,update,command,focus(k){scale=Math.max(.8,scale);center(k);},dispose(){observer.disconnect();cancelAnimationFrame(frame);}});
   reset();
 }

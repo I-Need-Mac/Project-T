@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {occurrences,undoStack} from '../public/assets/edit-tools.js';
+import {occurrences,undoStack,commandFor} from '../public/assets/edit-tools.js';
 
 test('literal matches use textarea offsets and include repeated hits and choices',()=>{
   const nodes=[
@@ -26,4 +26,17 @@ test('typing groups, replay never records itself, a new edit invalidates redo',(
   stack.step();apply('next');
   stack.step(true);assert.equal(value,'next');
   stack.clear();stack.step();assert.equal(value,'next');
+});
+
+test('editor commands support Korean keyboards and avoid typing and browser zoom',()=>{
+  for(const mod of ['ctrlKey','metaKey']){
+    assert.equal(commandFor({[mod]:true,key:'ㄴ',code:'KeyS'},true),'save');
+    assert.equal(commandFor({[mod]:true,key:'Enter',code:'Enter'},true),'toggle');
+    assert.equal(commandFor({[mod]:true,key:'+',code:'Equal'},false),undefined);
+  }
+  for(const [code,key,expected] of [['Digit1','!','fit'],['Digit2','@','center'],['Equal','+','in'],['Minus','-','out'],['Slash','?','help']]){
+    const event={code,key,shiftKey:true};
+    assert.equal(commandFor(event,false),expected);
+    assert.equal(commandFor(event,true),undefined);
+  }
 });
