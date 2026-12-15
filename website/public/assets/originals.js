@@ -8,6 +8,72 @@ function make(tag,text){
   if(text!=null)n.textContent=text;
   return n;
 }
+const guidePages=[
+  ['장면 찾기','수정할 장면 열기',[
+    '상단에서 작품을 고르고 ‘분기 편집’을 여세요. 블록 본문을 누르면 그 장면이 선택됩니다.',
+    '‘검색’을 눌러 장면 번호나 본문, 선택지의 일부를 입력하세요. 결과를 누르면 해당 문구가 편집 칸에서 선택됩니다.',
+    '같은 문구가 여러 번 나오면 ‘이전’과 ‘다음’으로 이동하세요. 검색어를 지우면 전체 목록이 다시 보입니다.'
+  ],'지도에서 길을 잃었다면 ‘선택 위치’를 누르세요. ‘전체 맞춤’에서는 원하는 블록을 눌러 확대할 수 있습니다.'],
+  ['본문과 저장','본문과 선택지 수정하기',[
+    '선택한 블록의 본문을 한 번 더 누르면 아래 편집 칸으로 이동합니다. 본문이나 선택지 문구를 고치세요.',
+    '잘못 입력했다면 저장하기 전에 ‘실행 취소’를 누르세요. ‘다시 실행’으로 취소한 작업을 되살릴 수 있습니다.',
+    '다른 장면을 열기 전에 ‘수정본 저장’을 누르고 저장 완료 문구를 확인하세요. Ctrl + S 또는 ⌘ + S로도 저장할 수 있습니다.'
+  ],'저장은 현재 장면에만 적용됩니다. 독자용 앱과 미리보기에는 별도 발행 후 반영됩니다.'],
+  ['분기 연결','선택지의 도착 장면 바꾸기',[
+    '출발할 블록의 본문을 눌러 선택하세요. 선택지 문구를 누르면 현재 연결된 장면으로 이동하므로 먼저 연결을 확인할 수 있습니다.',
+    '출발 블록 아래에서 선택지와 같은 번호의 붉은 버튼을 도착 블록으로 끌어 놓으세요. 버튼을 누른 뒤 도착 블록 본문을 눌러도 됩니다.',
+    '편집 칸에서 ‘이동 대상’ 번호를 확인하고 ‘수정본 저장’을 누르세요. 도착 장면을 고르는 중에는 Esc로 취소할 수 있습니다.'
+  ],'블록 제목을 끌면 위치만 바뀝니다. 빈 배경을 끌면 지도 전체가 움직입니다.'],
+  ['이미지·사운드','한 장면 또는 여러 장면의 파일 바꾸기',[
+    '한 장면만 바꾸려면 ‘분기 편집’의 ‘삽화와 사운드’에서 파일을 선택하고 ‘수정본 저장’을 누르세요.',
+    '여러 장면을 함께 바꾸려면 ‘이미지’나 ‘사운드’에서 파일을 찾고 파일의 사용 위치 목록을 펼쳐 적용 범위를 확인하세요.',
+    '‘공유 파일 교체’를 누른 뒤 파일을 선택하고 적용할 장면 수를 확인하세요. 이미지는 상세창에 새 파일을 끌어 놓아도 됩니다.'
+  ],'공유 파일 교체를 확인하면 연결된 모든 장면이 즉시 바뀝니다. 먼저 편집 중인 장면을 저장하세요.'],
+  ['변경 내역','저장한 변경을 비교하고 복원하기',[
+    '상단에서 작품을 고르고 ‘변경 내역’을 여세요. 장면 번호나 파일명으로 검색한 뒤 ‘변경 전후 비교’를 펼치세요.',
+    '해당 항목만 직전 상태로 돌리려면 ‘이 변경 되돌리기’를 누르세요. 다른 장면의 수정은 유지됩니다.',
+    '작품 전체를 특정 시점으로 돌리려면 ‘작품 전체’ 복원 버튼을 누르고 버전 번호와 복원 범위를 확인하세요.'
+  ],'작품 전체 복원에는 본문과 공유 파일이 모두 포함됩니다. 복원 전 버전도 변경 내역에 남습니다.']
+];
+
+function showGuide(view){
+  const dialog=make('dialog'),header=make('div'),title=make('h2','스토리 편집기 사용법');
+  const close=make('button','닫기'),nav=make('nav'),content=make('section'),footer=make('div');
+  const previous=make('button','이전'),count=make('span'),next=make('button','다음');
+  dialog.className='editorGuide';
+  title.id='guideTitle';
+  dialog.setAttribute('aria-labelledby',title.id);
+  nav.setAttribute('aria-label','사용법 목차');
+  content.setAttribute('aria-live','polite');
+  close.onclick=()=>dialog.close();
+  header.append(title,close);
+  guidePages.forEach(([label],i)=>{
+    const b=make('button',label);
+    b.onclick=()=>show(i);
+    nav.append(b);
+  });
+  let page;
+  function show(i){
+    page=i;
+    const [,heading,steps,tip]=guidePages[i],list=make('ol');
+    for(const step of steps)list.append(make('li',step));
+    content.replaceChildren(make('h3',heading),list,make('p',tip));
+    content.scrollTop=0;
+    [...nav.children].forEach((b,j)=>b.setAttribute('aria-current',i===j?'step':'false'));
+    previous.disabled=i===0;
+    count.textContent=(i+1)+' / '+guidePages.length;
+    next.textContent=i===guidePages.length-1?'완료':'다음';
+  }
+  previous.onclick=()=>show(page-1);
+  next.onclick=()=>page===guidePages.length-1?dialog.close():show(page+1);
+  footer.append(previous,count,next);
+  dialog.append(header,nav,content,footer);
+  dialog.onclose=()=>dialog.remove();
+  show(({branches:0,pictures:3,sounds:3,revisions:4})[view]);
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 function field(parent,title,name,value,options){
   const label=make('label',title);
   const control=make(options?'select':name==='text'||name==='choice'?'textarea':'input');
@@ -33,6 +99,10 @@ export function mount(books,token){
   const urls=new Map();
   let metadata,loadingMap,view='branches',galleryRequest;
   const galleryUrls=new Set();
+  const guide=make('button','사용법');
+  guide.setAttribute('aria-haspopup','dialog');
+  guide.onclick=()=>showGuide(view);
+  $('revisions').after(guide);
   let historyAsset;
   const stack=undoStack(),find=$('findScene');
   let cursor=-1,fields,baseline,last;
