@@ -115,6 +115,7 @@ function blocks(host,edit){
    }:null})
 }
 function editor(){
+ const board=$('#draftBoard')
  run=null;audio?.pause()
  main.innerHTML=`<div class="bar">${btn('← 목록','back')}<strong>${esc(p.title)}</strong><small id="saved">✓ 저장됨</small><div class="tools">${btn('지도 확대','map')}${btn('이미지 · 사운드','library')}${btn('파일','files')}${btn('▶ 처음부터','play')}${primary('검수 요청','submit')}</div></div>
  <div id="draftBoard"></div><div class="layout"><aside><h3>장면과 결말</h3><input id="find" placeholder="ID · 제목 · 본문 검색">
@@ -133,6 +134,7 @@ function editor(){
  <h3>독자의 선택</h3>${n.choices.map(card).join('')}${btn('＋ 선택지','choice')}`}
  <details><summary>챕터 · 작가 메모</summary>${field('챕터','chapter',n.chapter)}${area('memo',n.memo,'독자에게 보이지 않는 메모')}</details>
  </div><aside id="preview">${preview()}</aside></div>`
+ if(board)$('#draftBoard').replaceWith(board)
  blocks($("#draftBoard"),true)
 }
 function mapView(){

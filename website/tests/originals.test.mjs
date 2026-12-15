@@ -42,8 +42,8 @@ test('conditional routes retain weights, loops and distinct destinations after a
  assert.throws(()=>targets(source,scene,{'0-0-3':'a'}));
  assert.throws(()=>targets(source,scene,{'0-0-1':'__proto__'}));
  const {nodes}=overview(source,{edits:{}});
- assert.equal(layout(nodes,'a',true).size,2);
- assert.equal(layout(nodes,'b',false).size,2);
+ assert.equal(layout(nodes).size,2);
+ assert.equal(nodes[0].values.text,scene.text);
 });
 test('shared overrides follow references, merge duplicate files and leave seed untouched',()=>{
  const source={scenes:{a:{...row,choices:[]},b:{...row,choices:[]}},endings:{},assets};

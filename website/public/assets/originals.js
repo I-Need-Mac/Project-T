@@ -26,7 +26,7 @@ function encode(file){
 export function mount(books,token){
   const selector=$('bookSelect'),body=$('sceneBody'),list=$('sceneList'),save=$('saveScene');
   for(const book of books)selector.add(new Option(book.title.name+' · v'+book.version,book.id));
-  let id=selector.value,page=0,scene,assets,dirty=false,busy=false,timer,listRequest,request;
+  let id=selector.value,scene,assets,dirty=false,busy=false,timer,request;
   const urls=new Map();
   let metadata,loadingMap,view='branches',galleryRequest;
   const galleryUrls=new Set();
@@ -54,6 +54,11 @@ export function mount(books,token){
       hint.textContent='연결 변경 · '+to+' — 수정본을 저장해 주세요.';
     }});
   }
+  function indexBook(result){
+    metadata=result;
+    metadata.byKey=new Map(result.nodes.map(b=>[b.key,b]));
+    assets=result.library.flatMap(a=>a.aliases.map(id=>({id,image:a.image,name:a.name,uses:a.uses.length})));
+  }
   async function loadMap(){
     loadingMap?.abort();
     loadingMap=new AbortController();
@@ -62,9 +67,10 @@ export function mount(books,token){
     try{
       const result=await api({overview:1},null,signal);
       if(signal.aborted)return;
-      metadata=result;
+      indexBook(result);
+      refresh(!scene);
       updateView();
-    }catch(e){if(!signal.aborted)hint.textContent=e.message;}
+    }catch(e){if(!signal.aborted){hint.textContent=e.message;$('range').textContent='조회 실패';}}
   }
   function updateView(){
     const editing=view==='branches';
@@ -160,9 +166,9 @@ export function mount(books,token){
     hint.textContent='공유 파일 저장 중…';
     try{
       const payload={target:asset.id,version:metadata.version,...(file?{bytes:await encode(file),name:file.name}:{restore:true})};
-      metadata=await api({overview:1},payload);
+      indexBook(await api({overview:1},payload));
       const key=scene?.key;
-      clear();assets=null;
+      clear();refresh();
       updateView();
       hint.textContent=asset.uses.length+'곳에 적용했습니다.';
       busy=false;
@@ -204,46 +210,62 @@ export function mount(books,token){
     $('sceneName').textContent='편집할 장면을 선택하세요.';
     status('');
   }
+  const rowHeight=68,spacer=make('div'),buttons=new Map();
+  let matches=[],listFrame;
+  list.append(spacer);
+  function drawRows(){
+    const start=Math.max(0,Math.floor(list.scrollTop/rowHeight)-3);
+    const stop=Math.min(matches.length,Math.ceil((list.scrollTop+list.clientHeight)/rowHeight)+3);
+    for(const [i,b] of buttons)if(i<start||i>=stop){b.remove();buttons.delete(i);}
+    for(let i=start;i<stop;i++){
+      if(buttons.has(i))continue;
+      const {key,label,changed}=matches[i];
+      const b=make('button',key+(changed?' · 수정됨':''));
+      b.dataset.key=key;
+      b.style.height=rowHeight+'px';
+      b.style.transform='translateY('+i*rowHeight+'px)';
+      b.setAttribute('aria-current',String(key===scene?.key));
+      b.append(make('span',label));
+      b.onclick=()=>open(key);
+      buttons.set(i,b);list.append(b);
+    }
+  }
+  const scheduleRows=()=>{
+    if(!listFrame)listFrame=requestAnimationFrame(()=>{listFrame=null;drawRows();});
+  };
+  list.onscroll=scheduleRows;
+  new ResizeObserver(scheduleRows).observe(list);
   function mark(){
-    for(const b of list.children)b.setAttribute('aria-current',String(b.dataset.key===scene?.key));
+    const index=matches.findIndex(n=>n.key===scene?.key);
+    const top=index*rowHeight;
+    if(index>=0&&list.clientHeight&&(top<list.scrollTop||top+rowHeight>list.scrollTop+list.clientHeight)){
+      list.scrollTop=Math.max(0,top-(list.clientHeight-rowHeight)/2);
+      drawRows();
+    }
+    for(const b of buttons.values())b.setAttribute('aria-current',String(b.dataset.key===scene?.key));
   }
-  async function refresh(next=0,first=false){
-    listRequest?.abort();
-    listRequest=new AbortController();
-    const signal=listRequest.signal;
-    $('range').textContent='조회 중…';
-    try{
-      const result=await api({page:next,q:$('findScene').value,filter:$('sceneFilter').value},null,signal);
-      if(signal.aborted)return;
-      if(next&&!result.rows.length)return refresh(next-1);
-      page=next;
-      $('range').textContent=result.total?(page*20+1)+'–'+(page*20+result.rows.length)+' / '+result.total:'검색 결과 없음';
-      $('backPage').disabled=!page;
-      $('nextPage').disabled=(page+1)*20>=result.total;
-      const scroll=first||next!==Number(list.dataset.page)?0:list.scrollTop;
-      list.dataset.page=next;
-      list.replaceChildren(...result.rows.map(({key,label,changed})=>{
-        const b=make('button',key+(changed?' · 수정됨':''));
-        b.dataset.key=key;
-        b.append(make('span',label));
-        b.onclick=()=>open(key);
-        return b;
-      }));
-      list.scrollTop=scroll;
-      mark();
-      if(first&&result.rows.length&&!scene)open(result.rows[0].key);
-    }catch(e){if(!signal.aborted){$('range').textContent='조회 실패';status(e.message);}}
+  function refresh(first=false,resetScroll=false){
+    if(!metadata)return;
+    const filter=$('sceneFilter').value,q=$('findScene').value.trim().toLowerCase();
+    matches=metadata.nodes.filter(b=>{
+      if(filter==='changed'&&!b.changed||filter==='endings'&&!b.ending||filter==='scenes'&&b.ending)return false;
+      return !q||[b.key,b.values.title,b.values.text,...(b.values.choices||[])].some(v=>v?.toLowerCase().includes(q));
+    });
+    $('range').textContent=matches.length?'전체 '+metadata.nodes.length+'개 · 목록 '+matches.length+'개':'검색 결과 없음';
+    for(const b of buttons.values())b.remove();
+    buttons.clear();
+    spacer.style.height=matches.length*rowHeight+'px';
+    if(first||resetScroll)list.scrollTop=0;
+    drawRows();
+    if(first&&!scene&&metadata.nodes.length)open(metadata.nodes[0].key);
   }
-  async function open(key){
-    if(!canLeave())return;
+  function open(key){
+    const cached=metadata?.byKey.get(key);
+    if(!cached||!canLeave())return;
     clear();
     request=new AbortController();
-    const signal=request.signal;
-    status('장면을 불러오는 중…');
-    try{
-      const result=await api({scene:key,assets:1},null,signal);
-      if(!signal.aborted)render(result);
-    }catch(e){if(!signal.aborted)status(e.message);}
+    // Form edits must never mutate the saved copy before confirmation.
+    render(structuredClone(cached));
   }
   function resource(slot,title,image){
     const box=make('div');
@@ -330,7 +352,7 @@ export function mount(books,token){
         control.setAttribute('list','routeKeys');
         control.onfocus=()=>{if(!keys.children.length&&metadata)for(const b of metadata.nodes)keys.append(new Option(b.label.slice(0,25),b.key));};
         control.oninput=()=>{
-          const valid=metadata?.nodes.some(b=>b.key===control.value);
+          const valid=metadata?.byKey.has(control.value);
           control.setCustomValidity(valid?'':'목록에서 장면을 선택하세요.');
           if(valid){edge.to=control.value;drawBoard();}
         };
@@ -385,12 +407,20 @@ export function mount(books,token){
         if(!input.reportValidity())throw Error('이동 대상 번호를 확인하세요.');
         targets[edge.slot]=input.value;
       }
-      const result=await api({scene:scene.key},{reset,revision:scene.revision,values,files,names,targets});
+      const result=await api({scene:scene.key},{reset,revision:scene.revision,version:metadata.version,values,files,names,targets});
+      const cached=metadata.byKey.get(result.key);
+      const v=result.values;
+      Object.assign(cached,{values:structuredClone(v),edges:structuredClone(result.edges),revision:result.revision,
+        label:v.title||v.text.trim().slice(0,85),changed:result.changed});
+      if(result.version){
+        metadata.version=result.version;
+        metadata.library=result.library;
+      }
       clear();
       request=new AbortController();
       render(result);
       status(reset?'원본을 복원했습니다.':'수정본을 저장했습니다.');
-      refresh(page);loadMap();
+      refresh();if(!result.version)loadMap();
     }catch(e){status(e.message);}
     finally{busy=false;body.inert=false;selector.disabled=$('revert').disabled=false;save.disabled=$('boardSave').disabled=!dirty;}
   }
@@ -412,13 +442,11 @@ export function mount(books,token){
     clear();
     id=selector.value;metadata=null;board.replaceChildren();updateView();loadMap();
     assets=null;
-    list.replaceChildren();
+    list.replaceChildren(spacer);spacer.style.height='0px';matches=[];buttons.clear();
     $('findScene').value=$('sceneFilter').value='';
-    refresh(0,true);
+    $('range').textContent='조회 중…';
   };
-  $('findScene').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>refresh(),300);};
-  $('sceneFilter').onchange=()=>refresh();
-  $('backPage').onclick=()=>refresh(Math.max(0,page-1));
-  $('nextPage').onclick=()=>refresh(page+1);
-  loadMap();refresh(0,true);
+  $('findScene').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>refresh(false,true),120);};
+  $('sceneFilter').onchange=()=>refresh(false,true);
+  loadMap();
 }

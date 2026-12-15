@@ -83,7 +83,7 @@ export function overview(source,draft){
   const nodes=Object.entries({...source.scenes,...source.endings}).map(([key,row])=>{
     const edit=draft.edits[key],v=edit||fields(row);
     for(const slot of ['image','bgm','sfx'])if(v[slot])references.get(v[slot])?.uses.push({key,slot});
-    return {key,label:v.title||v.text.trim().slice(0,85),ending:!row.choices,changed:!!edit,
+    return {key,values:v,label:v.title||v.text.trim().slice(0,85),ending:!row.choices,changed:!!edit,
       edges:routes(row,edit).map(r=>({...r,text:v.choices[r.i].slice(0,100)}))};
   });
   return {nodes,library:[...byFile.values()]};

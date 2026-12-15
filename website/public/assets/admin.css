@@ -51,8 +51,8 @@ td:first-child,th:first-child{text-align:left}
 .pager,#draftHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .pager{margin:12px 0}
 .pager button{padding:4px 10px}
-#sceneList{max-height:60vh;overflow:auto}
-#sceneList button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);font-size:.86rem;padding:12px 8px}
+#sceneList{max-height:60vh;overflow:auto;overflow-anchor:none;position:relative}
+#sceneList button{position:absolute;left:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);font-size:.86rem;padding:12px 8px}
 #sceneList button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);margin-top:4px}
 #sceneList button[aria-current=true]{background:#efe3d8;color:var(--accent)}
 #draftHead{position:sticky;top:0;z-index:2;font-size:.88rem}

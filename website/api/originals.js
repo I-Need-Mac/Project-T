@@ -100,7 +100,10 @@ export default async function handler(req,res){
         }
         await store();
       }
-      return res.json({...overview(source,draft),version:version()});
+      const data=overview(source,draft);
+      const replacements=JSON.stringify(draft.replacements||{});
+      for(const node of data.nodes)node.revision=digest('['+JSON.stringify(node.values)+','+replacements+']');
+      return res.json({...data,version:version()});
     }
     if(media){
       if(post||!Object.hasOwn(assets,media))return fail(404);
@@ -117,6 +120,7 @@ export default async function handler(req,res){
     if(!row)return fail(404);
     const current=()=>draft.edits[key]||fields(row);
     const revision=()=>digest(JSON.stringify([current(),draft.replacements||{}]));
+    const synced=post&&req.body?.version===version();
     if(post){
       if(req.body?.revision!==revision())return fail(409);
       if(req.body.reset===true)delete draft.edits[key];
@@ -141,8 +145,9 @@ export default async function handler(req,res){
       await store();
     }
     const counts=new Map();
-    for(const item of overview(source,draft).library)for(const id of item.aliases)counts.set(id,item.uses.length);
-    return res.json({key,edges:routes(row,current()),values:current(),revision:revision(),changed:!!draft.edits[key],
+    const {library}=overview(source,draft);
+    for(const item of library)for(const id of item.aliases)counts.set(id,item.uses.length);
+    return res.json({key,version:synced?version():undefined,library:synced?library:undefined,edges:routes(row,current()),values:current(),revision:revision(),changed:!!draft.edits[key],
       assets:params.has('assets')||post?Object.entries(assets).map(([id,a])=>({id,name:a.name||id,image:isPicture(a.file),uses:counts.get(id)})):undefined});
   }catch(error){
     if(error instanceof BlobPreconditionFailedError||/already exists/i.test(error.message))return fail(409);

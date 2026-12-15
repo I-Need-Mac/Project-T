@@ -23,3 +23,16 @@ test('return paths, loops and dragging use the same orthogonal segments',()=>{
   }
   assert.equal(connector(source,0,80,190).match(/ A /g).length,2);
 });
+
+import {layout,spatialIndex} from '../public/assets/branch.js';
+test('the complete graph stays indexed across deep routes, cycles and disconnected scenes',()=>{
+  const nodes=Array.from({length:1047},(_,i)=>({key:String(i),edges:[{to:String((i+1)%1046)}]}));
+  const blocks=layout(nodes);
+  assert.equal(blocks.size,1047);
+  const query=spatialIndex(blocks);
+  const visible=[...query(3200,-200,4050,200)];
+  assert.ok(visible.some(e=>e.b.key==='11'&&!e.dest));
+  assert.ok(visible.filter(e=>!e.dest).length<6);
+  assert.ok(visible.some(e=>e.b.key==='1045'&&e.dest?.key==='0'));
+  assert.ok([...query(0,-500,250,500)].some(e=>e.b.key==='1046'));
+});
