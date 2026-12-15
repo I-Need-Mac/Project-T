@@ -41,7 +41,7 @@ export function mount(books,token){
   function drawBoard(){
     if(!scene||!metadata||view!=='branches')return;
     const nodes=metadata.nodes.map(b=>b.key===scene.key?{...b,
-      label:scene.values.title||scene.values.text.slice(0,85),
+      values:scene.values,label:scene.values.title||scene.values.text.slice(0,85),
       edges:scene.edges.map(e=>({...e,text:scene.values.choices[e.i]}))}:b);
     branchMap(board,{nodes,key:scene.key,scope:id,open:key=>{
       if(key!==scene.key)open(key);
@@ -80,7 +80,7 @@ export function mount(books,token){
     releaseGallery();
     if(!metadata)return;
     if(editing){
-      hint.textContent='블록 본문으로 이동 · ●를 도착 블록으로 끌어 연결 변경';
+      hint.textContent='블록 본문으로 이동 · 아래 번호를 도착 블록으로 끌어 연결 변경';
       drawBoard();
     }else showGallery();
   }
@@ -329,7 +329,7 @@ export function mount(books,token){
   }
   function render(result){
     scene=result;
-    if(view==='branches')hint.textContent='블록 본문으로 이동 · ●를 도착 블록으로 끌어 연결 변경';
+    if(view==='branches')hint.textContent='블록 본문으로 이동 · 아래 번호를 도착 블록으로 끌어 연결 변경';
     assets=result.assets||assets;
     dirty=false;
     save.disabled=$('boardSave').disabled=true;
