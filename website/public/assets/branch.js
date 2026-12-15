@@ -159,6 +159,7 @@ export function spatialIndex(blocks){
 }
 const boards=new WeakMap();
 export function focusBlock(host,key){boards.get(host)?.focus(key);}
+export function guideBoard(host){return boards.get(host)?.guide();}
 export function boardCommand(host,action){boards.get(host)?.command(action);}
 export function branchMap(host,options){
   const previous=boards.get(host);
@@ -465,6 +466,26 @@ export function branchMap(host,options){
     schedule();
   });
   observer.observe(stage);
-  boards.set(host,{scope,stage,update,command,focus(k){scale=Math.max(.8,scale);center(k);},dispose(){observer.disconnect();cancelAnimationFrame(frame);}});
+  function guide(){
+    const saved={x,y,scale};
+    const selected=blocks.get(key);
+    return {
+      has(selector){
+        return selected&&(selector.endsWith('.branchBody')||selected.edges.length>0);
+      },
+      focus(selector){
+        scale=Math.min(1,(stage.clientWidth-24)/selected.w);
+        center(key);
+        const target=stage.querySelector(selector);
+        if(!target)return;
+        const rect=target.getBoundingClientRect(),bounds=stage.getBoundingClientRect();
+        y+=bounds.top+(bounds.height-rect.height)/2-rect.top;
+        paint();
+        return target;
+      },
+      restore(){({x,y,scale}=saved);paint();}
+    };
+  }
+  boards.set(host,{scope,stage,update,command,guide,focus(k){scale=Math.max(.8,scale);center(k);},dispose(){observer.disconnect();cancelAnimationFrame(frame);}});
   reset();
 }

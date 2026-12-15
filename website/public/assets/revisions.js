@@ -71,7 +71,11 @@ export function renderHistory(host,{entries,asset,api,signal,urls,restore}){
           actions.append(action('이 변경 되돌리기',()=>restore(e,e.number-1,'item')));
           if(!latest)actions.append(action(labels[e.kind]+'만 이 버전으로 복원',()=>restore(e,e.number,'item')));
         }
-        if(!latest)actions.append(action('작품 전체 v'+e.number+' 복원',()=>restore(e,e.number,'book')));
+        if(!latest){
+          const restoreBook=action('작품 전체 v'+e.number+' 복원',()=>restore(e,e.number,'book'));
+          restoreBook.dataset.restoreBook='';
+          actions.append(restoreBook);
+        }
         card.append(actions);list.append(card);
       }
       cursor+=20;
