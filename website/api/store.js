@@ -1,13 +1,6 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { authorized } from '../lib/admin-auth.js';
 import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
 import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl } from '../lib/metrics.js';
-
-function authorized(req) {
-  const key = /^Bearer ([\w-]{43})$/.exec(req.headers.authorization ?? '')?.[1];
-  const expected = process.env.STORE_ADMIN_HASH?.trim();
-  return key && /^[\da-f]{64}$/.test(expected) &&
-    timingSafeEqual(createHash('sha256').update(key).digest(),Buffer.from(expected,'hex'));
-}
 
 export default async function handler(req,res) {
   const query=new URL(req.url,'https://localhost').searchParams;

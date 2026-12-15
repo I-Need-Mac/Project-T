@@ -1,0 +1,27 @@
+.branchTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px;background:#fffdf7;border-bottom:1px solid #dbd4c9}
+.branchTools button,.branchTools span{font:500 13px/1.4 system-ui;color:#483d35}
+.branchTools button{border:1px solid #d6cdc2;border-radius:6px;padding:7px 11px;background:white}
+.branchTools .branchHint{margin-left:auto;color:#786a5f;font-size:12px}
+.zoomText{min-width:45px;text-align:center;font-variant-numeric:tabular-nums}
+.branchStage{overflow:hidden;position:relative;height:clamp(380px,53vh,720px);touch-action:none;cursor:grab;background:radial-gradient(#cfc7b9 1px,transparent 1.2px) 0 0 / 18px 18px,#f1eee6;user-select:none;isolation:isolate}
+.branchStage:active,.branchHead:active{cursor:grabbing}
+.branchPlane,.branchPlane>svg,.branchCard{position:absolute;left:0;top:0;transform-origin:0 0}
+.branchPlane>svg{overflow:visible;pointer-events:none;width:1px;height:1px;fill:none;stroke:#918879;stroke-width:1.6;stroke-linejoin:round}
+.branchPlane path.hot{stroke:#95494c;stroke-width:2.4}
+.branchCard{width:246px;padding:0 0 8px;background:#fffefa;border-radius:10px;box-shadow:0 3px 12px #34231713,0 0 0 1px #cbc2b5;font:14px/1.4 system-ui;color:#302820}
+.branchCard.chosen{box-shadow:0 0 0 3px #843e46,0 6px 16px #703f432b}
+.branchHead{cursor:grab;display:flex;justify-content:space-between;align-items:center;height:36px;background:#e7dfd0;border-radius:10px 10px 0 0;padding:0 13px;font:600 13px monospace}
+.branchHead span{font:600 12px system-ui}
+.last .branchHead{background:#cde0d9;color:#20584c}
+.chosen .branchHead{background:#843e46;color:white;border-radius:8px 8px 0 0}
+.branchCard button{border:0;text-align:left;background:transparent;cursor:pointer;font:inherit;color:inherit;margin:0;border-radius:0}
+.branchCard .branchBody{width:100%;height:59px;padding:0 12px;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:25px;overflow-wrap:anywhere}
+.branchLine{display:flex;height:34px;border-top:1px solid #eee7dc;align-items:center;color:#7b4143;background:#fbf7ef}
+.branchLine .branchLink{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:5px 12px;flex:1;font-size:13px}
+.branchLine .branchPort{padding:0 7px;font-size:18px}
+.branchCard button:hover,.wiring .branchBody{background:#ede2d4;color:#663336}
+.wiring .branchBody:hover{background:#bbddd0}
+@media(max-width:640px){.branchTools .branchHint{margin:0;width:100%}.branchStage{height:380px}.branchTools button{padding:7px}}
+.branchPlane path.pendingWire{stroke:#17705a;stroke-width:3;stroke-dasharray:7 4}
+.branchCard.dropHere{box-shadow:0 0 0 4px #17705a}
+.branchLine .branchPort{cursor:crosshair}

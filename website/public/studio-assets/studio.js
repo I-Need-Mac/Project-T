@@ -1,4 +1,5 @@
-import {create,node,choice,validate,book,code,uid,end,snapshot} from './model.js'
+import {branchMap} from '../assets/branch.js'
+import {mergeAssets,assetUses,assignFile,create,node,choice,validate,book,code,uid,end,snapshot} from './model.js'
 import {db,rpc,request,workbook,backup,read} from './io.js'
 import {start,choose,options} from '../previews/engine.js'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
@@ -18,7 +19,7 @@ function fail(e){
  const err=dialog.querySelector('[role=alert]')||document.createElement('p')
  err.role='alert';err.textContent=e.message;dialog.append(err)
 }
-function modal(title,body){dialog.innerHTML=`<div class="row"><h2>${esc(title)}</h2>${btn('닫기','cancel')}</div>${body}`;dialog.showModal()}
+function modal(title,body){dialog.classList.remove('large');dialog.innerHTML=`<div class="row"><h2>${esc(title)}</h2>${btn('닫기','cancel')}</div>${body}`;dialog.showModal()}
 function login(){
  modal('문장사이 계정',session?'<p>이 탭에서 로그인했습니다.</p>'+btn('로그아웃','logout'):
  '<p>제출 및 검수에 사용합니다. 초안은 이 브라우저에만 저장됩니다.</p>'+field('이메일','email','','email')+field('비밀번호','password','','password')+'<div class="row">'+btn('가입','signup')+primary('로그인','signin')+'</div>')
@@ -95,10 +96,28 @@ function card(c,i){
  ${c.alt?field('다른 목적지 확률 (%)',k+'percent',c.percent,'number'):''}
  <label><input type="checkbox" data-key="${k}important" ${c.important?'checked':''}> 중요 선택</label></details></article>`
 }
+function blocks(host,edit){
+ const current=run?.run.node||n?.id||p.nodes[0].id
+ const nodes=p.nodes.map(x=>({key:x.id,label:[x.title,x.text].filter(Boolean).join(' · '),ending:end(x),
+   edges:x.choices.flatMap((c,i)=>['to',...(c.alt?['alt']:[])].map(k=>({
+     i,k,slot:i+'-'+k,to:c[k],condition:c.gate?.join(' '),weight:c.alt?(k==='to'?100-c.percent:c.percent):100,text:c.text
+   })))
+ }))
+ branchMap(host,{nodes,key:current,scope:p.id||'review',
+   open:key=>{
+     if(edit&&key===n.id){dialog.close();$('.paper').scrollIntoView();return}
+     act(edit?'jump':'go',key).catch(fail)
+   },
+   connect:edit?(e,to)=>{
+     n.choices[e.i][e.k]=to
+     if(dialog.open)dialog.close()
+     editor();dirty()
+   }:null})
+}
 function editor(){
  run=null;audio?.pause()
- main.innerHTML=`<div class="bar">${btn('← 목록','back')}<strong>${esc(p.title)}</strong><small id="saved">✓ 저장됨</small><div class="tools">${btn('분기 보기','map')}${btn('파일','files')}${btn('▶ 처음부터','play')}${primary('검수 요청','submit')}</div></div>
- <div class="layout"><aside><h3>장면과 결말</h3><input id="find" placeholder="ID · 제목 · 본문 검색">
+ main.innerHTML=`<div class="bar">${btn('← 목록','back')}<strong>${esc(p.title)}</strong><small id="saved">✓ 저장됨</small><div class="tools">${btn('지도 확대','map')}${btn('이미지 · 사운드','library')}${btn('파일','files')}${btn('▶ 처음부터','play')}${primary('검수 요청','submit')}</div></div>
+ <div id="draftBoard"></div><div class="layout"><aside><h3>장면과 결말</h3><input id="find" placeholder="ID · 제목 · 본문 검색">
  <div id="nodes">${p.nodes.map(x=>btn(x.id+'　'+(x.title||'제목 없음'),'jump',x.id,x===n?'selected':'plain')).join('')}</div>
  <div class="tools">${btn('＋ 장면','add','S')}${btn('＋ 결말','add','E')}</div><h3>아이템 · 재화</h3>
  ${p.items.map(i=>'<p>'+esc(i.name)+' · '+['보유','수량','재화','기록'][i.kind]+'</p>').join('')}${btn('＋ 아이템','item')}</aside>
@@ -114,9 +133,53 @@ function editor(){
  <h3>독자의 선택</h3>${n.choices.map(card).join('')}${btn('＋ 선택지','choice')}`}
  <details><summary>챕터 · 작가 메모</summary>${field('챕터','chapter',n.chapter)}${area('memo',n.memo,'독자에게 보이지 않는 메모')}</details>
  </div><aside id="preview">${preview()}</aside></div>`
+ blocks($("#draftBoard"),true)
 }
 function mapView(){
- modal('분기 보기',p.nodes.map(x=>'<article>'+btn(x.id+' '+x.title,mode==='edit'?'jump':'go',x.id)+x.choices.map(c=>'<p>'+esc(c.text)+' → '+esc(c.to)+(c.alt?' / '+esc(c.alt)+' '+Number(c.percent)+'%':'')+'</p>').join('')+'</article>').join(''))
+ modal('분기 지도','<div id="bigBoard"></div>')
+ dialog.classList.add('large')
+ blocks($('#bigBoard'),mode==='edit'&&!run)
+}
+function library(type='image'){
+ const images=type==='image'
+ const entries=Object.keys(p.files).filter(k=>media(k).startsWith(images?'data:image':'data:audio'))
+ modal('공유 에셋',`<div class="tools">${btn('이미지','library','image',images?'selected':'')}${btn('사운드','library','sound',images?'':'selected')}
+ <label class="button">파일 추가<input hidden type="file" multiple id="assetAdd" accept="${images?'.jpg,.jpeg,.png,.webp':'.mp3,.wav,.m4a'}"></label></div>
+ <p>이 작품 안에서 파일을 공유합니다. 사용 위치를 누르면 해당 장면으로 이동합니다.</p>
+ <div class="grid">${entries.map(name=>{
+  const uses=assetUses(p,name)
+  return `<article class="libraryItem">${images?'<img alt="삽화" loading="lazy" src="'+media(name)+'">':'<audio controls preload="none" src="'+media(name)+'"></audio>'}
+    <strong>${esc(name)}</strong><details><summary>${uses.length}곳에서 사용</summary>
+    ${uses.map(u=>btn(u.node.id+' · '+({image:'삽화',bgm:'배경음악',sfx:'효과음'})[u.slot],'jump',u.node.id)).join('')}</details>
+    <div class="tools">${end(n)?'':(images?btn('이 장면 삽화','useImage',name):btn('배경음악','useBgm',name)+btn('효과음','useSfx',name))}
+    <label class="button">공유 파일 교체<input hidden type="file" data-replace="${esc(name)}" accept="${images?'.jpg,.jpeg,.png,.webp':'.mp3,.wav,.m4a'}"></label></div></article>`
+ }).join('')||'<p>파일을 추가하면 여러 장면에서 함께 쓸 수 있습니다.</p>'}</div>`)
+ dialog.classList.add('large')
+ dialog.querySelectorAll('input[type=file]').forEach(input=>input.onchange=async()=>{
+  const name=input.dataset.replace
+  if(!input.files.length)return
+  if(name&&!confirm(name+' 파일을 사용하는 '+assetUses(p,name).length+'곳을 함께 변경할까요?')){input.value='';return}
+  dialog.inert=true
+  try{
+    await addFiles(input.files,name)
+    await save();editor();library(type)
+  }catch(e){fail(e)}finally{dialog.inert=false}
+ })
+}
+dialog.addEventListener('close',()=>dialog.querySelectorAll('audio').forEach(a=>a.pause()))
+async function addFiles(files,replace,attach=false){
+ const project=p
+ const batch=[]
+ for(const file of files){
+  if(!/\.(png|webp|jpg|jpeg|wav|mp3|m4a)$/i.test(file.name))throw Error('지원 형식을 확인해 주세요')
+  const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})
+  batch.push([replace||file.name,data])
+ }
+ if(project!==p)throw Error('작품이 바뀌었습니다.')
+ for(const [name,data] of batch){
+  const ref=assignFile(p,name,data,!!replace)
+  if(attach&&data.startsWith('data:image')&&!n.image)n.image=ref
+ }
 }
 
 function play(id){
@@ -182,11 +245,15 @@ async function act(a,v){
  if(a==='delete'){if(confirm('이 기기의 초안을 삭제할까요? 백업이 없으면 복구할 수 없습니다.'))await db('delete',v);return shelf()}
  if(a==='create'&&!val('title'))throw Error('제목을 입력하세요')
  p=a==='create'?create(val('title')):a==='sample'?create('내일의 소인',true):await db('get',v)
+ mergeAssets(p)
  if(a==='copy'){p.id=uid();p.title+=' 사본'}
  dialog.close();mode='edit';n=p.nodes[0];await save();return editor()}
  case 'back':await save();p=null;return shelf()
  case 'jump':dialog.close();await save();n=p.nodes.find(x=>x.id===v);return editor()
  case 'map':return mapView()
+ case 'library':return library(v||'image')
+ case 'useImage':case 'useBgm':case 'useSfx':
+ n[{useImage:'image',useBgm:'bgm',useSfx:'sfx'}[a]]=v;dialog.close();break
  case 'files':return modal('내보내기','<p>엑셀에는 파일명만 포함됩니다. 미디어와 테스트 상태는 ZIP에 저장됩니다.</p>'+btn('엑셀 원고','xlsx')+btn('ZIP 백업','zip'))
  case 'xlsx':return workbook(p)
  case 'zip':return backup(p)
@@ -269,17 +336,13 @@ main.oninput=e=>{
 }
 main.onchange=async e=>{
  const el=e.target
+ if(el.dataset.key&&$('#draftBoard')&&mode==='edit')blocks($('#draftBoard'),true)
  if(!el.files?.length)return
  try{
  if(el.id==='import'){
- const q=await read(el.files[0]);validate(q);p=q;n=p.nodes[0];mode='edit'
+ const q=await read(el.files[0]);validate(q);mergeAssets(q);p=q;n=p.nodes[0];mode='edit'
  }else{
- for(const file of el.files){
- if(!/\.(png|webp|jpg|jpeg|wav|mp3|m4a)$/i.test(file.name))throw Error('지원 형식을 확인해 주세요')
- if(Object.hasOwn(p.files,file.name)&&!confirm('같은 이름의 기존 파일을 바꿀까요?'))continue
- p.files[file.name]=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})
- if(file.type.startsWith('image/')&&!n.image)n.image=file.name
- }
+ await addFiles(el.files,null,true)
  }
  await save();editor()
  }catch(e){fail(e)}

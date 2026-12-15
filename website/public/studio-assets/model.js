@@ -54,3 +54,35 @@ export function snapshot(p){
  const used=new Set(nodes.flatMap(n=>[n.image,n.bgm,n.sfx]))
  return {title,author,genre,intro,price,items,nodes:nodes.map(({memo,...n})=>n),files:Object.fromEntries(Object.entries(files).filter(([k])=>used.has(k)))}
 }
+
+// Existing ZIPs and spreadsheets use filenames as references. Preserve those
+// references when possible and collapse identical bytes into one shared entry.
+export function assetUses(p,name){
+ return p.nodes.flatMap(n=>['image','bgm','sfx'].filter(k=>n[k]===name).map(slot=>({node:n,slot})))
+}
+export function mergeAssets(p){
+ const seen=new Map(),aliases=new Map()
+ for(const [name,data] of Object.entries(p.files)){
+  if(typeof data!=='string'||!/^data:(image|audio)\/[\w.+-]+;base64,/.test(data))continue
+  const bytes=data.slice(data.indexOf(',')+1)
+  if(!seen.has(bytes)){seen.set(bytes,name);continue}
+  aliases.set(name,seen.get(bytes))
+  delete p.files[name]
+ }
+ for(const n of p.nodes)for(const k of ['image','bgm','sfx'])if(aliases.has(n[k]))n[k]=aliases.get(n[k])
+ return aliases
+}
+export function assignFile(p,name,data,replace=false){
+ if(!name||!/^data:(image\/(png|jpeg|webp)|audio\/(mpeg|mp4|x-m4a|wav|x-wav));base64,[a-zA-Z0-9+/=]+$/.test(data))throw Error('지원하는 이미지나 음원 파일을 선택하세요.')
+ if(replace){
+  if(!Object.hasOwn(p.files,name)||p.files[name].split('/')[0]!==data.split('/')[0])throw Error('같은 유형의 파일을 선택하세요.')
+ }else if(Object.hasOwn(p.files,name)&&p.files[name]!==data){
+  const dot=name.lastIndexOf('.'),base=name.slice(0,dot),ext=name.slice(dot)
+  let i=2
+  while(Object.hasOwn(p.files,base+' ('+i+')'+ext))i++
+  name=base+' ('+i+')'+ext
+ }
+ Object.defineProperty(p.files,name,{value:data,enumerable:true,configurable:true,writable:true})
+ const aliases=mergeAssets(p)
+ return aliases.get(name)||name
+}

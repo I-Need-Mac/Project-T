@@ -29,3 +29,11 @@ details{border-top:1px solid var(--line);margin:15px 0;padding-top:14px}summary{
 output{position:fixed;z-index:99;bottom:26px;left:50%;transform:translateX(-50%);background:#312523;color:white;padding:12px 20px;border-radius:8px}
 @media(max-width:920px){.layout{grid-template-columns:1fr;gap:14px;padding:14px}aside{position:static;max-height:none}#nodes{max-height:145px}.player{flex-direction:column}.player aside{width:100%}.hero img{display:none}.hero{padding:24px}.bar .tools{margin:0}header{gap:8px}nav{margin:0;gap:10px;font-size:13px}section{margin:24px auto}.logo{font-size:20px}.tools button{font-size:13px}}
 
+#draftBoard{max-width:1612px;margin:16px auto 0;width:calc(100% - 48px);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+dialog.large{width:min(1500px,96vw);max-height:94dvh}
+#bigBoard .branchStage{height:65dvh}
+.libraryItem img{object-fit:contain;width:100%;height:190px;background:#f3efe6}
+.libraryItem details{max-height:200px;overflow:auto}
+.libraryItem button{margin:2px}
+.libraryItem strong{display:block;margin-top:12px}
+@media(max-width:720px){#draftBoard{width:calc(100% - 28px)}dialog.large{padding:12px}}

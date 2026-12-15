@@ -28,7 +28,13 @@ const names={home:'홈',app:'앱 실행',play:'미리보기',download:'다운로
   login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
 const title=id=>data.stories.find(s=>s.id===id)?.title.name || '—';
 const tabs=[...document.querySelectorAll('[data-tab]')];
+let editor;
 function tab(id){
+  if(id==='originals'&&data){
+    editor??=import('./originals.js').then(m=>m.mount(data.stories,()=>token));
+    editor.catch(()=>{editor=null;statusText.textContent='편집기를 열지 못했습니다. 다시 시도해 주세요.';});
+  }else document.querySelectorAll('#originals audio').forEach(a=>a.pause());
+  document.querySelector('.lead .filters').hidden=el('updated').hidden=id==='originals';
   active=id;
   for(const button of tabs){
     const selected=button.dataset.tab===id;
@@ -183,6 +189,8 @@ el('refresh').onclick=el('period').onchange=()=>{
 };
 for (const form of [el('links'),el('edit')]) form.oninput=()=>{dirty=true;};
 el('exit').onclick=()=>{
+  if(window.unsavedStory?.()&&!confirm('저장하지 않은 수정을 버리고 로그아웃할까요?'))return;
+  window.unsavedStory=null;
   fetch('/api/store?action=admin',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{"op":"logout"}',keepalive:true}).catch(()=>{});
   token='';location.reload();
 };

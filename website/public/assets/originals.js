@@ -1,0 +1,424 @@
+import {branchMap} from './branch.js';
+const $=id=>document.getElementById(id);
+function make(tag,text){
+  const n=document.createElement(tag);
+  if(text!=null)n.textContent=text;
+  return n;
+}
+function field(parent,title,name,value,options){
+  const label=make('label',title);
+  const control=make(options?'select':name==='text'||name==='choice'?'textarea':'input');
+  if(options)for(const [id,text] of options)control.add(new Option(text,id));
+  control.name=name;
+  control.value=value;
+  label.append(control);
+  parent.append(label);
+  return control;
+}
+function encode(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result.split(',')[1]);
+    reader.onerror=()=>reject(Error('파일을 읽지 못했습니다.'));
+    reader.readAsDataURL(file);
+  });
+}
+export function mount(books,token){
+  const selector=$('bookSelect'),body=$('sceneBody'),list=$('sceneList'),save=$('saveScene');
+  for(const book of books)selector.add(new Option(book.title.name+' · v'+book.version,book.id));
+  let id=selector.value,page=0,scene,assets,dirty=false,busy=false,timer,listRequest,request;
+  const urls=new Map();
+  let metadata,loadingMap,view='branches',galleryRequest;
+  const galleryUrls=new Set();
+  const board=$('branchBoard'),gallery=$('library'),hint=$('workState');
+  function releaseGallery(){
+    galleryRequest?.abort();
+    gallery.querySelectorAll('audio').forEach(a=>a.pause());
+    for(const url of galleryUrls)URL.revokeObjectURL(url);
+    galleryUrls.clear();
+    gallery.replaceChildren();
+  }
+  function drawBoard(){
+    if(!scene||!metadata||view!=='branches')return;
+    const nodes=metadata.nodes.map(b=>b.key===scene.key?{...b,
+      label:scene.values.title||scene.values.text.slice(0,85),
+      edges:scene.edges.map(e=>({...e,text:scene.values.choices[e.i]}))}:b);
+    branchMap(board,{nodes,key:scene.key,scope:id,open:key=>{
+      if(key!==scene.key)open(key);
+      else $('draftHead').scrollIntoView({block:'start'});
+    },connect:(edge,to)=>{
+      if(busy)return;
+      const input=document.getElementById('route-'+edge.slot);
+      input.value=to;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      hint.textContent='연결 변경 · '+to+' — 수정본을 저장해 주세요.';
+    }});
+  }
+  async function loadMap(){
+    loadingMap?.abort();
+    loadingMap=new AbortController();
+    const signal=loadingMap.signal;
+    hint.textContent='분기와 사용 위치를 불러오는 중…';
+    try{
+      const result=await api({overview:1},null,signal);
+      if(signal.aborted)return;
+      metadata=result;
+      updateView();
+    }catch(e){if(!signal.aborted)hint.textContent=e.message;}
+  }
+  function updateView(){
+    const editing=view==='branches';
+    for(const tab of ['branches','pictures','sounds'])$(tab).setAttribute('aria-pressed',String(view===tab));
+    gallery.hidden=editing;
+    $('boardSave').hidden=$('sceneWorkspace').hidden=board.hidden=!editing;
+    releaseGallery();
+    if(!metadata)return;
+    if(editing){
+      hint.textContent='블록 본문으로 이동 · ●를 도착 블록으로 끌어 연결 변경';
+      drawBoard();
+    }else showGallery();
+  }
+  for(const tab of ['branches','pictures','sounds'])$(tab).onclick=()=>{
+    if(busy)return;
+    body.querySelectorAll('audio').forEach(a=>a.pause());
+    view=tab;updateView();
+    if(!metadata)loadMap();
+  };
+  function showGallery(){
+    const image=view==='pictures',rows=metadata.library.filter(a=>a.image===image);
+    hint.textContent=rows.length+'개 · 여러 위치에서 공유 '+rows.filter(a=>a.uses.length>1).length+'개';
+    const tools=make('div'),filter=make('input'),kind=make('select'),grid=make('div'),more=make('button','더 보기');
+    tools.className='assetTools';grid.className='assetGrid';
+    filter.type='search';filter.placeholder='파일명 또는 장면 번호 검색';filter.setAttribute('aria-label',filter.placeholder);
+    kind.setAttribute('aria-label','에셋 사용 범위');
+    for(const [value,label] of [['','전체'],['shared','공유 중'],['unused','미사용'],['changed','교체됨'],...image?[]:[['bgm','배경음악'],['sfx','효과음']]])kind.add(new Option(label,value));
+    tools.append(filter,kind);
+    gallery.append(tools,grid,more);
+    let matches,cursor;
+    function page(){
+      const signal=galleryRequest.signal;
+      for(const asset of matches.slice(cursor,cursor+12)){
+        const item=make('article'),title=make('strong',asset.name),preview=make('div'),uses=make('details');
+        item.className='panel assetItem';preview.className='assetPreview';
+        uses.append(make('summary',asset.uses.length+'곳에서 사용'+(asset.modified?' · 교체됨':'')));
+        for(const u of asset.uses){
+          const b=make('button',u.key+' · '+({image:'삽화',bgm:'배경음악',sfx:'효과음'})[u.slot]);
+          b.onclick=()=>{if(busy)return;view='branches';updateView();if(scene?.key!==u.key)open(u.key);};
+          uses.append(b);
+        }
+        async function play(){
+          preview.textContent='불러오는 중…';
+          try{
+            const blob=await api({media:asset.id},null,signal);
+            if(signal.aborted)return;
+            const src=URL.createObjectURL(blob),player=make(image?'img':'audio');
+            galleryUrls.add(src);player.src=src;
+            if(image)player.alt=asset.name;
+            else{
+              player.controls=true;
+              player.onplay=()=>grid.querySelectorAll('audio').forEach(a=>{if(a!==player)a.pause();});
+              player.play().catch(()=>{});
+            }
+            preview.replaceChildren(player);
+          }catch(e){if(!signal.aborted)preview.textContent=e.message;}
+        }
+        if(image)play();
+        else{
+          const listen=make('button','▷ 미리 듣기');listen.onclick=play;preview.append(listen);
+        }
+        const file=make('input'),replace=make('button','공유 파일 교체');
+        file.type='file';file.hidden=true;file.accept=image?'.jpg,.jpeg,.webp,.png':'.mp3,.wav,.m4a';
+        replace.onclick=()=>file.click();
+        file.onchange=()=>{const f=file.files[0];file.value='';if(f)replaceAsset(asset,f);};
+        item.append(preview,title,uses,file,replace);
+        if(asset.modified){
+          const restore=make('button','교체 전으로 복원');
+          restore.onclick=()=>replaceAsset(asset,null);item.append(restore);
+        }
+        grid.append(item);
+      }
+      cursor+=12;more.hidden=cursor>=matches.length;
+    }
+    function search(){
+      galleryRequest?.abort();galleryRequest=new AbortController();
+      for(const url of galleryUrls)URL.revokeObjectURL(url);
+      galleryUrls.clear();grid.replaceChildren();cursor=0;
+      const q=filter.value.trim().toLowerCase(),type=kind.value;
+      matches=rows.filter(a=>[a.name,...a.aliases,...a.uses.map(u=>u.key)].some(s=>s.toLowerCase().includes(q))&&
+        (!type||(type==='shared'?a.uses.length>1:type==='unused'?!a.uses.length:type==='changed'?a.modified:a.uses.some(u=>u.slot===type))));
+      if(!matches.length)grid.append(make('p','일치하는 파일이 없습니다.'));
+      page();
+    }
+    more.onclick=page;filter.oninput=kind.onchange=search;search();
+  }
+  async function replaceAsset(asset,file){
+    if(busy)return;
+    if(dirty){hint.textContent='분기 편집에서 먼저 수정본을 저장하세요.';return;}
+    if(file&&file.size>3145728){hint.textContent='3MB 이하 파일을 선택하세요.';return;}
+    if(!confirm(asset.name+' · 연결된 '+asset.uses.length+'곳에 모두 '+(file?file.name+' 파일을 적용':'원래 파일을 복원')+'할까요?'))return;
+    busy=true;selector.disabled=gallery.inert=true;
+    hint.textContent='공유 파일 저장 중…';
+    try{
+      const payload={target:asset.id,version:metadata.version,...(file?{bytes:await encode(file),name:file.name}:{restore:true})};
+      metadata=await api({overview:1},payload);
+      const key=scene?.key;
+      clear();assets=null;
+      updateView();
+      hint.textContent=asset.uses.length+'곳에 적용했습니다.';
+      busy=false;
+      if(key)await open(key);
+    }catch(e){hint.textContent=e.message;}
+    finally{busy=false;selector.disabled=gallery.inert=false;}
+  }
+  const status=text=>{
+    $('draftState').textContent=text;
+    if(view==='branches'&&text&&!['원본','저장된 수정본','저장 전'].includes(text))hint.textContent=text;
+  };
+  const canLeave=()=>!busy&&(!dirty||confirm('저장하지 않은 변경 사항을 버릴까요?'));
+  window.unsavedStory=()=>dirty||busy;
+  window.addEventListener('beforeunload',e=>{
+    if(window.unsavedStory?.()){e.preventDefault();e.returnValue='';}
+  });
+  async function api(params,payload,signal){
+    const headers={Authorization:'Bearer '+token()};
+    const init={headers,signal};
+    if(payload)Object.assign(init,{method:'POST',body:JSON.stringify(payload),headers:{...headers,'Content-Type':'application/json'}});
+    const response=await fetch('/api/originals?'+new URLSearchParams({id,...params}),init);
+    if(!response.ok)throw Error(({400:'입력 내용과 파일 형식을 확인하세요.',401:'다시 로그인해 주세요.',409:'다른 수정이 먼저 저장됐습니다. 입력 내용을 복사한 뒤 장면을 다시 여세요.',413:'파일 용량을 줄여 주세요.',503:'원본 등록 전입니다.'})[response.status]||'불러오거나 저장할 수 없습니다. 다시 시도해 주세요.');
+    return params.media?response.blob():response.json();
+  }
+  function release(slot){
+    if(urls.has(slot))URL.revokeObjectURL(urls.get(slot));
+    urls.delete(slot);
+  }
+  function clear(){
+    request?.abort();
+    for(const k of urls.keys())release(k);
+    body.querySelectorAll('audio').forEach(a=>a.pause());
+    body.hidden=true;
+    board.inert=true;
+    scene=null;
+    dirty=false;
+    save.disabled=$('boardSave').disabled=true;
+    $('revert').hidden=true;
+    $('sceneName').textContent='편집할 장면을 선택하세요.';
+    status('');
+  }
+  function mark(){
+    for(const b of list.children)b.setAttribute('aria-current',String(b.dataset.key===scene?.key));
+  }
+  async function refresh(next=0,first=false){
+    listRequest?.abort();
+    listRequest=new AbortController();
+    const signal=listRequest.signal;
+    $('range').textContent='조회 중…';
+    try{
+      const result=await api({page:next,q:$('findScene').value,filter:$('sceneFilter').value},null,signal);
+      if(signal.aborted)return;
+      if(next&&!result.rows.length)return refresh(next-1);
+      page=next;
+      $('range').textContent=result.total?(page*20+1)+'–'+(page*20+result.rows.length)+' / '+result.total:'검색 결과 없음';
+      $('backPage').disabled=!page;
+      $('nextPage').disabled=(page+1)*20>=result.total;
+      const scroll=first||next!==Number(list.dataset.page)?0:list.scrollTop;
+      list.dataset.page=next;
+      list.replaceChildren(...result.rows.map(({key,label,changed})=>{
+        const b=make('button',key+(changed?' · 수정됨':''));
+        b.dataset.key=key;
+        b.append(make('span',label));
+        b.onclick=()=>open(key);
+        return b;
+      }));
+      list.scrollTop=scroll;
+      mark();
+      if(first&&result.rows.length&&!scene)open(result.rows[0].key);
+    }catch(e){if(!signal.aborted){$('range').textContent='조회 실패';status(e.message);}}
+  }
+  async function open(key){
+    if(!canLeave())return;
+    clear();
+    request=new AbortController();
+    const signal=request.signal;
+    status('장면을 불러오는 중…');
+    try{
+      const result=await api({scene:key,assets:1},null,signal);
+      if(!signal.aborted)render(result);
+    }catch(e){if(!signal.aborted)status(e.message);}
+  }
+  function resource(slot,title,image){
+    const box=make('div');
+    box.className='slot';
+    $('resources').append(box);
+    const options=assets.filter(a=>a.image===image).map(a=>[a.id,a.name+(a.uses>1?' · '+a.uses+'곳 공유':'')]);
+    const select=field(box,title,slot,scene.values[slot],[['','없음'],...options]);
+    const file=make('input');
+    file.type='file';
+    file.accept=image?'.jpg,.jpeg,.webp,.png':'.mp3,.wav,.m4a';
+    file.dataset.slot=slot;
+    file.setAttribute('aria-label',title+' 파일 교체');
+    const preview=make('div');
+    box.append(preview,file);
+    let seq=0,loading;
+    async function show(load=false){
+      loading?.abort();
+      loading=new AbortController();
+      const ticket=++seq,signal=AbortSignal.any([request.signal,loading.signal]);
+      preview.querySelector('audio')?.pause();
+      release(slot);
+      preview.replaceChildren();
+      if(!file.files.length&&!select.value)return;
+      if(!image&&!load&&!file.files.length){
+        const play=make('button','▷ 미리 듣기');
+        play.onclick=()=>show(true);
+        preview.append(play);
+        return;
+      }
+      preview.textContent='불러오는 중…';
+      try{
+        const blob=file.files[0]||await api({media:select.value},null,signal);
+        if(signal.aborted||ticket!==seq)return;
+        const url=URL.createObjectURL(blob);
+        urls.set(slot,url);
+        const media=make(image?'img':'audio');
+        media.src=url;
+        media.onerror=()=>{preview.textContent='미리보기를 열 수 없습니다.';};
+        if(image)media.alt='장면 삽화';
+        else{
+          media.controls=true;
+          media.onplay=()=>body.querySelectorAll('audio').forEach(a=>{if(a!==media)a.pause();});
+          if(load&&!$('originals').hidden)media.play().catch(()=>{});
+        }
+        preview.replaceChildren(media);
+      }catch(e){if(!signal.aborted&&ticket===seq)preview.textContent=e.message;}
+    }
+    select.onchange=()=>{
+      file.value='';
+      while(select.options[0].text.startsWith('새 파일 · '))select.remove(0);
+      show();
+    };
+    file.onchange=()=>{if(file.files.length){
+      if(select.options[0].text.startsWith('새 파일 · '))select.remove(0);
+      select.add(new Option('새 파일 · '+file.files[0].name,'',true,true),0);
+      select.selectedIndex=0;
+    }
+    show();};
+    show();
+    return box;
+  }
+  function render(result){
+    scene=result;
+    if(view==='branches')hint.textContent='블록 본문으로 이동 · ●를 도착 블록으로 끌어 연결 변경';
+    assets=result.assets||assets;
+    dirty=false;
+    save.disabled=$('boardSave').disabled=true;
+    $('sceneName').textContent=result.key;
+    $('revert').hidden=!result.changed;
+    status(result.changed?'저장된 수정본':'원본');
+    const v=result.values,w=$('writing'),r=$('resources');
+    w.replaceChildren(make('h2',v.choices?'본문과 선택지':'결말'));
+    r.replaceChildren(make('h2','삽화와 사운드'));
+    if(!v.choices)field(w,'결말 제목','title',v.title);
+    field(w,'본문','text',v.text);
+    const keys=make('datalist');keys.id='routeKeys';
+    w.append(keys);
+    v.choices?.forEach((t,i)=>{
+      field(w,'선택지 '+(i+1),'choice',t);
+      for(const edge of scene.edges.filter(e=>e.i===i)){
+        const label=make('label',[edge.condition,edge.weight+'% → 이동 대상'].filter(Boolean).join(' · '));
+        const control=make('input');
+        control.id='route-'+edge.slot;control.value=edge.to;
+        control.setAttribute('list','routeKeys');
+        control.onfocus=()=>{if(!keys.children.length&&metadata)for(const b of metadata.nodes)keys.append(new Option(b.label.slice(0,25),b.key));};
+        control.oninput=()=>{
+          const valid=metadata?.nodes.some(b=>b.key===control.value);
+          control.setCustomValidity(valid?'':'목록에서 장면을 선택하세요.');
+          if(valid){edge.to=control.value;drawBoard();}
+        };
+        label.append(control);w.append(label);
+      }
+    });
+    const image=resource('image','삽화',true);
+    if(v.choices){
+      const order=field(image,'삽화 위치','imageOrder',v.imageOrder,[['image-text','본문 앞'],['text-image-text','본문 중간'],['text-image','본문 뒤']]);
+      const after=field(image,'이 문구 다음에 표시','imageAfter',v.imageAfter);
+      order.onchange=()=>after.parentNode.hidden=order.value!=='text-image-text';
+      order.onchange();
+      resource('bgm','배경음악',false);
+      field(resource('sfx','효과음',false),'재생할 문구 · 비우면 시작 시','sfxAt',v.sfxAt);
+    }else r.append(make('p','결말에서는 직전 장면의 음악이 이어집니다.'));
+    const note=make('p','여기서 파일을 선택하면 이 장면만 바뀝니다. 여러 장면을 함께 바꾸려면 이미지·사운드 탭에서 교체하세요. 새 파일은 한 번에 합계 3MB까지 저장할 수 있습니다. 삽화는 JPG·PNG·WebP, 소리는 MP3·WAV·M4A를 지원합니다.');
+    note.className='hint';
+    r.append(note);
+    body.hidden=false;board.inert=false;drawBoard();
+    mark();
+  }
+  async function persist(reset){
+    if(busy||!scene||reset&&!confirm('이 장면의 수정본을 삭제하고 원본을 복원할까요?'))return;
+    busy=true;
+    body.inert=true;
+    selector.disabled=save.disabled=$('boardSave').disabled=$('revert').disabled=true;
+    status('저장 중…');
+    try{
+      const values={},files={},names={};
+      let size=0;
+      for(const input of body.querySelectorAll('[name]')){
+        if(input.name==='choice')(values.choices??=[]).push(input.value);
+        else values[input.name]=input.value;
+      }
+      if(scene.values.choices)values.choices??=[];
+      if(!reset){
+        for(const input of body.querySelectorAll('[type=file]')){
+          const file=input.files[0];
+          if(!file)continue;
+          size+=file.size;
+          if(size>3*1024*1024)throw Error('첨부 파일 합계를 3MB 이하로 줄여 주세요.');
+          files[input.dataset.slot]=await encode(file);
+          names[input.dataset.slot]=file.name;
+        }
+        if(!values.text.trim()||values.choices?.some(t=>!t.trim())||values.title?.trim()==='')throw Error('빈 본문, 제목 또는 선택지를 채워 주세요.');
+        if((values.image||files.image)&&values.imageOrder==='text-image-text'&&(!values.imageAfter.trim()||!values.text.includes(values.imageAfter)))throw Error('삽화 위치에 본문에 있는 문구를 입력하세요.');
+        if((values.sfx||files.sfx)&&!values.text.includes(values.sfxAt))throw Error('효과음 재생 문구가 본문에 없습니다.');
+      }
+      const targets={};
+      if(!reset)for(const edge of scene.edges){
+        const input=$('route-'+edge.slot);
+        if(!input.reportValidity())throw Error('이동 대상 번호를 확인하세요.');
+        targets[edge.slot]=input.value;
+      }
+      const result=await api({scene:scene.key},{reset,revision:scene.revision,values,files,names,targets});
+      clear();
+      request=new AbortController();
+      render(result);
+      status(reset?'원본을 복원했습니다.':'수정본을 저장했습니다.');
+      refresh(page);loadMap();
+    }catch(e){status(e.message);}
+    finally{busy=false;body.inert=false;selector.disabled=$('revert').disabled=false;save.disabled=$('boardSave').disabled=!dirty;}
+  }
+  body.oninput=()=>{dirty=true;save.disabled=false;$('boardSave').disabled=false;status('저장 전');};
+  body.onchange=e=>{
+    if(e.target.name==='choice'||e.target.name==='text'||e.target.name==='title'){
+      for(const [i,el] of [...body.querySelectorAll('[name=choice]')].entries())scene.values.choices[i]=el.value;
+      scene.values.text=body.querySelector('[name=text]').value;
+      if(!scene.values.choices)scene.values.title=body.querySelector('[name=title]').value;
+      drawBoard();
+    }
+  };
+  $('boardSave').onclick=()=>persist(false);
+  save.onclick=()=>persist(false);
+  $('revert').onclick=()=>persist(true);
+  selector.onchange=()=>{
+    if(!canLeave()){selector.value=id;return;}
+    clearTimeout(timer);
+    clear();
+    id=selector.value;metadata=null;board.replaceChildren();updateView();loadMap();
+    assets=null;
+    list.replaceChildren();
+    $('findScene').value=$('sceneFilter').value='';
+    refresh(0,true);
+  };
+  $('findScene').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>refresh(),300);};
+  $('sceneFilter').onchange=()=>refresh();
+  $('backPage').onclick=()=>refresh(Math.max(0,page-1));
+  $('nextPage').onclick=()=>refresh(page+1);
+  loadMap();refresh(0,true);
+}
