@@ -43,6 +43,42 @@ export function layout(nodes,key,whole){
   }
   return blocks;
 }
+// Keep straight runs between tangent points, even for closely spaced ports.
+export function connector(b,i,tx,ty,dest){
+  const sx=b.x+width,sy=b.y+112+i*34;
+  const gap=tx-sx;
+  if(gap>0&&(sy===ty||(dest&&Math.abs(sy-ty)<=7)))return `M ${sx} ${sy} H ${tx}`;
+  const points=[[sx,sy]];
+  if(gap>=24){
+    const lane=(i-(b.edges.length-1)/2)*(ty<sy?12:-12);
+    const mid=sx+gap/2+Math.sign(lane)*Math.min(Math.abs(lane),gap/2-12);
+    points.push([mid,sy],[mid,ty]);
+  }else if(!dest){
+    points.push([sx+24,sy],[sx+24,ty]);
+  }else{
+    // Return paths use the gutter between rows, or skirt the nearer edge.
+    const bottom=b.y+b.h,otherBottom=dest.y+dest.h;
+    const above=Math.min(b.y,dest.y)-13,below=Math.max(bottom,otherBottom)+13;
+    const via=dest.y-bottom>=24 ? bottom+13 : b.y-otherBottom>=24 ? b.y-13 :
+      sy+ty<above+below ? above : below;
+    const pad=22+Math.min(i,4)*4;
+    points.push([sx+pad,sy],[sx+pad,via],[tx-pad,via],[tx-pad,ty]);
+  }
+  points.push([tx,ty]);
+  let d=`M ${sx} ${sy}`;
+  for(let j=1;j<points.length-1;j++){
+    const [ax,ay]=points[j-1],[x,y]=points[j],[cx,cy]=points[j+1];
+    const r=Math.min(9,Math.hypot(x-ax,y-ay)/3,Math.hypot(cx-x,cy-y)/3);
+    const turn=(x-ax)*(cy-y)-(y-ay)*(cx-x);
+    if(!turn)continue;
+    const startX=x+Math.sign(ax-x)*r,startY=y+Math.sign(ay-y)*r;
+    const endX=x+Math.sign(cx-x)*r,endY=y+Math.sign(cy-y)*r;
+    d+=ax===x?` V ${startY}`:` H ${startX}`;
+    d+=` A ${r} ${r} 0 0 ${turn>0?1:0} ${endX} ${endY}`;
+  }
+  return d+` H ${tx}`;
+}
+
 export function branchMap(host,{nodes,key,open,connect,scope}){
   host.replaceChildren();
   const toolbar=tag('div','branchTools'),stage=tag('div','branchStage'),plane=tag('div','branchPlane');
@@ -107,13 +143,8 @@ export function branchMap(host,{nodes,key,open,connect,scope}){
       b.edges.forEach((edge,i)=>{
         const dest=blocks.get(edge.to);
         if(!dest||(!visible.has(b.key)&&!visible.has(edge.to)))return;
-        const sx=b.x+width,sy=b.y+112+i*34,tx=dest.x,ty=dest.y+20;
-        const bend=Math.max(34,(tx-sx)/2);
         const path=document.createElementNS(ns,'path');
-        const top=Math.min(b.y,dest.y)-14;
-        const d=tx>sx?'C '+(sx+bend)+' '+sy+' '+(tx-bend)+' '+ty+' '+tx+' '+ty:
-          'C '+(sx+48)+' '+sy+' '+(sx+48)+' '+top+' '+sx+' '+top+' L '+tx+' '+top+' C '+(tx-40)+' '+top+' '+(tx-40)+' '+ty+' '+tx+' '+ty;
-        path.setAttribute('d','M '+sx+' '+sy+' '+d+' m -7 -4 l 7 4 -7 4');
+        path.setAttribute('d',connector(b,i,dest.x,dest.y+20,dest)+' m -7 -4 l 7 4 -7 4');
         path.setAttribute('class',b.key===key||edge.to===key?'hot':'');
         svg.append(path);
       });
@@ -143,7 +174,6 @@ export function branchMap(host,{nodes,key,open,connect,scope}){
           port.onpointerdown=event=>{
             if(event.button!==0)return;
             event.stopPropagation();
-            const initial=port.getBoundingClientRect();
             const curve=document.createElementNS(ns,'path');
             curve.setAttribute('class','pendingWire');
             let moved=false,hover;
@@ -153,13 +183,13 @@ export function branchMap(host,{nodes,key,open,connect,scope}){
               if(!moved&&Math.hypot(e.clientX-event.clientX,e.clientY-event.clientY)<5)return;
               moved=true;
               const r=stage.getBoundingClientRect();
-              const sx=(initial.right-r.left-x)/scale,sy=(initial.top+initial.height/2-r.top-y)/scale;
               const tx=(e.clientX-r.left-x)/scale,ty=(e.clientY-r.top-y)/scale;
-              curve.setAttribute('d','M '+sx+' '+sy+' C '+(sx+55)+' '+sy+' '+(tx-55)+' '+ty+' '+tx+' '+ty);
-              svg.append(curve);
               hover?.classList.remove('dropHere');
               hover=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-block]');
-              if(hover&&plane.contains(hover))hover.classList.add('dropHere');
+              const dest=hover&&plane.contains(hover)&&blocks.get(hover.dataset.block);
+              if(dest)hover.classList.add('dropHere');
+              curve.setAttribute('d',dest?connector(b,i,dest.x,dest.y+20,dest):connector(b,i,tx,ty));
+              svg.append(curve);
             };
             port.onpointerup=port.onpointercancel=e=>{
               curve.remove();
