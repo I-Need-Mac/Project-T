@@ -25,11 +25,12 @@ const names={home:'홈',app:'앱 실행',play:'미리보기',download:'다운로
   direct:'직접 방문',internal:'내부 이동',external:'외부 사이트',search:'검색',social:'소셜','app-ios':'iOS 앱','app-android':'Android 앱',PC:'기타 웹',Android:'Android 웹',iOS:'iOS 웹',
   page:'페이지 조회',preview:'미리보기 시작',full:'본편 읽기',sampleEnd:'미리보기 끝',ending:'결말 도달',buy:'구매 시도',purchase:'구매 확인',
   start:'본편 요청',complete:'본편 다운로드 완료',error:'본편 다운로드 실패',sampleDownload:'미리보기 다운로드',sampleError:'미리보기 실패',out:'스토어 이동',ios:'App Store',android:'Google Play',
-  login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
+  editorLogin:'스토리 편집자 로그인',editorLogout:'스토리 편집자 로그아웃',login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
 const title=id=>data.stories.find(s=>s.id===id)?.title.name || '—';
 const tabs=[...document.querySelectorAll('[data-tab]')];
 let editor;
 function tab(id){
+  if(data?.role==='editor'&&id!=='originals')return;
   if(id==='originals'&&data){
     editor??=import('./originals.js').then(m=>m.mount(data.stories,()=>token));
     editor.catch(()=>{editor=null;statusText.textContent='편집기를 열지 못했습니다. 다시 시도해 주세요.';});
@@ -105,6 +106,14 @@ function trend(){
   });
 }
 function render(){
+  if(data.role==='editor'){
+    el('login').hidden=true;
+    el('exit').hidden=el('desk').hidden=false;
+    for(const button of tabs)button.hidden=button.dataset.tab!=='originals';
+    document.querySelector('header nav').hidden=true;
+    tab('originals');
+    return;
+  }
   const m=data.metrics;
   const previous=story.value;
   story.replaceChildren(...data.stories.map(s=>new Option(s.title.name+' · '+(s.title.author?.display_name ?? '미정'),s.id)));
@@ -162,7 +171,7 @@ async function request(body){
   try {
     const response=await fetch('/api/store?action=admin&days='+el('period').value,options);
     if(!response.ok){
-      statusText.textContent=({401:'관리자 키를 확인해 주세요.',409:'다른 수정이 먼저 저장됐습니다. 새로고침 후 확인해 주세요.',400:body?.op==='links'?'공식 앱 상세 페이지 주소인지 확인해 주세요.':'작품과 필명을 확인해 주세요.'})[response.status]||'서버에 연결할 수 없습니다.';
+      statusText.textContent=({401:'관리자 키 또는 편집 토큰을 확인해 주세요.',403:'이 작업에 필요한 권한이 없습니다.',409:'다른 수정이 먼저 저장됐습니다. 새로고침 후 확인해 주세요.',400:body?.op==='links'?'공식 앱 상세 페이지 주소인지 확인해 주세요.':'작품과 필명을 확인해 주세요.'})[response.status]||'서버에 연결할 수 없습니다.';
       return;
     }
     data=await response.json();
@@ -171,7 +180,7 @@ async function request(body){
   } catch { statusText.textContent='연결을 확인한 후 다시 시도해 주세요.'; }
   finally { working=false; }
 }
-el('login').onsubmit=e=>{e.preventDefault();token=el('key').value.trim();el('key').value='';request({op:'login'});};
+el('login').onsubmit=e=>{e.preventDefault();if(working)return;token=el('key').value.trim();el('key').value='';request({op:'login'});};
 el('links').onsubmit=e=>{e.preventDefault();request({op:'links',revision:data.revision,ios:el('ios').value,android:el('android').value});};
 el('edit').onsubmit=e=>{
   e.preventDefault();

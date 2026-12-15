@@ -1,4 +1,5 @@
-import { authorized } from '../lib/admin-auth.js';
+import catalog from '../lib/catalog.json' with {type:'json'};
+import { roleFor } from '../lib/admin-auth.js';
 import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
 import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl } from '../lib/metrics.js';
 
@@ -11,7 +12,9 @@ export default async function handler(req,res) {
   const address=req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip'];
   const fail=status=>res.status(status).json({error:status});
   res.setHeader('Cache-Control','private, no-store');
-  if(admin && !authorized(req)) return fail(401);
+  const role=admin?roleFor(req):null;
+  if(admin&&!role)return fail(401);
+  if(role==='editor'&&(req.method!=='POST'||!['login','logout'].includes(req.body?.op)))return fail(403);
   if(!admin) {
     res.setHeader('Access-Control-Allow-Origin','*');
     res.setHeader('Access-Control-Allow-Headers','Content-Type');
@@ -55,6 +58,13 @@ export default async function handler(req,res) {
     if(admin){
       const op=input.op??'author';
       if(!['login','links','author','logout'].includes(op)) return fail(400);
+      if(role==='editor'){
+        await run(db=>{
+          log(db,op==='login'?'editorLogin':'editorLogout','',now);
+          return {write:true};
+        });
+        return res.json({role,stories:op==='login'?catalog.map(({id,version,title})=>({id,version,title:{name:title.name}})):[]});
+      }
       const result=await run(db=>{
         const status=op==='links'?configure(db,input,now):op==='author'?edit(db,input):200;
         if(status!==200) return {status};

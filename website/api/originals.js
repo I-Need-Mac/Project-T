@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
 import {snapshot,versions,describe,restore} from '../lib/revisions.js';
-import {authorized} from '../lib/admin-auth.js';
+import {roleFor,editorRequest} from '../lib/admin-auth.js';
 import {fields,invalid,isPicture,mediaType,search,validate,routes,targets,inventory,overview,replaceShared} from '../lib/originals.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
 import hashes from '../lib/original-hashes.json' with {type:'json'};
@@ -23,8 +23,10 @@ export default async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   const fail=status=>res.status(status).json({error:status});
-  if(!authorized(req))return fail(401);
+  const role=roleFor(req);
+  if(!role)return fail(401);
   const params=new URL(req.url,'https://localhost').searchParams;
+  if(role==='editor'&&!editorRequest(req,params))return fail(403);
   const book=catalog.find(c=>c.id===params.get('id'));
   if(!book)return fail(404);
   const prefix='originals/'+book.id+'/'+book.version+'/';
