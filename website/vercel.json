@@ -26,8 +26,17 @@
   ],
   "rewrites": [
     {
+      "source": "/:desk([a-f0-9]{64})",
+      "destination": "/api/desk?desk=:desk"
+    },
+    {
       "source": "/authors/:id",
       "destination": "/authors"
     }
-  ]
+  ],
+  "functions": {
+    "api/desk.js": {
+      "includeFiles": "lib/desk.html"
+    }
+  }
 }
