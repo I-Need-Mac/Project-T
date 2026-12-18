@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { identifyArtworkPublisher, isArtworkDiff } from '../lib/artwork-identity.js';
+import { publishers as allowedPublishers, verifyArtworkKey, withArtworkKeys } from '../lib/artwork-keys.js';
 
 const project = 'wjuchinjswbgafmnsraz';
 const team = 'team_n952WD4bs6LUX6sQz9q7WQQ1';
@@ -10,6 +11,7 @@ const mediaPath = /^story-(?:preview|media)\/(?:RYTA|theLAB|LastSignal)\/\d+\/\d
 const filePath = /^(?:package(?:-lock)?\.json|vercel\.json|(?:api|lib|public)\/[A-Za-z0-9_./-]+)$/;
 const json = value => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
 const hash = (algorithm, value) => createHash(algorithm).update(value).digest('hex');
+const mutations = new Set(['init-media', 'close-media', 'publish-story', 'web-deploy']);
 let trustedDiff;
 
 async function provider(url, token, method = 'GET', options = {}) {
@@ -61,20 +63,31 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const fail = (status, error) => res.status(status).json({ error });
   if (req.method !== 'POST') return fail(405, 'POST required');
-  const publishers = (process.env.ARTWORK_PUBLISHERS ?? '').split(',').map(id => id.trim()).filter(id => /^\d+$/.test(id));
+  const publishers = allowedPublishers();
   try {
     const identity = await identifyArtworkPublisher(req.headers.authorization, publishers);
     if (!identity) return fail(403, 'Publisher not authorized');
-    if (!process.env.ARTWORK_SUPABASE_TOKEN || !process.env.ARTWORK_VERCEL_TOKEN) return fail(503, 'Release credentials are not configured');
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) return fail(400, 'Expected a JSON object');
     const { action, ...data } = req.body ?? {};
+    const proof = await withArtworkKeys(db => verifyArtworkKey(db, identity, req.headers, req.body, mutations.has(action)));
+    if (!proof.allowed) return fail(403, 'Artwork key invalid or revoked');
+    if (!process.env.ARTWORK_SUPABASE_TOKEN || !process.env.ARTWORK_VERCEL_TOKEN) return fail(503, 'Release credentials are not configured');
     const slug = `story-artwork-${identity.run}`;
     const functions = `https://api.supabase.com/v1/projects/${project}/functions`;
     const supabase = process.env.ARTWORK_SUPABASE_TOKEN;
+    const uploadToken = createHmac('sha256', supabase).update(`artwork-media-v1:${identity.run}:${proof.id}`).digest('hex');
+    const uploadMedia = async (path, bytes) => {
+      const response = await fetch(`https://${project}.supabase.co/functions/v1/${slug}`, {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60_000),
+        headers: { 'x-import-token': uploadToken, 'x-object': path }, body: bytes,
+      });
+      if (!response.ok) throw Error(`Media staging: HTTP ${response.status}`);
+    };
     if (action !== 'close-media') await assertTrustedArtwork(identity.sha);
 
     if (action === 'authorize') {
       await assertMainHead(identity.sha, publishers);
-      console.info('Artwork release authorized', identity);
+      console.info('Artwork release authorized', { ...identity, key: proof.id });
       return res.json({ actor: identity.actor });
     }
     if (action === 'live' && stories.includes(data.id)) {
@@ -96,12 +109,17 @@ export default async function handler(req, res) {
         return fail(400, 'Invalid upload manifest');
       }
       // Re-encode the manifest so supplied text cannot alter the approved function source.
-      const code = data.source.slice(0, start) + JSON.stringify(config) + data.source.slice(end);
+      const code = data.source.slice(0, start) + JSON.stringify({ ...config, token: hash('sha256', uploadToken) }) + data.source.slice(end);
       const form = new FormData();
       form.append('metadata', JSON.stringify({ entrypoint_path: 'index.ts', name: slug, verify_jwt: false }));
       form.append('file', new Blob([code], { type: 'application/typescript' }), 'index.ts');
       await provider(`${functions}/deploy?slug=${slug}`, supabase, 'POST', { body: form });
       return res.json({ importer: slug });
+    }
+    if (action === 'media-file' && (data.path === 'init' || mediaPath.test(data.path ?? '')) &&
+        typeof data.base64 === 'string' && data.base64.length <= 4_000_000) {
+      await uploadMedia(data.path, Buffer.from(data.base64, 'base64'));
+      return res.json({ ok: true });
     }
     if (action === 'close-media') {
       await provider(`${functions}/${slug}`, supabase, 'DELETE');

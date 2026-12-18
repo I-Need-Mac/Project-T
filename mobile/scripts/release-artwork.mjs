@@ -1,8 +1,10 @@
 // Run in the CI checkout from mobile/. Version changes and private packs stay in the runner.
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash, createPrivateKey, randomBytes, sign } from 'node:crypto';
+import { copyFileSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
+import { artworkProof, keyIdPattern } from '../../website/lib/artwork-proof.js';
+import { releaseMedia } from './release-media.mjs';
 
 const sources = {
   RYTA: 'stories/RYTA.json', theLAB: 'stories/theLAB.json',
@@ -25,6 +27,19 @@ const run = (file, args = [], options = {}) => execFileSync(process.execPath,
   ['--disable-warning=ExperimentalWarning', file, ...args], { stdio: 'inherit', ...options });
 
 let signedToken;
+let publisherKey;
+
+function signingKey() {
+  if (publisherKey) return publisherKey;
+  const [id, der, extra] = (process.env.ARTWORK_SIGNING_KEY ?? '').split('.');
+  if (!keyIdPattern.test(id) || !/^[A-Za-z0-9_-]{64}$/.test(der ?? '') || extra !== undefined) {
+    throw Error(`Add the operations desk credential as GitHub secret ARTWORK_KEY_${process.env.GITHUB_ACTOR_ID ?? '<actor ID>'}`);
+  }
+  const key = createPrivateKey({ key: Buffer.from(der, 'base64url'), format: 'der', type: 'pkcs8' });
+  if (key.asymmetricKeyType !== 'ed25519') throw Error('Expected an Ed25519 artwork key');
+  publisherKey = { id, key };
+  return publisherKey;
+}
 async function oidc() {
   if (signedToken?.until > Date.now()) return signedToken.value;
   const { ACTIONS_ID_TOKEN_REQUEST_URL: endpoint, ACTIONS_ID_TOKEN_REQUEST_TOKEN: credential } = process.env;
@@ -41,10 +56,16 @@ async function oidc() {
 }
 
 async function release(action, data = {}) {
+  const { id, key } = signingKey();
+  const authorization = `Bearer ${await oidc()}`;
+  const body = JSON.stringify({ action, ...data });
+  const timestamp = String(Date.now());
+  const nonce = randomBytes(16).toString('hex');
+  const signature = sign(null, artworkProof(id, timestamp, nonce, authorization, body), key).toString('base64url');
   const response = await fetch(`${site}/api/artwork-release`, { method: 'POST', redirect: 'error',
-    signal: AbortSignal.timeout(90_000), headers: { Authorization: `Bearer ${await oidc()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, ...data }) });
-  if (!response.ok) throw Error(`Release server ${action}: HTTP ${response.status}`);
+    signal: AbortSignal.timeout(90_000), headers: { Authorization: authorization, 'Content-Type': 'application/json',
+      'x-artwork-key': id, 'x-artwork-time': timestamp, 'x-artwork-nonce': nonce, 'x-artwork-signature': signature }, body });
+  if (!response.ok) throw Object.assign(Error(`Release server ${action}: HTTP ${response.status}`), { status: response.status });
   return response.json();
 }
 
@@ -88,15 +109,34 @@ async function prepare() {
 async function publish() {
   const changed = read(planFile).filter(row => row.changed);
   if (changed.length) {
-    const env = { ...process.env, STORY_RELEASE: 'multilingual', STORY_IDS: changed.map(row => row.id).join(','),
+    const idsToUpload = changed.map(row => row.id);
+    const entries = releaseMedia(`${dist}/`, idsToUpload);
+    for (const file of entries.values()) if (statSync(file).size > 3_000_000) throw Error(`Artwork upload exceeds 3 MB: ${file}`);
+    const env = { ...process.env, STORY_RELEASE: 'multilingual', STORY_IDS: idsToUpload.join(','),
       STORY_UPLOAD_FUNCTION: importer };
     run('scripts/upload-media.mjs', ['--prepare'], { env });
     const upload = await release('init-media', { source: readFileSync('dist/multilingual-upload/index.ts', 'utf8') });
     if (upload.importer !== importer) throw Error('Unexpected media importer');
     try {
-      run('scripts/upload-media.mjs', [], { env });
+      await release('media-file', { path: 'init', base64: '' });
+      const pending = [...entries];
+      let failure;
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (pending.length && !failure) {
+          const [path, file] = pending.shift();
+          const base64 = readFileSync(file).toString('base64');
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try { await release('media-file', { path, base64 }); break; }
+            catch (error) {
+              if (error.status < 500 || attempt === 2) { failure = error; break; }
+              await wait((attempt + 1) * 1000);
+            }
+          }
+        }
+      }));
+      if (failure) throw failure;
     } finally {
-      await release('close-media');
+      await release('close-media').catch(error => console.warn(error.message));
     }
     for (const {id,version} of changed) {
       if (!ids.includes(id)) throw Error('Unexpected artwork release ID');

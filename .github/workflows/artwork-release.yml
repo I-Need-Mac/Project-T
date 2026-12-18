@@ -44,6 +44,8 @@ jobs:
       - name: Authorize release with the production server
         if: env.PUBLISH == 'true'
         working-directory: mobile
+        env:
+          ARTWORK_SIGNING_KEY: ${{ secrets[format('ARTWORK_KEY_{0}', github.actor_id)] }}
         run: node scripts/release-artwork.mjs authorize
       - name: Sync artwork
         run: |
@@ -51,14 +53,16 @@ jobs:
           python artwork/sync.py
       - name: Prepare and test app packs
         working-directory: mobile
+        env:
+          ARTWORK_SIGNING_KEY: ${{ secrets[format('ARTWORK_KEY_{0}', github.actor_id)] }}
         run: |
           if [[ "$PUBLISH" == true ]]; then
             node scripts/release-artwork.mjs prepare
           else
             node scripts/release-artwork.mjs prepare --dry-run
           fi
-          npm test
-          node scripts/verify-locales.mjs
+          env -u ARTWORK_SIGNING_KEY npm test
+          env -u ARTWORK_SIGNING_KEY node scripts/verify-locales.mjs
       - name: Build and test web previews
         working-directory: website
         run: |
@@ -68,8 +72,12 @@ jobs:
       - name: Publish app packs
         if: env.PUBLISH == 'true'
         working-directory: mobile
+        env:
+          ARTWORK_SIGNING_KEY: ${{ secrets[format('ARTWORK_KEY_{0}', github.actor_id)] }}
         run: node scripts/release-artwork.mjs publish
       - name: Publish and verify website
         if: env.PUBLISH == 'true'
         working-directory: mobile
+        env:
+          ARTWORK_SIGNING_KEY: ${{ secrets[format('ARTWORK_KEY_{0}', github.actor_id)] }}
         run: node scripts/release-artwork.mjs web
