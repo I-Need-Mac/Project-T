@@ -72,18 +72,18 @@ export function edit(db, input) {
 
 // Each invocation edits a private SQLite copy. Only publish a complete snapshot
 // if the parent ETag still matches. Re-run the operation on concurrent writes.
-export async function run(operation) {
+export async function run(operation, blobPath = path, connect = open) {
   for (let attempt=0; attempt<5; attempt++) {
     const dir=mkdtempSync(join(tmpdir(),'munjang-'));
     const file=join(dir,'store.sqlite');
     try {
-      const source=await get(path,{access:'private',useCache:false});
+      const source=await get(blobPath,{access:'private',useCache:false});
       if (source) writeFileSync(file,Buffer.from(await new Response(source.stream).arrayBuffer()));
-      const db=open(file);
+      const db=connect(file);
       let result;
       try { result=operation(db); } finally { db.close(); }
       if (result.write) {
-        await put(path,readFileSync(file),{access:'private',addRandomSuffix:false,
+        await put(blobPath,readFileSync(file),{access:'private',addRandomSuffix:false,
           contentType:'application/vnd.sqlite3',allowOverwrite:!!source,ifMatch:source?.blob.etag});
       }
       return result;

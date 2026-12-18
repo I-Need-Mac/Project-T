@@ -29,8 +29,15 @@ const names={home:'홈',app:'앱 실행',play:'미리보기',download:'다운로
 const title=id=>data.stories.find(s=>s.id===id)?.title.name || '—';
 const tabs=[...document.querySelectorAll('[data-tab]')];
 let editor;
+let artworkKeys;
 function tab(id){
   if(data?.role==='editor'&&id!=='originals')return;
+  if(id==='artworkKeys' && active!==id){
+    artworkKeys??=import('./artwork-keys.js').then(m=>m.mount(()=>token));
+    artworkKeys.then(panel=>{if(active===id) panel.open();}).catch(()=>{
+      artworkKeys=null;el('artworkKeyStatus').textContent='발행 키 관리 화면을 열지 못했습니다.';
+    });
+  }else if(id!=='artworkKeys'&&active==='artworkKeys') artworkKeys?.then(panel=>panel.close()).catch(()=>{});
   if(id==='originals'&&data){
     editor??=import('./originals.js').then(m=>m.mount(data.stories,()=>token));
     editor.catch(()=>{editor=null;statusText.textContent='편집기를 열지 못했습니다. 다시 시도해 주세요.';});
