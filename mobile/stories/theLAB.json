@@ -342,25 +342,18 @@
   },
   "illustrationAfter": {
     "Story_0521": "연필을 고쳐 쥐고 첫 글자를 씁니다.",
-    "Story_0406": "등불을 쥔 손에 힘이 들어갑니다.",
-    "Story_0322": "큐브는 어둠 속에서 천천히 떠올라 '아이'의 눈높이에서 멈춥니다."
+    "Story_0406": "등불을 쥔 손에 힘이 들어갑니다."
   },
   "illustrations": {
-    "Ending_0001": "thelab_ending_0001.webp",
     "Ending_0002": "thelab_ending_0002.webp",
-    "Ending_0003": "thelab_ending_0003.webp",
     "Ending_0004": "thelab_ending_0004.webp",
     "Ending_0005": "thelab_ending_0005.webp",
     "Ending_0006": "thelab_ending_0006.webp",
-    "Ending_0007": "thelab_ending_0007.webp",
     "Ending_0008": "thelab_ending_0008.webp",
     "Ending_0009": "thelab_ending_0009.webp",
     "Ending_0010": "thelab_ending_0010.webp",
-    "Ending_0011": "thelab_ending_0011.webp",
     "Ending_0012": "thelab_ending_0012.webp",
     "Ending_0013": "thelab_ending_0013.webp",
-    "Ending_0014": "thelab_ending_0014.webp",
-    "Ending_0015": "thelab_ending_0015.webp",
     "Ending_0016": "thelab_ending_0016.webp",
     "Ending_0017": "thelab_ending_0017.webp",
     "Ending_0018": "thelab_ending_0018.webp",
@@ -370,7 +363,6 @@
     "Ending_0022": "thelab_ending_0022.webp",
     "Ending_0023": "thelab_ending_0023.webp",
     "Ending_0024": "thelab_ending_0024.webp",
-    "Story_0322": "thelab_story_0322.webp",
     "Story_0406": "thelab_story_0406.webp",
     "Story_0425": "thelab_story_0425.webp",
     "Story_0521": "thelab_story_0521.webp"

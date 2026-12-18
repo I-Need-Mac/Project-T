@@ -4,11 +4,18 @@ import { readFileSync } from 'node:fs';
 import { illustrationAt, sentenceEnds, splitScene, typingSteps } from '../src/story/pacing.ts';
 
 const artwork = readFileSync('src/data/artwork.ts', 'utf8');
+const textOnlyEndings = {
+  RYTA: new Set(['Ending_1696', 'Ending_1698', 'Ending_1699', 'Ending_1702', 'Ending_1703', 'Ending_1704', 'Ending_1709', 'Ending_1711', 'Ending_1715']),
+  theLAB: new Set(['Ending_0001', 'Ending_0003', 'Ending_0007', 'Ending_0011', 'Ending_0014', 'Ending_0015']),
+};
+const textOnlyScenes = { RYTA: 'Story_2402', theLAB: 'Story_0322' };
 for (const id of ['RYTA', 'theLAB']) {
-  test(id + ' has distinct registered art for every ending', () => {
+  test(id + ' only keeps registered illustrations on endings that still use them', () => {
     const { scenes, endings } = JSON.parse(readFileSync('src/data/' + id + '.json'));
     const seen = new Set(Object.values(scenes).map(s => s.image));
+    for (const node of textOnlyEndings[id]) assert.ok(endings[node]?.text, node);
     for (const [node, { image }] of Object.entries(endings)) {
+      if (textOnlyEndings[id].has(node)) { assert.equal(image, undefined, node); continue; }
       assert.ok(image && !seen.has(image), node);
       assert.ok(artwork.includes('"' + image + '": require('), image);
       seen.add(image);
@@ -16,6 +23,11 @@ for (const id of ['RYTA', 'theLAB']) {
   });
   test(id + ' illustrations appear once at a sentence boundary across reaction breaks', () => {
     const { scenes } = JSON.parse(readFileSync('src/data/' + id + '.json'));
+    const textOnly = scenes[textOnlyScenes[id]];
+    assert.ok(textOnly?.text);
+    assert.equal(textOnly.image, null);
+    assert.equal(textOnly.imageOrder, undefined);
+    assert.equal(textOnly.imageAfter, undefined);
     const counts = { top: 0, middle: 0, bottom: 0 };
     for (const [node, scene] of Object.entries(scenes)) {
       const { image, text } = scene;

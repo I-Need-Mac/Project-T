@@ -1,27 +1,11 @@
 [
   {
     "book": "theLAB",
-    "id": "Ending_0001",
-    "source": "mobile/assets/art/story_image_lab_04.jpg",
-    "target": "mobile/assets/art/thelab_ending_0001.webp",
-    "sourceSHA256": "cd1cad81a940bc1eb2b5580958e6bee91d2605740843483bd007a73b00ceb84a",
-    "targetSHA256": "4a4856204472a32e7b13d248a412c4c38aa95080a9351e20de4ff991b1b46a7f"
-  },
-  {
-    "book": "theLAB",
     "id": "Ending_0002",
     "source": "mobile/assets/art/story_image_lab_35.jpg",
     "target": "mobile/assets/art/thelab_ending_0002.webp",
     "sourceSHA256": "2971ee8d64dbd4ec3e90072e210f5e11f6a74f49eb4086b804810a379b63fd6d",
     "targetSHA256": "0c48e9c1631c56c65223931e93ad70f82af24fea119f0a5086a3edc768cbc0e3"
-  },
-  {
-    "book": "theLAB",
-    "id": "Ending_0003",
-    "source": "mobile/assets/art/story_image_lab_08.jpg",
-    "target": "mobile/assets/art/thelab_ending_0003.webp",
-    "sourceSHA256": "63e4dba4c99444baea004a3ebed9186dc2939e6fe9269bb20293c091b5cfa079",
-    "targetSHA256": "56b83db93cf43ddc447e06ad20a205089227375c0ad838acece56b7626f25eb1"
   },
   {
     "book": "theLAB",
@@ -49,14 +33,6 @@
   },
   {
     "book": "theLAB",
-    "id": "Ending_0007",
-    "source": "mobile/assets/art/story_image_lab_06.jpg",
-    "target": "mobile/assets/art/thelab_ending_0007.webp",
-    "sourceSHA256": "5b5bebe820bffa70c808993d83c95a3cca013fc7a2858d55b9455892835ce137",
-    "targetSHA256": "b079acfe28c43d00d383e28aae5f52dd8bbd48fc0bfa777453fae8c0594a43bf"
-  },
-  {
-    "book": "theLAB",
     "id": "Ending_0008",
     "source": "mobile/assets/art/story_image_lab_32.jpg",
     "target": "mobile/assets/art/thelab_ending_0008.webp",
@@ -81,14 +57,6 @@
   },
   {
     "book": "theLAB",
-    "id": "Ending_0011",
-    "source": "mobile/assets/art/story_image_lab_19.jpg",
-    "target": "mobile/assets/art/thelab_ending_0011.webp",
-    "sourceSHA256": "79ea6aed694023a77891afe0dbe84f96b51874d68bef4fc22577ab2795433c79",
-    "targetSHA256": "d26945873fa335e3fa4382623c1900e8c76b6c0f469ed976862d75b8e88e7ecb"
-  },
-  {
-    "book": "theLAB",
     "id": "Ending_0012",
     "source": "mobile/assets/art/story_image_lab_18.jpg",
     "target": "mobile/assets/art/thelab_ending_0012.webp",
@@ -102,22 +70,6 @@
     "target": "mobile/assets/art/thelab_ending_0013.webp",
     "sourceSHA256": "57880aa0bd5f38323909cd82cf553c35c6389be4176bf66701b018898eabe4cc",
     "targetSHA256": "3976ac28a13338bb9c461be21a88e12be2b510b8f66eed953f2b353b400439fb"
-  },
-  {
-    "book": "theLAB",
-    "id": "Ending_0014",
-    "source": "mobile/assets/art/story_image_lab_09.jpg",
-    "target": "mobile/assets/art/thelab_ending_0014.webp",
-    "sourceSHA256": "39172d7c97dc3628aa2beec6db08528ec90362fbe47ca1e51f44d767fe446ac2",
-    "targetSHA256": "776df31795b14734577071e8cf2cec4dd057e559f02cc9b5583fa852fa6c732a"
-  },
-  {
-    "book": "theLAB",
-    "id": "Ending_0015",
-    "source": "mobile/assets/art/story_image_lab_17.jpg",
-    "target": "mobile/assets/art/thelab_ending_0015.webp",
-    "sourceSHA256": "1ef2d3b10185a3dd5a2a4a66abac5a38a87836e7a105c1fde9cf48b443af8d0f",
-    "targetSHA256": "bd2e3c61079793277e6958ad5ed298a60365413bb0d3341a4dbfe423feab41fd"
   },
   {
     "book": "theLAB",
@@ -193,14 +145,6 @@
   },
   {
     "book": "theLAB",
-    "id": "Story_0322",
-    "source": "mobile/assets/art/story_image_lab_14.jpg",
-    "target": "mobile/assets/art/thelab_story_0322.webp",
-    "sourceSHA256": "6280fa72f7009180fd5709205ed8188d759465942595aa71d81450ea5c333b40",
-    "targetSHA256": "442b15af2a6ac93381d02e893f3b43684710500508ce915dc4742b9cc85ec490"
-  },
-  {
-    "book": "theLAB",
     "id": "Story_0406",
     "source": "mobile/assets/art/story_image_lab_25.jpg",
     "target": "mobile/assets/art/thelab_story_0406.webp",
@@ -240,35 +184,11 @@
   },
   {
     "book": "RYTA",
-    "id": "Ending_1696",
-    "source": "mobile/assets/art/story_image_ryta_27.jpg",
-    "target": "mobile/assets/art/ryta_ending_1696.webp",
-    "sourceSHA256": "eb22ac6b0bf9e1feb41d9aa514c92b462936105a386a1d9dbb6d6a5290fcfe0d",
-    "targetSHA256": "08917475e48b4b9af98dea2d1bd7f1b988e299fdf0aef5078060c8fe87effeb2"
-  },
-  {
-    "book": "RYTA",
     "id": "Ending_1697",
     "source": "mobile/assets/art/story_image_ryta_49.jpg",
     "target": "mobile/assets/art/ryta_ending_1697.webp",
     "sourceSHA256": "ff0291ca7256298ea0ae71ea6c301457f3e502316a2a2c1da78a12df62759c56",
     "targetSHA256": "9ce7db68cd9c8fbd29b1684cbf8fce79372b16140417228fcb56dba432d1b168"
-  },
-  {
-    "book": "RYTA",
-    "id": "Ending_1698",
-    "source": "mobile/assets/art/story_image_ryta_27.jpg",
-    "target": "mobile/assets/art/ryta_ending_1698.webp",
-    "sourceSHA256": "eb22ac6b0bf9e1feb41d9aa514c92b462936105a386a1d9dbb6d6a5290fcfe0d",
-    "targetSHA256": "2d72dc21cdf76ae96567528e40f4f0717adf198160510ac622fe8bded357fcc6"
-  },
-  {
-    "book": "RYTA",
-    "id": "Ending_1699",
-    "source": "mobile/assets/art/story_image_ryta_28.jpg",
-    "target": "mobile/assets/art/ryta_ending_1699.webp",
-    "sourceSHA256": "308467d20ec968c251fc4b8f3955c083ae5b0aca4f7014e478786c9ae2a7260c",
-    "targetSHA256": "c6c2f6c8d3da64ff2714f6685489ecd639f3db8fac85954b48686e2973c4277e"
   },
   {
     "book": "RYTA",
@@ -285,30 +205,6 @@
     "target": "mobile/assets/art/ryta_ending_1701.webp",
     "sourceSHA256": "a2c0e5d34b292f2a381fe30364ce8cc2fcc7c812795e9234c5489e1e23fb8bb7",
     "targetSHA256": "6e1a6cab348ff8089a9805a17ffc756f5ca1ab2b2047e276e5b41873784ba000"
-  },
-  {
-    "book": "RYTA",
-    "id": "Ending_1702",
-    "source": "mobile/assets/art/story_image_ryta_27.jpg",
-    "target": "mobile/assets/art/ryta_ending_1702.webp",
-    "sourceSHA256": "eb22ac6b0bf9e1feb41d9aa514c92b462936105a386a1d9dbb6d6a5290fcfe0d",
-    "targetSHA256": "439b628b5837c8346fd1739ee1ef86aa6b88fb7bc760ac329fc2f3bc971acdc5"
-  },
-  {
-    "book": "RYTA",
-    "id": "Ending_1703",
-    "source": "mobile/assets/art/story_image_ryta_10.jpg",
-    "target": "mobile/assets/art/ryta_ending_1703.webp",
-    "sourceSHA256": "5ba23c7c7de5d07180c56be97bf03d8628b0829834460a25be70351538f0255c",
-    "targetSHA256": "04c8d6d8bb215a7b6398269fd03c52acf23a5ce1a98d9da94363c7b013a9e2e8"
-  },
-  {
-    "book": "RYTA",
-    "id": "Ending_1704",
-    "source": "mobile/assets/art/story_image_ryta_01.jpg",
-    "target": "mobile/assets/art/ryta_ending_1704.webp",
-    "sourceSHA256": "481a4aa7fb99d31d46a16231409f7c4d8717ebefe10abafce005c6e022c564f7",
-    "targetSHA256": "eec466aba104a0e3d634bdbcc28b710a89dc2cfa987797492bc2416dc58db99b"
   },
   {
     "book": "RYTA",
@@ -344,27 +240,11 @@
   },
   {
     "book": "RYTA",
-    "id": "Ending_1709",
-    "source": "mobile/assets/art/story_image_ryta_19.jpg",
-    "target": "mobile/assets/art/ryta_ending_1709.webp",
-    "sourceSHA256": "d11787b11836ea80f6742750bfd50bdac43603d5bb5655dfa8382358e2414f74",
-    "targetSHA256": "74ffe00dcb84325eca5b1c1b62a46ea81eca4e67c7b54b26a73703e404c0d893"
-  },
-  {
-    "book": "RYTA",
     "id": "Ending_1710",
     "source": "mobile/assets/art/story_image_ryta_37.jpg",
     "target": "mobile/assets/art/ryta_ending_1710.webp",
     "sourceSHA256": "575408555b64fd94b0d868392d573cf613af3aa37f5cc22955d721e477e5bc87",
     "targetSHA256": "78ca5f7fa120769b1a9493bed823e7283242ac90590f7166287082bd9df5fadf"
-  },
-  {
-    "book": "RYTA",
-    "id": "Ending_1711",
-    "source": "mobile/assets/art/story_image_ryta_03.jpg",
-    "target": "mobile/assets/art/ryta_ending_1711.webp",
-    "sourceSHA256": "007c318e800fa15e36fa8ce254349d406296ce89674185db250698592e10ec2b",
-    "targetSHA256": "2e188696fe324f89059b32d2caa47726b7cbf2b4dec18f9730d120531f4b1d1d"
   },
   {
     "book": "RYTA",
@@ -389,14 +269,6 @@
     "target": "mobile/assets/art/ryta_ending_1714.webp",
     "sourceSHA256": "71e48d48c492b4f73e99be80d6bde93216ff8053f6fb52d929cda17ef2ed2954",
     "targetSHA256": "49c5316de43ab8d3c0c1b06d0d876411f42e0e2c042cd1fd65ddfd6c7605a521"
-  },
-  {
-    "book": "RYTA",
-    "id": "Ending_1715",
-    "source": "mobile/assets/art/story_image_ryta_07.jpg",
-    "target": "mobile/assets/art/ryta_ending_1715.webp",
-    "sourceSHA256": "b67150b1d6f2a03ad6a0ca1fd302d53321c1922e516513f3837561c4034f4819",
-    "targetSHA256": "c472ae0f4a799e1280a8ee2d5d2879060b4ade66a08ab7998455b40abbdf2561"
   },
   {
     "book": "RYTA",

@@ -920,7 +920,7 @@
     }
   },
   "Story_0322": {
-    "text": "You lift the cube from the table.\nIt rises slowly in the dark and stops at the child’s eye level.【IMG】\n\nThe child holds their breath and watches the cube.\nYou turn one face a single notch.\n【SFX】Click.\nIt sounds louder than you expect in the quiet room.\n\n“…Hee.”\n\nA little sound escapes the child, half laugh, half sob.\nThey reach out and take the cube, then turn the face back the way it was.\nClick.\n\n“Did you hear that? Once for you, God. Once for me.”\n\nThe child hugs the cube tight to their chest.\n\n“A voice I made up couldn’t pick up a cube, could it?\nSo… you’re real, God.”",
+    "text": "You lift the cube from the table.\nIt rises slowly in the dark and stops at the child’s eye level.\n\nThe child holds their breath and watches the cube.\nYou turn one face a single notch.\n【SFX】Click.\nIt sounds louder than you expect in the quiet room.\n\n“…Hee.”\n\nA little sound escapes the child, half laugh, half sob.\nThey reach out and take the cube, then turn the face back the way it was.\nClick.\n\n“Did you hear that? Once for you, God. Once for me.”\n\nThe child hugs the cube tight to their chest.\n\n“A voice I made up couldn’t pick up a cube, could it?\nSo… you’re real, God.”",
     "choices": {
       "Choice_Story_03221": "Continue"
     }
