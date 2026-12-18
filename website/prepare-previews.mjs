@@ -1,9 +1,9 @@
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { stripTypeScriptTypes } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePack } from '../mobile/src/story/pack.ts';
+import { browserModule, storyModules } from '../mobile/scripts/story-browser.mjs';
 
 const source = process.argv[2]
   ? resolve(process.argv[2])
@@ -51,8 +51,7 @@ try {
     await writeFile(join(output, 'preview.json'), JSON.stringify({ book, assets, stops: pack.store.stops }));
     index[id] = { title: pack.title.name, version: pack.version };
   }
-  const engine = await readFile(new URL('../mobile/src/story/engine.ts', import.meta.url), 'utf8');
-  await writeFile(join(staging, 'engine.js'), stripTypeScriptTypes(engine));
+  for (const name of storyModules) await writeFile(join(staging, name + '.js'), browserModule(name));
   await writeFile(join(staging, 'index.json'), JSON.stringify(index));
   await rm(target, { recursive: true, force: true });
   await rename(staging, target);

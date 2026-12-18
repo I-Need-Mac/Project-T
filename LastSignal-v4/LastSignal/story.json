@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "LastSignal",
-  "version": 8,
+  "version": 9,
   "title": {
     "name": "두 번 울린 종",
     "description": "폐국을 앞둔 섬 방송국. 노래 한 곡이 사라진 4분 동안 온 섬이 한 사람의 목소리를 들었다.",
@@ -29,156 +29,156 @@
       "song": "4분의 공백"
     },
     "boathouse": {
-      "file": "boathouse.webp",
+      "file": "boathouse.jpg",
       "ratio": 1
     },
     "box": {
-      "file": "box.webp",
+      "file": "box.jpg",
       "ratio": 1
     },
     "cast": {
-      "file": "cast.webp",
+      "file": "cast.jpg",
       "ratio": 1
     },
     "chime": {
       "file": "chime.wav"
     },
     "choir": {
-      "file": "choir.webp",
+      "file": "choir.jpg",
       "ratio": 1
     },
     "compare": {
       "file": "compare.wav"
     },
     "dawn": {
-      "file": "dawn.webp",
+      "file": "dawn.jpg",
       "ratio": 1
     },
     "dial": {
       "file": "dial.wav"
     },
     "disc": {
-      "file": "disc.webp",
+      "file": "disc.jpg",
       "ratio": 1
     },
     "e0001": {
-      "file": "e0001.webp",
+      "file": "e0001.jpg",
       "ratio": 1
     },
     "e0002": {
-      "file": "e0002.webp",
+      "file": "e0002.jpg",
       "ratio": 1
     },
     "e0003": {
-      "file": "e0003.webp",
+      "file": "e0003.jpg",
       "ratio": 1
     },
     "e0004": {
-      "file": "e0004.webp",
+      "file": "e0004.jpg",
       "ratio": 1
     },
     "e0005": {
-      "file": "e0005.webp",
+      "file": "e0005.jpg",
       "ratio": 1
     },
     "e0006": {
-      "file": "e0006.webp",
+      "file": "e0006.jpg",
       "ratio": 1
     },
     "e0007": {
-      "file": "e0007.webp",
+      "file": "e0007.jpg",
       "ratio": 1
     },
     "e0008": {
-      "file": "e0008.webp",
+      "file": "e0008.jpg",
       "ratio": 1
     },
     "e0009": {
-      "file": "e0009.webp",
+      "file": "e0009.jpg",
       "ratio": 1
     },
     "e0010": {
-      "file": "e0010.webp",
+      "file": "e0010.jpg",
       "ratio": 1
     },
     "e0011": {
-      "file": "e0011.webp",
+      "file": "e0011.jpg",
       "ratio": 1
     },
     "e0012": {
-      "file": "e0012.webp",
+      "file": "e0012.jpg",
       "ratio": 1
     },
     "e0013": {
-      "file": "e0013.webp",
+      "file": "e0013.jpg",
       "ratio": 1
     },
     "e0014": {
-      "file": "e0014.webp",
+      "file": "e0014.jpg",
       "ratio": 1
     },
     "e0015": {
-      "file": "e0015.webp",
+      "file": "e0015.jpg",
       "ratio": 1
     },
     "e0016": {
-      "file": "e0016.webp",
+      "file": "e0016.jpg",
       "ratio": 1
     },
     "e0017": {
-      "file": "e0017.webp",
+      "file": "e0017.jpg",
       "ratio": 1
     },
     "e0018": {
-      "file": "e0018.webp",
+      "file": "e0018.jpg",
       "ratio": 1
     },
     "e0019": {
-      "file": "e0019.webp",
+      "file": "e0019.jpg",
       "ratio": 1
     },
     "e0020": {
-      "file": "e0020.webp",
+      "file": "e0020.jpg",
       "ratio": 1
     },
     "e0021": {
-      "file": "e0021.webp",
+      "file": "e0021.jpg",
       "ratio": 1
     },
     "e0022": {
-      "file": "e0022.webp",
+      "file": "e0022.jpg",
       "ratio": 1
     },
     "e0023": {
-      "file": "e0023.webp",
+      "file": "e0023.jpg",
       "ratio": 1
     },
     "e0024": {
-      "file": "e0024.webp",
+      "file": "e0024.jpg",
       "ratio": 1
     },
     "e0025": {
-      "file": "e0025.webp",
+      "file": "e0025.jpg",
       "ratio": 1
     },
     "e0026": {
-      "file": "e0026.webp",
+      "file": "e0026.jpg",
       "ratio": 1
     },
     "e0027": {
-      "file": "e0027.webp",
+      "file": "e0027.jpg",
       "ratio": 1
     },
     "e0028": {
-      "file": "e0028.webp",
+      "file": "e0028.jpg",
       "ratio": 1
     },
     "e0029": {
-      "file": "e0029.webp",
+      "file": "e0029.jpg",
       "ratio": 1
     },
     "e0030": {
-      "file": "e0030.webp",
+      "file": "e0030.jpg",
       "ratio": 1
     },
     "glass": {
@@ -199,11 +199,11 @@
       "file": "latch.wav"
     },
     "lights": {
-      "file": "lights.webp",
+      "file": "lights.jpg",
       "ratio": 1
     },
     "mapdesk": {
-      "file": "mapdesk.webp",
+      "file": "mapdesk.jpg",
       "ratio": 1
     },
     "mist": {
@@ -214,18 +214,18 @@
       "file": "mute.wav"
     },
     "note": {
-      "file": "note.webp",
+      "file": "note.jpg",
       "ratio": 1
     },
     "paper": {
       "file": "paper.wav"
     },
     "pianoform": {
-      "file": "pianoform.webp",
+      "file": "pianoform.jpg",
       "ratio": 1
     },
     "pier": {
-      "file": "pier.webp",
+      "file": "pier.jpg",
       "ratio": 1
     },
     "pot": {
@@ -239,643 +239,643 @@
       "file": "room.wav"
     },
     "s0003": {
-      "file": "s0003.webp",
+      "file": "s0003.jpg",
       "ratio": 1
     },
     "s0006": {
-      "file": "s0006.webp",
+      "file": "s0006.jpg",
       "ratio": 1
     },
     "s0007": {
-      "file": "s0007.webp",
+      "file": "s0007.jpg",
       "ratio": 1
     },
     "s0008": {
-      "file": "s0008.webp",
+      "file": "s0008.jpg",
       "ratio": 1
     },
     "s0010": {
-      "file": "s0010.webp",
+      "file": "s0010.jpg",
       "ratio": 1
     },
     "s0011": {
-      "file": "s0011.webp",
+      "file": "s0011.jpg",
       "ratio": 1
     },
     "s0012": {
-      "file": "s0012.webp",
+      "file": "s0012.jpg",
       "ratio": 1
     },
     "s0013": {
-      "file": "s0013.webp",
+      "file": "s0013.jpg",
       "ratio": 1
     },
     "s0014": {
-      "file": "s0014.webp",
+      "file": "s0014.jpg",
       "ratio": 1
     },
     "s0015": {
-      "file": "s0015.webp",
+      "file": "s0015.jpg",
       "ratio": 1
     },
     "s0016": {
-      "file": "s0016.webp",
+      "file": "s0016.jpg",
       "ratio": 1
     },
     "s0018": {
-      "file": "s0018.webp",
+      "file": "s0018.jpg",
       "ratio": 1
     },
     "s0019": {
-      "file": "s0019.webp",
+      "file": "s0019.jpg",
       "ratio": 1
     },
     "s0021": {
-      "file": "s0021.webp",
+      "file": "s0021.jpg",
       "ratio": 1
     },
     "s0022": {
-      "file": "s0022.webp",
+      "file": "s0022.jpg",
       "ratio": 1
     },
     "s0030": {
-      "file": "s0030.webp",
+      "file": "s0030.jpg",
       "ratio": 1
     },
     "s0031": {
-      "file": "s0031.webp",
+      "file": "s0031.jpg",
       "ratio": 1
     },
     "s0032": {
-      "file": "s0032.webp",
+      "file": "s0032.jpg",
       "ratio": 1
     },
     "s0033": {
-      "file": "s0033.webp",
+      "file": "s0033.jpg",
       "ratio": 1
     },
     "s0034": {
-      "file": "s0034.webp",
+      "file": "s0034.jpg",
       "ratio": 1
     },
     "s0035": {
-      "file": "s0035.webp",
+      "file": "s0035.jpg",
       "ratio": 1
     },
     "s0036": {
-      "file": "s0036.webp",
+      "file": "s0036.jpg",
       "ratio": 1
     },
     "s0040": {
-      "file": "s0040.webp",
+      "file": "s0040.jpg",
       "ratio": 1
     },
     "s0041": {
-      "file": "s0041.webp",
+      "file": "s0041.jpg",
       "ratio": 1
     },
     "s0042": {
-      "file": "s0042.webp",
+      "file": "s0042.jpg",
       "ratio": 1
     },
     "s0043": {
-      "file": "s0043.webp",
+      "file": "s0043.jpg",
       "ratio": 1
     },
     "s0044": {
-      "file": "s0044.webp",
+      "file": "s0044.jpg",
       "ratio": 1
     },
     "s0045": {
-      "file": "s0045.webp",
+      "file": "s0045.jpg",
       "ratio": 1
     },
     "s0046": {
-      "file": "s0046.webp",
+      "file": "s0046.jpg",
       "ratio": 1
     },
     "s0048": {
-      "file": "s0048.webp",
+      "file": "s0048.jpg",
       "ratio": 1
     },
     "s0049": {
-      "file": "s0049.webp",
+      "file": "s0049.jpg",
       "ratio": 1
     },
     "s0050": {
-      "file": "s0050.webp",
+      "file": "s0050.jpg",
       "ratio": 1
     },
     "s0051": {
-      "file": "s0051.webp",
+      "file": "s0051.jpg",
       "ratio": 1
     },
     "s0052": {
-      "file": "s0052.webp",
+      "file": "s0052.jpg",
       "ratio": 1
     },
     "s0053": {
-      "file": "s0053.webp",
+      "file": "s0053.jpg",
       "ratio": 1
     },
     "s0054": {
-      "file": "s0054.webp",
+      "file": "s0054.jpg",
       "ratio": 1
     },
     "s0060": {
-      "file": "s0060.webp",
+      "file": "s0060.jpg",
       "ratio": 1
     },
     "s0061": {
-      "file": "s0061.webp",
+      "file": "s0061.jpg",
       "ratio": 1
     },
     "s0062": {
-      "file": "s0062.webp",
+      "file": "s0062.jpg",
       "ratio": 1
     },
     "s0063": {
-      "file": "s0063.webp",
+      "file": "s0063.jpg",
       "ratio": 1
     },
     "s0070": {
-      "file": "s0070.webp",
+      "file": "s0070.jpg",
       "ratio": 1
     },
     "s0071": {
-      "file": "s0071.webp",
+      "file": "s0071.jpg",
       "ratio": 1
     },
     "s0072": {
-      "file": "s0072.webp",
+      "file": "s0072.jpg",
       "ratio": 1
     },
     "s0073": {
-      "file": "s0073.webp",
+      "file": "s0073.jpg",
       "ratio": 1
     },
     "s0080": {
-      "file": "s0080.webp",
+      "file": "s0080.jpg",
       "ratio": 1
     },
     "s0081": {
-      "file": "s0081.webp",
+      "file": "s0081.jpg",
       "ratio": 1
     },
     "s0082": {
-      "file": "s0082.webp",
+      "file": "s0082.jpg",
       "ratio": 1
     },
     "s0083": {
-      "file": "s0083.webp",
+      "file": "s0083.jpg",
       "ratio": 1
     },
     "s0099": {
-      "file": "s0099.webp",
+      "file": "s0099.jpg",
       "ratio": 1
     },
     "s0101": {
-      "file": "s0101.webp",
+      "file": "s0101.jpg",
       "ratio": 1
     },
     "s0102": {
-      "file": "s0102.webp",
+      "file": "s0102.jpg",
       "ratio": 1
     },
     "s0103": {
-      "file": "s0103.webp",
+      "file": "s0103.jpg",
       "ratio": 1
     },
     "s0104": {
-      "file": "s0104.webp",
+      "file": "s0104.jpg",
       "ratio": 1
     },
     "s0105": {
-      "file": "s0105.webp",
+      "file": "s0105.jpg",
       "ratio": 1
     },
     "s0106": {
-      "file": "s0106.webp",
+      "file": "s0106.jpg",
       "ratio": 1
     },
     "s0107": {
-      "file": "s0107.webp",
+      "file": "s0107.jpg",
       "ratio": 1
     },
     "s0154": {
-      "file": "s0154.webp",
+      "file": "s0154.jpg",
       "ratio": 1
     },
     "s0201": {
-      "file": "s0201.webp",
+      "file": "s0201.jpg",
       "ratio": 1
     },
     "s0202": {
-      "file": "s0202.webp",
+      "file": "s0202.jpg",
       "ratio": 1
     },
     "s0203": {
-      "file": "s0203.webp",
+      "file": "s0203.jpg",
       "ratio": 1
     },
     "s0204": {
-      "file": "s0204.webp",
+      "file": "s0204.jpg",
       "ratio": 1
     },
     "s0205": {
-      "file": "s0205.webp",
+      "file": "s0205.jpg",
       "ratio": 1
     },
     "s0206": {
-      "file": "s0206.webp",
+      "file": "s0206.jpg",
       "ratio": 1
     },
     "s0207": {
-      "file": "s0207.webp",
+      "file": "s0207.jpg",
       "ratio": 1
     },
     "s0208": {
-      "file": "s0208.webp",
+      "file": "s0208.jpg",
       "ratio": 1
     },
     "s0254": {
-      "file": "s0254.webp",
+      "file": "s0254.jpg",
       "ratio": 1
     },
     "s0301": {
-      "file": "s0301.webp",
+      "file": "s0301.jpg",
       "ratio": 1
     },
     "s0302": {
-      "file": "s0302.webp",
+      "file": "s0302.jpg",
       "ratio": 1
     },
     "s0303": {
-      "file": "s0303.webp",
+      "file": "s0303.jpg",
       "ratio": 1
     },
     "s0304": {
-      "file": "s0304.webp",
+      "file": "s0304.jpg",
       "ratio": 1
     },
     "s0305": {
-      "file": "s0305.webp",
+      "file": "s0305.jpg",
       "ratio": 1
     },
     "s0306": {
-      "file": "s0306.webp",
+      "file": "s0306.jpg",
       "ratio": 1
     },
     "s0307": {
-      "file": "s0307.webp",
+      "file": "s0307.jpg",
       "ratio": 1
     },
     "s0355": {
-      "file": "s0355.webp",
+      "file": "s0355.jpg",
       "ratio": 1
     },
     "s0400": {
-      "file": "s0400.webp",
+      "file": "s0400.jpg",
       "ratio": 1
     },
     "s0401": {
-      "file": "s0401.webp",
+      "file": "s0401.jpg",
       "ratio": 1
     },
     "s0402": {
-      "file": "s0402.webp",
+      "file": "s0402.jpg",
       "ratio": 1
     },
     "s0403": {
-      "file": "s0403.webp",
+      "file": "s0403.jpg",
       "ratio": 1
     },
     "s0404": {
-      "file": "s0404.webp",
+      "file": "s0404.jpg",
       "ratio": 1
     },
     "s0405": {
-      "file": "s0405.webp",
+      "file": "s0405.jpg",
       "ratio": 1
     },
     "s0406": {
-      "file": "s0406.webp",
+      "file": "s0406.jpg",
       "ratio": 1
     },
     "s0407": {
-      "file": "s0407.webp",
+      "file": "s0407.jpg",
       "ratio": 1
     },
     "s0455": {
-      "file": "s0455.webp",
+      "file": "s0455.jpg",
       "ratio": 1
     },
     "s0501": {
-      "file": "s0501.webp",
+      "file": "s0501.jpg",
       "ratio": 1
     },
     "s0502": {
-      "file": "s0502.webp",
+      "file": "s0502.jpg",
       "ratio": 1
     },
     "s0503": {
-      "file": "s0503.webp",
+      "file": "s0503.jpg",
       "ratio": 1
     },
     "s0504": {
-      "file": "s0504.webp",
+      "file": "s0504.jpg",
       "ratio": 1
     },
     "s0505": {
-      "file": "s0505.webp",
+      "file": "s0505.jpg",
       "ratio": 1
     },
     "s0506": {
-      "file": "s0506.webp",
+      "file": "s0506.jpg",
       "ratio": 1
     },
     "s0507": {
-      "file": "s0507.webp",
+      "file": "s0507.jpg",
       "ratio": 1
     },
     "s0554": {
-      "file": "s0554.webp",
+      "file": "s0554.jpg",
       "ratio": 1
     },
     "s0600": {
-      "file": "s0600.webp",
+      "file": "s0600.jpg",
       "ratio": 1
     },
     "s0601": {
-      "file": "s0601.webp",
+      "file": "s0601.jpg",
       "ratio": 1
     },
     "s0602": {
-      "file": "s0602.webp",
+      "file": "s0602.jpg",
       "ratio": 1
     },
     "s0603": {
-      "file": "s0603.webp",
+      "file": "s0603.jpg",
       "ratio": 1
     },
     "s0604": {
-      "file": "s0604.webp",
+      "file": "s0604.jpg",
       "ratio": 1
     },
     "s0605": {
-      "file": "s0605.webp",
+      "file": "s0605.jpg",
       "ratio": 1
     },
     "s0606": {
-      "file": "s0606.webp",
+      "file": "s0606.jpg",
       "ratio": 1
     },
     "s0607": {
-      "file": "s0607.webp",
+      "file": "s0607.jpg",
       "ratio": 1
     },
     "s0608": {
-      "file": "s0608.webp",
+      "file": "s0608.jpg",
       "ratio": 1
     },
     "s0655": {
-      "file": "s0655.webp",
+      "file": "s0655.jpg",
       "ratio": 1
     },
     "s0701": {
-      "file": "s0701.webp",
+      "file": "s0701.jpg",
       "ratio": 1
     },
     "s0702": {
-      "file": "s0702.webp",
+      "file": "s0702.jpg",
       "ratio": 1
     },
     "s0703": {
-      "file": "s0703.webp",
+      "file": "s0703.jpg",
       "ratio": 1
     },
     "s0704": {
-      "file": "s0704.webp",
+      "file": "s0704.jpg",
       "ratio": 1
     },
     "s0705": {
-      "file": "s0705.webp",
+      "file": "s0705.jpg",
       "ratio": 1
     },
     "s0706": {
-      "file": "s0706.webp",
+      "file": "s0706.jpg",
       "ratio": 1
     },
     "s0707": {
-      "file": "s0707.webp",
+      "file": "s0707.jpg",
       "ratio": 1
     },
     "s0754": {
-      "file": "s0754.webp",
+      "file": "s0754.jpg",
       "ratio": 1
     },
     "s0800": {
-      "file": "s0800.webp",
+      "file": "s0800.jpg",
       "ratio": 1
     },
     "s0801": {
-      "file": "s0801.webp",
+      "file": "s0801.jpg",
       "ratio": 1
     },
     "s0802": {
-      "file": "s0802.webp",
+      "file": "s0802.jpg",
       "ratio": 1
     },
     "s0803": {
-      "file": "s0803.webp",
+      "file": "s0803.jpg",
       "ratio": 1
     },
     "s0804": {
-      "file": "s0804.webp",
+      "file": "s0804.jpg",
       "ratio": 1
     },
     "s0805": {
-      "file": "s0805.webp",
+      "file": "s0805.jpg",
       "ratio": 1
     },
     "s0806": {
-      "file": "s0806.webp",
+      "file": "s0806.jpg",
       "ratio": 1
     },
     "s0807": {
-      "file": "s0807.webp",
+      "file": "s0807.jpg",
       "ratio": 1
     },
     "s0855": {
-      "file": "s0855.webp",
+      "file": "s0855.jpg",
       "ratio": 1
     },
     "s0901": {
-      "file": "s0901.webp",
+      "file": "s0901.jpg",
       "ratio": 1
     },
     "s0902": {
-      "file": "s0902.webp",
+      "file": "s0902.jpg",
       "ratio": 1
     },
     "s0903": {
-      "file": "s0903.webp",
+      "file": "s0903.jpg",
       "ratio": 1
     },
     "s0904": {
-      "file": "s0904.webp",
+      "file": "s0904.jpg",
       "ratio": 1
     },
     "s0905": {
-      "file": "s0905.webp",
+      "file": "s0905.jpg",
       "ratio": 1
     },
     "s0906": {
-      "file": "s0906.webp",
+      "file": "s0906.jpg",
       "ratio": 1
     },
     "s0907": {
-      "file": "s0907.webp",
+      "file": "s0907.jpg",
       "ratio": 1
     },
     "s0908": {
-      "file": "s0908.webp",
+      "file": "s0908.jpg",
       "ratio": 1
     },
     "s0955": {
-      "file": "s0955.webp",
+      "file": "s0955.jpg",
       "ratio": 1
     },
     "s1000": {
-      "file": "s1000.webp",
+      "file": "s1000.jpg",
       "ratio": 1
     },
     "s1001": {
-      "file": "s1001.webp",
+      "file": "s1001.jpg",
       "ratio": 1
     },
     "s1002": {
-      "file": "s1002.webp",
+      "file": "s1002.jpg",
       "ratio": 1
     },
     "s1003": {
-      "file": "s1003.webp",
+      "file": "s1003.jpg",
       "ratio": 1
     },
     "s1004": {
-      "file": "s1004.webp",
+      "file": "s1004.jpg",
       "ratio": 1
     },
     "s1005": {
-      "file": "s1005.webp",
+      "file": "s1005.jpg",
       "ratio": 1
     },
     "s1006": {
-      "file": "s1006.webp",
+      "file": "s1006.jpg",
       "ratio": 1
     },
     "s1007": {
-      "file": "s1007.webp",
+      "file": "s1007.jpg",
       "ratio": 1
     },
     "s1008": {
-      "file": "s1008.webp",
+      "file": "s1008.jpg",
       "ratio": 1
     },
     "s1055": {
-      "file": "s1055.webp",
+      "file": "s1055.jpg",
       "ratio": 1
     },
     "s1100": {
-      "file": "s1100.webp",
+      "file": "s1100.jpg",
       "ratio": 1
     },
     "s1101": {
-      "file": "s1101.webp",
+      "file": "s1101.jpg",
       "ratio": 1
     },
     "s1102": {
-      "file": "s1102.webp",
+      "file": "s1102.jpg",
       "ratio": 1
     },
     "s1103": {
-      "file": "s1103.webp",
+      "file": "s1103.jpg",
       "ratio": 1
     },
     "s1104": {
-      "file": "s1104.webp",
+      "file": "s1104.jpg",
       "ratio": 1
     },
     "s1105": {
-      "file": "s1105.webp",
+      "file": "s1105.jpg",
       "ratio": 1
     },
     "s1106": {
-      "file": "s1106.webp",
+      "file": "s1106.jpg",
       "ratio": 1
     },
     "s1107": {
-      "file": "s1107.webp",
+      "file": "s1107.jpg",
       "ratio": 1
     },
     "s1108": {
-      "file": "s1108.webp",
+      "file": "s1108.jpg",
       "ratio": 1
     },
     "s1109": {
-      "file": "s1109.webp",
+      "file": "s1109.jpg",
       "ratio": 1
     },
     "s1155": {
-      "file": "s1155.webp",
+      "file": "s1155.jpg",
       "ratio": 1
     },
     "s1201": {
-      "file": "s1201.webp",
+      "file": "s1201.jpg",
       "ratio": 1
     },
     "s1202": {
-      "file": "s1202.webp",
+      "file": "s1202.jpg",
       "ratio": 1
     },
     "s1203": {
-      "file": "s1203.webp",
+      "file": "s1203.jpg",
       "ratio": 1
     },
     "s1204": {
-      "file": "s1204.webp",
+      "file": "s1204.jpg",
       "ratio": 1
     },
     "s1205": {
-      "file": "s1205.webp",
+      "file": "s1205.jpg",
       "ratio": 1
     },
     "s1206": {
-      "file": "s1206.webp",
+      "file": "s1206.jpg",
       "ratio": 1
     },
     "s1207": {
-      "file": "s1207.webp",
+      "file": "s1207.jpg",
       "ratio": 1
     },
     "s1208": {
-      "file": "s1208.webp",
+      "file": "s1208.jpg",
       "ratio": 1
     },
     "s1209": {
-      "file": "s1209.webp",
+      "file": "s1209.jpg",
       "ratio": 1
     },
     "s1210": {
-      "file": "s1210.webp",
+      "file": "s1210.jpg",
       "ratio": 1
     },
     "s1256": {
-      "file": "s1256.webp",
+      "file": "s1256.jpg",
       "ratio": 1
     },
     "shelf": {
-      "file": "shelf.webp",
+      "file": "shelf.jpg",
       "ratio": 1
     },
     "sidea": {
@@ -888,37 +888,37 @@
       "file": "signal.wav"
     },
     "slipface": {
-      "file": "slipface.webp",
+      "file": "slipface.jpg",
       "ratio": 1
     },
     "square": {
-      "file": "square.webp",
+      "file": "square.jpg",
       "ratio": 1
     },
     "steps": {
       "file": "steps.wav"
     },
     "studio": {
-      "file": "studio.webp",
+      "file": "studio.jpg",
       "ratio": 1
     },
     "switch": {
       "file": "switch.wav"
     },
     "switchboard": {
-      "file": "switchboard.webp",
+      "file": "switchboard.jpg",
       "ratio": 1
     },
     "tape": {
-      "file": "tape.webp",
+      "file": "tape.jpg",
       "ratio": 1
     },
     "taxi": {
-      "file": "taxi.webp",
+      "file": "taxi.jpg",
       "ratio": 1
     },
     "ticket": {
-      "file": "ticket.webp",
+      "file": "ticket.jpg",
       "ratio": 1
     },
     "tide": {
@@ -946,147 +946,147 @@
       "file": "yard.wav"
     },
     "s1300": {
-      "file": "s1300.webp",
+      "file": "s1300.jpg",
       "ratio": 1
     },
     "s1301": {
-      "file": "s1301.webp",
+      "file": "s1301.jpg",
       "ratio": 1
     },
     "s1302": {
-      "file": "s1302.webp",
+      "file": "s1302.jpg",
       "ratio": 1
     },
     "s1303": {
-      "file": "s1303.webp",
+      "file": "s1303.jpg",
       "ratio": 1
     },
     "s1400": {
-      "file": "s1400.webp",
+      "file": "s1400.jpg",
       "ratio": 1
     },
     "s1401": {
-      "file": "s1401.webp",
+      "file": "s1401.jpg",
       "ratio": 1
     },
     "s1402": {
-      "file": "s1402.webp",
+      "file": "s1402.jpg",
       "ratio": 1
     },
     "s1403": {
-      "file": "s1403.webp",
+      "file": "s1403.jpg",
       "ratio": 1
     },
     "s1404": {
-      "file": "s1404.webp",
+      "file": "s1404.jpg",
       "ratio": 1
     },
     "s1405": {
-      "file": "s1405.webp",
+      "file": "s1405.jpg",
       "ratio": 1
     },
     "s1406": {
-      "file": "s1406.webp",
+      "file": "s1406.jpg",
       "ratio": 1
     },
     "s1407": {
-      "file": "s1407.webp",
+      "file": "s1407.jpg",
       "ratio": 1
     },
     "s1500": {
-      "file": "s1500.webp",
+      "file": "s1500.jpg",
       "ratio": 1
     },
     "s1501": {
-      "file": "s1501.webp",
+      "file": "s1501.jpg",
       "ratio": 1
     },
     "s1502": {
-      "file": "s1502.webp",
+      "file": "s1502.jpg",
       "ratio": 1
     },
     "s1503": {
-      "file": "s1503.webp",
+      "file": "s1503.jpg",
       "ratio": 1
     },
     "s1504": {
-      "file": "s1504.webp",
+      "file": "s1504.jpg",
       "ratio": 1
     },
     "s1505": {
-      "file": "s1505.webp",
+      "file": "s1505.jpg",
       "ratio": 1
     },
     "s1506": {
-      "file": "s1506.webp",
+      "file": "s1506.jpg",
       "ratio": 1
     },
     "s1507": {
-      "file": "s1507.webp",
+      "file": "s1507.jpg",
       "ratio": 1
     },
     "s1600": {
-      "file": "s1600.webp",
+      "file": "s1600.jpg",
       "ratio": 1
     },
     "s1601": {
-      "file": "s1601.webp",
+      "file": "s1601.jpg",
       "ratio": 1
     },
     "s1602": {
-      "file": "s1602.webp",
+      "file": "s1602.jpg",
       "ratio": 1
     },
     "s1603": {
-      "file": "s1603.webp",
+      "file": "s1603.jpg",
       "ratio": 1
     },
     "s1604": {
-      "file": "s1604.webp",
+      "file": "s1604.jpg",
       "ratio": 1
     },
     "s1605": {
-      "file": "s1605.webp",
+      "file": "s1605.jpg",
       "ratio": 1
     },
     "s1606": {
-      "file": "s1606.webp",
+      "file": "s1606.jpg",
       "ratio": 1
     },
     "s1607": {
-      "file": "s1607.webp",
+      "file": "s1607.jpg",
       "ratio": 1
     },
     "s1700": {
-      "file": "s1700.webp",
+      "file": "s1700.jpg",
       "ratio": 1
     },
     "s1701": {
-      "file": "s1701.webp",
+      "file": "s1701.jpg",
       "ratio": 1
     },
     "s1702": {
-      "file": "s1702.webp",
+      "file": "s1702.jpg",
       "ratio": 1
     },
     "s1703": {
-      "file": "s1703.webp",
+      "file": "s1703.jpg",
       "ratio": 1
     },
     "s1704": {
-      "file": "s1704.webp",
+      "file": "s1704.jpg",
       "ratio": 1
     },
     "s1705": {
-      "file": "s1705.webp",
+      "file": "s1705.jpg",
       "ratio": 1
     },
     "s1706": {
-      "file": "s1706.webp",
+      "file": "s1706.jpg",
       "ratio": 1
     },
     "s1707": {
-      "file": "s1707.webp",
+      "file": "s1707.jpg",
       "ratio": 1
     }
   },

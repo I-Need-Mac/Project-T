@@ -7,6 +7,7 @@
 | [supabase/](supabase/) | 작품 카탈로그, 스토리지 및 다운로드 권한 설정과 Edge Functions |
 | [Project-T/](Project-T/) | Unity 프로젝트. 원본 리소스는 `Assets/Resources/`, 패키지와 프로젝트 설정은 `Packages/`, `ProjectSettings/`에 있습니다. |
 | [manuscript/](manuscript/) · [localization/](localization/) | RYTA·the LAB 원고, 삽화 배치표, 작품별 번역과 검수 경로 |
+| [artwork/](artwork/) | 작품·앱·웹 이미지 원본. 교체 후 `python3 artwork/sync.py`로 사용 경로를 갱신합니다. |
 | [LastSignal-v4/](LastSignal-v4/) | 두 번 울린 종의 현재 원본(`LastSignal/`), 제작 스크립트(`production/`), 검증한 배포 팩(`dist/`) |
 | [story-kit/](story-kit/) · [promo/](promo/) | 새 작품 템플릿과 홍보물 제작 도구 |
 | [docs/](docs/) · [releases/](releases/) | 디자인·삽화 검수 자료와 배포 ZIP |

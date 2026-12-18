@@ -1,14 +1,14 @@
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { copyFileSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const sets = JSON.parse(readFileSync('production/frames.json'));
 const story = JSON.parse(readFileSync('LastSignal/story.json'));
-// The optional scenes ship as individual WebP files outside the original 2×2 atlases.
+// The optional scenes ship as individual JPEG files outside the original 2×2 atlases.
 const keys = Object.keys(story.assets).filter(k=>{
   const asset=story.assets[k];
   if (/^s1[3-7]\d\d$/.test(k)) {
-    if (!existsSync('LastSignal/'+asset.file)) throw Error('Missing scene art: '+k);
+    if (!existsSync('../artwork/LastSignal/'+asset.file)) throw Error('Missing scene art: '+k);
     return false;
   }
   return asset.ratio;
@@ -25,15 +25,18 @@ for (const [i, names] of sets.entries()) {
   const inset = i === 1 ? 28 : Math.ceil(half * .018);
   const size = half - 2 * inset;
   for (const [index, name] of names.entries()) {
-    const target = 'LastSignal/'+story.assets[name].file;
+    const filename = story.assets[name].file;
+    const target = '../artwork/LastSignal/'+filename;
     const solo = 'production/atlas/'+name+'.png';
     const input = existsSync(solo) ? solo : source;
-    if (existsSync(target) && statSync(target).mtimeMs >= Math.max(statSync(input).mtimeMs, statSync("production/export.mjs").mtimeMs)) continue;
     const offsetX = index % 2 * half + inset;
     const offsetY = Math.floor(index / 2) * half + inset;
-    const crop = input === solo ? [] : ['-crop', offsetX,offsetY,size,size].map(String);
+    const crop = input === solo ? '' : `crop=${size}:${size}:${offsetX}:${offsetY},`;
     const side = ['note','disc'].includes(name) ? '384' : '1024';
-    execFileSync('cwebp',['-quiet','-q','91',...crop,'-resize',side,side,input,'-o',target]);
+    if (!existsSync(target) || statSync(target).mtimeMs < statSync(input).mtimeMs) {
+      execFileSync('ffmpeg',['-v','error','-y','-i',input,'-vf',`${crop}scale=${side}:${side}`, '-q:v','2','-frames:v','1','-update','1',target]);
+    }
+    copyFileSync(target, 'LastSignal/'+filename);
   }
   finished.push(i);
 }

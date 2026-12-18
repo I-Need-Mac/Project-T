@@ -1,48 +1,51 @@
-                        
-                                  
-                                                      
-                                                    
+import { parseSet, inputValue, validId, variableId,                                                   } from './variables.js';
 
-                                               
-                                                               
-                      
-                      
-             
-               
-                                       
-                    
-                     
-                      
-                                
-  
-                     
-               
-                       
-                                                               
-                      
-                        
-               
-               
-                 
-                
-                              
-                    
-  
-                    
-                                                 
-                 
-                     
-                                          
-                                
-                                                                                          
-                                                                                                                                       
-  
-                                                                          
-                                                                                                               
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // The history already contains the scene and reaction. Store just one inventory snapshot.
-                                                        
-                                                                       
-                                                                                                                                           
+
+
+
 
 // Only exposed possessions and stackable items belong in the bag. Currency and
 // repeat masks remain available to the story even in older packs marked visible.
@@ -101,12 +104,41 @@ function enter(book      , node        , inventory           , turns        , hi
       else updated[id] = kind === 0 ? 1 : amount;
     }
   }
-  return { node, inventory: updated, turns, history };
+  const assignment = parseSet(book.scenes[node]?.text ?? '')?.assignment;
+  return { node, inventory: updated, turns, history, ...(assignment && { assignment }) };
+}
+
+// Replay only deterministic entry changes. A shared scene can appear on both sides of a decision.
+export function historyScenes(book      , history           , render                                                                           ) {
+  let inventory            = {};
+  const globals          = {};
+  return history.map(({ node, assignment }, index) => {
+    if (book.scenes[node].changes.length) inventory = enter(book, node, inventory, index).inventory;
+    const scene = render(inventory, globals, assignment).scenes[node];
+    if (assignment) globals[assignment[0]] = assignment[1];
+    return scene;
+  });
 }
 
 export function start(book      , endings           = [], entry = book.start ?? 'Story_0000')           {
   const excerpt = entry !== (book.fullStart ?? book.start ?? 'Story_0000');
   return { important: null, run: enter(book, entry, {}, 0), endings, ...(excerpt && { excerpt }) };
+}
+
+// Assignments stay with the passage that made them. Rewinding truncates the same log.
+export function storyGlobals(history           )          {
+  const values          = {};
+  for (const { assignment } of history) if (assignment) values[assignment[0]] = assignment[1];
+  return values;
+}
+
+export function assignVariable(progress          , id        , value        )           {
+  const clean = inputValue(value);
+  if (!validId(id) || !clean || progress.run.assignment) return progress;
+  const assignment             = [variableId(id), clean];
+  const next = { ...progress, run: { ...progress.run, assignment } };
+  delete next.cursor;
+  return next;
 }
 
 // A detached sample must not skip the real prologue or carry sample-only items into it.
@@ -164,7 +196,7 @@ export function choose(book      , progress          , id        , roll = Math.r
       const isNewEnding = Boolean(book.endings[node]) && !progress.endings.includes(node);
       return {
         ...(progress.excerpt && { excerpt: true }),
-        run: enter(book, node, run.inventory, run.turns + 1, [...run.history, { node: run.node, choice: id, ...(run.reaction ? { reaction: run.reaction } : {}) }]),
+        run: enter(book, node, run.inventory, run.turns + 1, [...run.history, { node: run.node, choice: id, ...(run.assignment && { assignment: run.assignment }), ...(run.reaction ? { reaction: run.reaction } : {}) }]),
         important: choice.important ? { index: run.history.length, inventory: run.inventory } : progress.important ?? null,
         ...(isNewEnding && { newEnding: node }),
         endings: isNewEnding ? [...progress.endings, node] : progress.endings,
@@ -182,7 +214,7 @@ export function rewindImportant(progress          )           {
   if (!entry) return progress;
   const endings = newEnding === run.node ? rest.endings.filter(id => id !== newEnding) : rest.endings;
   return { ...rest, endings, important: null, cursor: { end: 0, offset: 0, choices: true }, run: {
-    node: entry.node, ...(entry.reaction && { reaction: entry.reaction }), inventory,
+    node: entry.node, ...(entry.assignment && { assignment: entry.assignment }), ...(entry.reaction && { reaction: entry.reaction }), inventory,
     turns: run.turns - (run.history.length - index), history: run.history.slice(0, index),
   } };
 }
@@ -216,12 +248,16 @@ function validInventory(book      , inventory           ) {
 export function restore(book      , value         )                  {
   if (!value || typeof value !== 'object') return null;
   const record = value                     ;
+  function validAssignment(pair             ) {
+    return pair === undefined || (Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string'
+      && validId(pair[0]) && !!inputValue(pair[1]) && inputValue(pair[1]) === pair[1]);
+  }
   function valid(run         )             {
     if (!run || typeof run !== 'object') return false;
     const r = run       ;
     return typeof r.node === 'string' && (Object.hasOwn(book.scenes, r.node) || Object.hasOwn(book.endings, r.node)) &&
       Number.isSafeInteger(r.turns) && r.turns >= 0 && Boolean(r.inventory) &&
-      Array.isArray(r.history) && r.history.every(p => p && book.scenes[p.node]?.choices.some(c => c.id === p.choice)) &&
+      validAssignment(r.assignment) && Array.isArray(r.history) && r.history.every(p => p && validAssignment(p.assignment) && book.scenes[p.node]?.choices.some(c => c.id === p.choice)) &&
       validInventory(book, r.inventory);
   }
   if (!valid(record.run) || !Array.isArray(record.endings)) return null;
@@ -269,4 +305,17 @@ export function readingMeter(book      , stops = Object.keys(book.endings)) {
     visited.delete(run.node);
     return 10 * Math.floor(10 * visited.size / (visited.size + left));
   };
+}
+
+// Reuse the route graph while the shelf re-renders during reading and downloads.
+const shelfMeters = new WeakMap                                       ();
+
+export function shelfPercent(book       , progress           ) {
+  if (!book || !progress || progress.excerpt) return undefined;
+  let meter = shelfMeters.get(book);
+  if (!meter) {
+    meter = readingMeter(book);
+    shelfMeters.set(book, meter);
+  }
+  return meter(progress.run);
 }

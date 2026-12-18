@@ -59,18 +59,17 @@ npm start
 
 ## 이미지 교체와 커밋
 
-경로는 저장소 루트 기준입니다. 기존 그림의 파일명과 대소문자를 유지하면 장면 연결을 그대로 쓸 수 있습니다.
+교체할 원본은 저장소 루트의 [`artwork/`](../artwork/)에 있습니다. 기존 그림의 파일명과 대소문자를 유지하면 장면 연결을 그대로 쓸 수 있습니다.
 
 | 이미지 | 교체할 파일 |
 | --- | --- |
-| RYTA·the LAB 본문 삽화 | `Project-T/Assets/Resources/Art/`에서 각 작품 `Resource.csv`의 `Illustration` 값과 같은 파일 |
-| RYTA·the LAB 추가 장면·엔딩 삽화 | `mobile/assets/art/`의 `ryta_*.webp`, `thelab_*.webp`. 장면 연결은 `mobile/stories/RYTA.json`, `mobile/stories/theLAB.json`의 `illustrations` |
-| RYTA·the LAB 작품 표지 | 각각 `Project-T/Assets/Resources/Art/Assets.xcassets/AppIcon.appiconset/1024.png`, `Project-T/Assets/Resources/Art/The LAB_title.png` |
-| LastSignal 삽화·표지 | `LastSignal-v4/LastSignal/`에서 `story.json`의 `assets`가 가리키는 파일. 아틀라스에서 만드는 그림은 `LastSignal-v4/production/atlas/<그림 키>.png`에 교체 원본을 넣고 저장소 루트에서 `node LastSignal-v4/production/export.mjs` 실행 |
-| 앱 아이콘·시작 화면 | `mobile/assets/icon.png`, `mobile/assets/splash.png`. 스토어 앱에 반영하려면 새 앱 빌드 필요 |
-| 웹사이트 배너·아이콘 | `website/public/assets/`의 해당 파일. 파일명이 바뀌면 참조하는 HTML도 수정. 웹 배포 브랜치는 `codex/munjangsai-site` |
+| RYTA·the LAB 본문·엔딩 삽화 | `artwork/RYTA/`, `artwork/theLAB/`. 본문 연결은 작품별 `Resource.csv`의 `Illustration`, 추가 장면·엔딩 연결은 `mobile/stories/`의 작품 JSON에서 관리합니다. |
+| RYTA·the LAB 표지·아이템 | 각 작품 폴더의 `cover.png`와 `artwork/Items/` |
+| LastSignal 삽화·표지 | `artwork/LastSignal/`의 JPG. 파일명은 `LastSignal-v4/LastSignal/story.json`의 `assets`에서 확인합니다. 아틀라스를 다시 잘라야 할 때는 `node LastSignal-v4/production/export.mjs`를 사용합니다. |
+| 앱 아이콘·시작 화면 | `artwork/app/`. 스토어 앱에 반영하려면 새 앱 빌드가 필요합니다. |
+| 웹사이트 배너·아이콘 | `artwork/website/`. 웹 배포 브랜치는 `codex/munjangsai-site`입니다. |
 
-RYTA·the LAB 그림을 바꿨으면 `mobile`에서 `python3 scripts/import_stories.py`와 `npm run stories`를 실행합니다. 교체한 원본, 실제로 바뀐 `mobile/assets/art/`와 `mobile/src/data/` 파일을 함께 커밋합니다. 장면 연결을 바꿨다면 해당 `Resource.csv`나 `mobile/stories/*.json`도 포함합니다. Unity에서 생성한 새 `.meta` 파일도 함께 커밋합니다.
+저장소 루트에서 `python3 artwork/sync.py`를 실행하면 Unity, 모바일, LastSignal, 웹에서 사용하는 파일이 갱신됩니다. 교체한 `artwork/` 원본과 이 명령으로 바뀐 파일을 함께 커밋합니다. 장면 연결을 바꿨다면 해당 `Resource.csv`나 `mobile/stories/*.json`도 포함합니다. Unity에서 생성한 새 `.meta` 파일도 함께 커밋합니다.
 
 서비스 중인 작품에 반영하려면 작품 버전을 올리고 위의 [작품 미디어 배포](#작품-미디어-배포) 절차로 발행합니다. 다국어 팩을 만들 때는 새 버전과 미디어 해시에 맞춰 `localization/<작품 ID>/source.json`도 갱신합니다. 웹 무료 미리보기에 들어가는 이미지라면 [웹 배포 절차](../website/README.md)에 따라 `website/public/previews/`도 재생성합니다.
 

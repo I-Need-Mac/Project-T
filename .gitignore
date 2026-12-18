@@ -13,6 +13,7 @@
 /tmp/
 /mobile/output/
 __pycache__/
+/LastSignal-v4/두번울린종.html
 
 # Asset meta data should only be ignored when the corresponding asset is also ignored
 !/Project-T/[Aa]ssets/**/*.meta

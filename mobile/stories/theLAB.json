@@ -4,7 +4,7 @@
   "color": "#364748",
   "cover": "lab-cover",
   "pack": "theLAB",
-  "version": 9,
+  "version": 10,
   "itemDetails": {
     "Item_glasses": [
       {
@@ -345,26 +345,26 @@
     "Story_0406": "등불을 쥔 손에 힘이 들어갑니다."
   },
   "illustrations": {
-    "Ending_0002": "thelab_ending_0002.webp",
-    "Ending_0004": "thelab_ending_0004.webp",
-    "Ending_0005": "thelab_ending_0005.webp",
-    "Ending_0006": "thelab_ending_0006.webp",
-    "Ending_0008": "thelab_ending_0008.webp",
-    "Ending_0009": "thelab_ending_0009.webp",
-    "Ending_0010": "thelab_ending_0010.webp",
-    "Ending_0012": "thelab_ending_0012.webp",
-    "Ending_0013": "thelab_ending_0013.webp",
-    "Ending_0016": "thelab_ending_0016.webp",
-    "Ending_0017": "thelab_ending_0017.webp",
-    "Ending_0018": "thelab_ending_0018.webp",
-    "Ending_0019": "thelab_ending_0019.webp",
-    "Ending_0020": "thelab_ending_0020.webp",
-    "Ending_0021": "thelab_ending_0021.webp",
-    "Ending_0022": "thelab_ending_0022.webp",
-    "Ending_0023": "thelab_ending_0023.webp",
-    "Ending_0024": "thelab_ending_0024.webp",
-    "Story_0406": "thelab_story_0406.webp",
-    "Story_0425": "thelab_story_0425.webp",
-    "Story_0521": "thelab_story_0521.webp"
+    "Ending_0002": "thelab_ending_0002.jpg",
+    "Ending_0004": "thelab_ending_0004.jpg",
+    "Ending_0005": "thelab_ending_0005.jpg",
+    "Ending_0006": "thelab_ending_0006.jpg",
+    "Ending_0008": "thelab_ending_0008.jpg",
+    "Ending_0009": "thelab_ending_0009.jpg",
+    "Ending_0010": "thelab_ending_0010.jpg",
+    "Ending_0012": "thelab_ending_0012.jpg",
+    "Ending_0013": "thelab_ending_0013.jpg",
+    "Ending_0016": "thelab_ending_0016.jpg",
+    "Ending_0017": "thelab_ending_0017.jpg",
+    "Ending_0018": "thelab_ending_0018.jpg",
+    "Ending_0019": "thelab_ending_0019.jpg",
+    "Ending_0020": "thelab_ending_0020.jpg",
+    "Ending_0021": "thelab_ending_0021.jpg",
+    "Ending_0022": "thelab_ending_0022.jpg",
+    "Ending_0023": "thelab_ending_0023.jpg",
+    "Ending_0024": "thelab_ending_0024.jpg",
+    "Story_0406": "thelab_story_0406.jpg",
+    "Story_0425": "thelab_story_0425.jpg",
+    "Story_0521": "thelab_story_0521.jpg"
   }
 }

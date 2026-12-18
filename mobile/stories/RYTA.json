@@ -4,7 +4,7 @@
   "color": "#652f59",
   "cover": "ryta-cover",
   "pack": "RYTA",
-  "version": 7,
+  "version": 8,
   "itemDetails": {
     "Item_cam": [
       {
@@ -245,23 +245,23 @@
     "Story_2602": "그 사이로 동그랗고 하얀 진주 한 알이 숨는다."
   },
   "illustrations": {
-    "Ending_1695": "ryta_ending_1695.webp",
-    "Ending_1697": "ryta_ending_1697.webp",
-    "Ending_1700": "ryta_ending_1700.webp",
-    "Ending_1701": "ryta_ending_1701.webp",
-    "Ending_1705": "ryta_ending_1705.webp",
-    "Ending_1706": "ryta_ending_1706.webp",
-    "Ending_1707": "ryta_ending_1707.webp",
-    "Ending_1708": "ryta_ending_1708.webp",
-    "Ending_1710": "ryta_ending_1710.webp",
-    "Ending_1712": "ryta_ending_1712.webp",
-    "Ending_1713": "ryta_ending_1713.webp",
-    "Ending_1714": "ryta_ending_1714.webp",
-    "Ending_1716": "ryta_ending_1716.webp",
-    "Ending_1717": "ryta_ending_1717.webp",
-    "Ending_1718": "ryta_ending_1718.webp",
-    "Story_2602": "ryta_story_2602.webp",
-    "Story_2500": "ryta_story_2500.webp",
-    "Story_2771": "ryta_story_2771.webp"
+    "Ending_1695": "ryta_ending_1695.jpg",
+    "Ending_1697": "ryta_ending_1697.jpg",
+    "Ending_1700": "ryta_ending_1700.jpg",
+    "Ending_1701": "ryta_ending_1701.jpg",
+    "Ending_1705": "ryta_ending_1705.jpg",
+    "Ending_1706": "ryta_ending_1706.jpg",
+    "Ending_1707": "ryta_ending_1707.jpg",
+    "Ending_1708": "ryta_ending_1708.jpg",
+    "Ending_1710": "ryta_ending_1710.jpg",
+    "Ending_1712": "ryta_ending_1712.jpg",
+    "Ending_1713": "ryta_ending_1713.jpg",
+    "Ending_1714": "ryta_ending_1714.jpg",
+    "Ending_1716": "ryta_ending_1716.jpg",
+    "Ending_1717": "ryta_ending_1717.jpg",
+    "Ending_1718": "ryta_ending_1718.jpg",
+    "Story_2602": "ryta_story_2602.jpg",
+    "Story_2500": "ryta_story_2500.jpg",
+    "Story_2771": "ryta_story_2771.jpg"
   }
 }
