@@ -57,6 +57,23 @@ npm start
 
 `scripts/sfx-anchors.json`에 장면별로 본문에서 한 번만 나오는 문구를 적으면 첫 글자가 찍힐 때 효과음이 재생됩니다. 문구를 비워 두려면 해당 키를 생략합니다. 이 경우 장면 시작과 함께 재생됩니다. 바로 앞 장면과 같은 계열의 소리는 연속 재생을 건너뜁니다. 아래 원고 변환 명령으로 음원과 장면 데이터를 함께 갱신합니다.
 
+## 이미지 교체와 커밋
+
+경로는 저장소 루트 기준입니다. 기존 그림의 파일명과 대소문자를 유지하면 장면 연결을 그대로 쓸 수 있습니다.
+
+| 이미지 | 교체할 파일 |
+| --- | --- |
+| RYTA·the LAB 본문 삽화 | `Project-T/Assets/Resources/Art/`에서 각 작품 `Resource.csv`의 `Illustration` 값과 같은 파일 |
+| RYTA·the LAB 추가 장면·엔딩 삽화 | `mobile/assets/art/`의 `ryta_*.webp`, `thelab_*.webp`. 장면 연결은 `mobile/stories/RYTA.json`, `mobile/stories/theLAB.json`의 `illustrations` |
+| RYTA·the LAB 작품 표지 | 각각 `Project-T/Assets/Resources/Art/Assets.xcassets/AppIcon.appiconset/1024.png`, `Project-T/Assets/Resources/Art/The LAB_title.png` |
+| LastSignal 삽화·표지 | `LastSignal-v4/LastSignal/`에서 `story.json`의 `assets`가 가리키는 파일. 아틀라스에서 만드는 그림은 `LastSignal-v4/production/atlas/<그림 키>.png`에 교체 원본을 넣고 저장소 루트에서 `node LastSignal-v4/production/export.mjs` 실행 |
+| 앱 아이콘·시작 화면 | `mobile/assets/icon.png`, `mobile/assets/splash.png`. 스토어 앱에 반영하려면 새 앱 빌드 필요 |
+| 웹사이트 배너·아이콘 | `website/public/assets/`의 해당 파일. 파일명이 바뀌면 참조하는 HTML도 수정. 웹 배포 브랜치는 `codex/munjangsai-site` |
+
+RYTA·the LAB 그림을 바꿨으면 `mobile`에서 `python3 scripts/import_stories.py`와 `npm run stories`를 실행합니다. 교체한 원본, 실제로 바뀐 `mobile/assets/art/`와 `mobile/src/data/` 파일을 함께 커밋합니다. 장면 연결을 바꿨다면 해당 `Resource.csv`나 `mobile/stories/*.json`도 포함합니다. Unity에서 생성한 새 `.meta` 파일도 함께 커밋합니다.
+
+서비스 중인 작품에 반영하려면 작품 버전을 올리고 위의 [작품 미디어 배포](#작품-미디어-배포) 절차로 발행합니다. 다국어 팩을 만들 때는 새 버전과 미디어 해시에 맞춰 `localization/<작품 ID>/source.json`도 갱신합니다. 웹 무료 미리보기에 들어가는 이미지라면 [웹 배포 절차](../website/README.md)에 따라 `website/public/previews/`도 재생성합니다.
+
 ## 원고 수정
 
 모바일 삽화는 각 작품의 `Resource.csv`에서 `Illustration`으로 지정합니다. [삽화순서.csv](../manuscript/삽화순서.csv)에 작품과 장면 ID별로 한 줄씩 넣습니다. 순서는 `이미지-텍스트`, `텍스트-이미지`, `텍스트-이미지-텍스트` 중 하나입니다. 중간에 넣는 경우에만 ‘삽화 직전 문구’에 본문에 한 번만 등장하는 문장 끝부분을 문장부호까지 입력합니다. 타이핑, 즉시 표시, 지난 장면에 같은 순서가 적용됩니다.

@@ -18,7 +18,7 @@
 
 - [작품 원본](LastSignal/story.json)과 같은 폴더에 정사각형 WebP 208장, MP3 8곡, WAV 20개가 있습니다. 그림은 1024×1024 206장, 384×384 아이콘 2장입니다. 그림은 ImageGen으로 제작했고 음악과 현장음은 작품 전용으로 합성했습니다.
 - [사건설계](사건설계.md), [장면과원고](장면과원고.md), [결말경로](결말경로.md), [플레이타임](플레이타임.md)은 스포일러를 포함합니다. [미디어검사](미디어검사.md)는 파일별 크기·재생 시간·음량표입니다.
-- dist/public에는 서재와 미리보기(0000~0005), dist/private에는 본편이 있습니다. **공개 서버에는 public 범위만 올립니다.** private, 오프라인 HTML, 제작 자료, 전체 ZIP에는 본편이 들어 있습니다. 단일 작품용 catalog.json으로 기존 통합 목록을 덮어쓰지 마세요.
+- 이 폴더는 버전 3의 제작 자료입니다. 현재 작품 원본은 [LastSignal-v4/LastSignal](../LastSignal-v4/LastSignal)에, 배포 패키지는 [LastSignal-v4/dist](../LastSignal-v4/dist)에 있습니다. 공개 서버에는 패키지의 `public/` 범위만 올립니다. 단일 작품용 `catalog.json`으로 기존 통합 목록을 덮어쓰지 마세요.
 - 작품 ID LastSignal, 버전 3, 제안 상품 ID games.theblack.projectt.lastsignal. 스토어 상품 등록 및 실서버 업로드는 하지 않았습니다. 모바일에서 엔딩 그림을 보려면 선택 필드 book.endings[id].image를 지원하는 이번 앱 소스가 필요합니다. 구버전 앱에서는 엔딩이 글로만 표시될 수 있습니다.
 - production에는 12장 원고, 조립·검사 스크립트가 있습니다. 소스 재생성은 작성한 story.json 변경을 대체합니다. 데이터만 쓸 때는 실행할 필요가 없습니다.
 
