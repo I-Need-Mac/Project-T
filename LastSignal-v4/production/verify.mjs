@@ -31,16 +31,24 @@ assert(preview.assets.slipface && !preview.assets.pianoform && !preview.assets.t
 const {book}=full;
 const ends=Object.keys(book.endings);assert.equal(ends.length,30);
 for(const field of ['title','text'])assert.equal(new Set(Object.values(book.endings).map(e=>e[field])).size,30);
-let p=start(preview.book);
-while(p.run.node!=='Story_0005')p=choose(preview.book,p,'next');
-assert.equal(options(preview.book,p.run).length,0);
-assert.equal(restore(book,JSON.parse(JSON.stringify(p))).run.node,p.run.node);
+for (const branch of ['next','sound']) {
+ const sample=preview.book;
+ let p=start(sample);
+ while(p.run.node!=='Story_0005'){
+  const step=choose(sample,p,p.run.node==='Story_0004'?branch:'next');
+  assert(step!==p && step.run.turns<=10);
+  p=step;
+ }
+ assert.equal(options(sample,p.run).length,0);
+ assert.equal(restore(book,JSON.parse(JSON.stringify(p))).run.node,p.run.node);
+}
+assert.equal(Object.keys(preview.book.scenes).length,10);
 const used=new Set([data.title.cover,data.store.image]);
 for(const s of Object.values(book.scenes)){
  for(const k of [s.bgm,s.image,s.sfx])if(k)used.add(k);
  for(const k of [s.imageAfter,s.sfxAt])if(k)assert.equal(s.text.split(k).length,2);
 }
-assert.equal(Object.keys(book.scenes).length,175);
+assert.equal(Object.keys(book.scenes).length,211);
 for(const s of Object.values(book.scenes))assert.equal(full.assets[s.image].ratio,1);
 const endingArt=new Set();
 for(const e of Object.values(book.endings)){
@@ -107,3 +115,29 @@ for (const [id,path] of Object.entries(routes)){
  assert(p.endings.includes(id));
 }
 console.log('30/30 routes restored at every step');
+
+// Replay each ending with both decisions in each optional story varied independently.
+const extra=new Set(), lengths=[];
+for (const [ending,path] of Object.entries(routes)) {
+ for (let variant=0;variant<4;variant++) {
+  let p=start(book),chars=0;
+  for (const [node,id] of path) {
+   if (+node.slice(6)>=1300)continue;
+   assert.equal(p.run.node,node);
+   const choices=book.scenes[node].choices;
+   p=choose(book,p,node==='Story_0004' && variant%2?'sound':choices.some(c=>c.id==='stay')?'stay':id);
+   while (+p.run.node.slice(6)>=1300) {
+    const here=p.run.node, scene=book.scenes[here];
+    extra.add(here);chars+=scene.text.length;
+    const second=variant & (here.endsWith('05')?2:1);
+    const q=choose(book,p,scene.choices[second?scene.choices.length-1:0].id);
+    assert(q!==p && q.run.turns<300);
+    assert.deepEqual(restore(book,JSON.parse(JSON.stringify(q))).run,q.run);
+    p=q;
+   }
+  }
+  assert.equal(p.run.node,ending);lengths.push(chars);
+ }
+}
+assert.equal(extra.size,36);
+console.log('Expanded routes',lengths.length,'extra characters',Math.min(...lengths),Math.max(...lengths));

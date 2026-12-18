@@ -1,13 +1,18 @@
 {
   "build": {
+    "production": {
+      "distribution": "store",
+      "env": { "EXPO_PUBLIC_STORY_TEST": "0", "EXPO_PUBLIC_READER_EDITION": "mobile" },
+      "android": { "buildType": "app-bundle" }
+    },
     "mobile": {
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_READER_EDITION": "mobile" },
+      "env": { "EXPO_PUBLIC_STORY_TEST": "1", "EXPO_PUBLIC_READER_EDITION": "mobile" },
       "android": { "buildType": "apk" }
     },
     "tablet": {
       "extends": "mobile",
-      "env": { "EXPO_PUBLIC_READER_EDITION": "tablet" }
+      "env": { "EXPO_PUBLIC_STORY_TEST": "1", "EXPO_PUBLIC_READER_EDITION": "tablet" }
     }
   }
 }

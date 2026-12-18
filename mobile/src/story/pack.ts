@@ -1,3 +1,4 @@
+import { parseInput, parseSet } from './variables.ts';
 import type { Book } from './engine';
 import type { Listing } from './access';
 import type { Title } from './books';
@@ -5,6 +6,7 @@ import type { Cue } from './pacing';
 
 export type Asset = { file: string; size: number; md5: string; ratio?: number; song?: string };
 export type Pack = {
+  translations?: import('./locale').Translations;
   schema: 1; id: string; version: number; title: Title; store: Listing; cues: Record<string, Cue>;
   book: Book; assets: Record<string, Asset>;
 };
@@ -19,8 +21,8 @@ const own = (obj: object, key: string) => Object.hasOwn(obj, key);
 export type Card = Omit<Pack, 'book' | 'cues'>;
 
 // The public index contains only listing metadata and the two cover references.
-export function cardFor({ schema, id, version, title, store, assets }: Card): Card {
-  return { schema, id, version, title, store,
+export function cardFor({ schema, id, version, title, store, assets, translations }: Card): Card {
+  return { schema, id, version, title, store, ...(translations && { translations }),
     assets: { [title.cover]: assets[title.cover], [store.image]: assets[store.image] } };
 }
 
@@ -110,6 +112,16 @@ export function validatePack(value: unknown, preview = false): Pack {
     check(/^Story_[\w-]+$/.test(id) && (!preview || free) && text(scene.text) && typeof scene.toast === 'string'
       && Array.isArray(scene.changes) && Array.isArray(scene.choices)
       && (preview && stop ? !scene.choices.length : scene.choices.length), id);
+    if (scene.text.includes('{set:')) {
+      const set = parseSet(scene.text);
+      check(set && !own(items, set.assignment[0]) && !scene.text.includes('{input:')
+        && scene.text.split('{set:').length === 2 && scene.text.slice(set.marker.length).trim(), id + ' set');
+    }
+    if (scene.text.includes('{input:')) {
+      const input = parseInput(scene.text);
+      check(input && scene.text.split('{input:').length === 2 && !cues[id.slice(6)]
+        && !own(items, input.id) && scene.text.slice(input.at + input.marker.length).trim(), id + ' input');
+    }
     if (scene.image != null) {
       asset(scene.image, 'image');
       check(['image-text','text-image','text-image-text'].includes(scene.imageOrder ?? 'image-text'), id);
@@ -160,7 +172,17 @@ export function resolvePack(p: Pack, base: string) {
     book.endings[id] = ending.image ? { ...ending, image: key(ending.image) } : ending;
   }
   for (const [id, scene] of Object.entries(p.book.scenes)) {
-    book.scenes[id] = { ...scene, image: scene.image && key(scene.image),
+    // Installed editions predate inline inputs. From v9 the manuscript alone owns placement.
+    let text = scene.text;
+    if (p.id === 'theLAB' && p.version <= 8 && id === 'Story_0461' && !text.includes('{input:')) {
+      text = text.replace(/"그래서 생각해봤는데요\.|「それで考えたんですけど。|“So I’ve been thinking\./u, line => {
+        const prompt = line.startsWith('「') ? '{input:name|あの子にどう呼ばれたいですか？|どんぐり}'
+          : line.startsWith('“') ? '{input:name|What should the child call you?|Acorn}'
+          : '{input:이름|아이가 당신을 뭐라고 부르면 좋을까요?|도토리}';
+        return prompt + line;
+      });
+    }
+    book.scenes[id] = { ...scene, text, image: scene.image && key(scene.image),
       bgm: scene.bgm && key(scene.bgm), sfx: scene.sfx && key(scene.sfx) };
   }
   for (const [id, item] of Object.entries(p.book.items)) book.items[id] = {
@@ -201,16 +223,45 @@ export function matchPurchase(preview: Card | Pack, response: unknown) {
   return { pack, urls };
 }
 
-export async function downloadFiles(pack: Pack, urls: Record<string, string>,
-  save: (url: string, asset: Asset) => Promise<{ size: number; md5?: string }>) {
-  const queue = Object.values(pack.assets);
-  async function worker() {
-    while (queue.length) {
-      const asset = queue.shift()!;
-      const result = await save(urls[asset.file], asset);
-      check(result.size === asset.size && result.md5 === asset.md5, 'damaged file ' + asset.file);
-    }
+export function openingMedia(pack: Pack, entry: string, previous?: string) {
+  const assets = new Set([pack.title.cover, pack.store.image]);
+  const seen = new Set<string>();
+  let nodes = [entry];
+  if (previous) {
+    const track = pack.book.scenes[previous]?.bgm;
+    if (track) assets.add(track);
   }
-  const results = await Promise.allSettled(Array.from({ length: 4 }, worker));
+  for (let depth = 0; depth <= 2; depth++) {
+    const next = new Set<string>();
+    for (const id of nodes) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const scene = pack.book.scenes[id];
+      for (const key of [scene?.image ?? pack.book.endings[id]?.image, scene?.bgm, scene?.sfx]) {
+        if (key) assets.add(key);
+      }
+      for (const choice of scene?.choices ?? []) {
+        for (const outcomes of choice.results) for (const [node] of outcomes) next.add(node);
+      }
+    }
+    nodes = [...next];
+  }
+  return assets;
+}
+
+export async function transferMedia(assets: Asset[], transfer: (asset: Asset) => Promise<void>) {
+  const queue = [...assets];
+  async function worker() {
+    while (queue.length) await transfer(queue.shift()!);
+  }
+  const results = await Promise.allSettled(Array.from({ length: Math.min(4, queue.length) }, worker));
   for (const result of results) if (result.status === 'rejected') throw result.reason;
+}
+
+export function downloadFiles(pack: Pack, urls: Record<string, string>,
+  save: (url: string, asset: Asset) => Promise<{ size: number; md5?: string }>) {
+  return transferMedia(Object.values(pack.assets), async asset => {
+    const result = await save(urls[asset.file], asset);
+    check(result.size === asset.size && result.md5 === asset.md5, 'damaged file ' + asset.file);
+  });
 }

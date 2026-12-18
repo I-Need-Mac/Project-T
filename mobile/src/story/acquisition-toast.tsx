@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { acquisitionNotices, canInspectGain, type Book, type Run } from './engine';
-import { useAppearance } from './library';
+import { useAppearance, useLibrary } from './library';
+import { describeChanges, readerCopy } from './reader-copy';
 import { InventoryIcon } from './reader-icons';
 import { artwork } from './media';
 
@@ -12,6 +13,8 @@ export function useAcquisitionToast(book: Book, run: Run, {
   paused, reduced, accent, inspect,
 }: { paused: boolean; reduced: boolean; accent: string; inspect: (id: string) => void }) {
   const theme = useAppearance();
+  const { language } = useLibrary().prefs;
+  const copy = readerCopy[language];
   const previous = useRef(run);
   const [queue, setQueue] = useState<Batch[]>([]);
   const batch = queue[0];
@@ -30,8 +33,7 @@ export function useAcquisitionToast(book: Book, run: Run, {
   }, [book, run]);
 
   const actionable = batch?.some(change => canInspectGain(book, run.inventory, change));
-  const description = batch?.map(({ name, delta }) =>
-    name + ' ' + Math.abs(delta).toLocaleString('ko-KR') + (delta < 0 ? ' 소모' : ' 획득')).join(', ');
+  const description = describeChanges(language, batch);
   useLayoutEffect(() => {
     phase.setValue(reduced ? 1 : 0);
   }, [batch, phase, reduced]);
@@ -114,10 +116,10 @@ export function useAcquisitionToast(book: Book, run: Run, {
       return <View key={id} pointerEvents="box-none" style={styles.row}>
         {source ? <Image source={source} resizeMode="contain" style={styles.icon} /> : null}
         <Text numberOfLines={2} style={[styles.label, { color: theme.color }]}>{name}</Text>
-        <Text style={[styles.amount, { color }]}>{delta < 0 ? '−' : '+'}{Math.abs(delta).toLocaleString('ko-KR')}</Text>
-        {show && <Pressable accessibilityRole="button" accessibilityLabel={name + ' 상세보기'}
+        <Text style={[styles.amount, { color }]}>{delta < 0 ? '−' : '+'}{Math.abs(delta).toLocaleString(language)}</Text>
+        {show && <Pressable accessibilityRole="button" accessibilityLabel={copy.detailsFor(name)}
           disabled={!enabled} onPress={() => open(id)} style={({ pressed }) => [styles.inspect, { opacity: pressed ? .6 : 1 }]}>
-          <Text style={[styles.link, { color: theme.color }]}>상세보기 ›</Text>
+          <Text style={[styles.link, { color: theme.color }]}>{copy.detail} ›</Text>
         </Pressable>}
       </View>;
     })}

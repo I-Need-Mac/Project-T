@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Check the index, including force-added files. Never print matching contents."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+def protected(path):
+    name = path.name.lower()
+    return (any(p in path.parts for p in (".local", ".vercel", ".secrets"))
+            or path.as_posix().startswith("supabase/.temp/")
+            or (name.startswith(".env.") and name not in {".env.example", ".env.sample", ".env.template"})
+            or name in {".env", "admin-hash", "credential", "credentials.json"}
+            or name.startswith(("admin-key", "service-account")) and not name.endswith(".example")
+            or name.endswith((".local", ".p8", ".pem", ".key", ".token", ".p12", ".pfx",
+                              ".jks", ".keystore", ".secret", ".secrets", ".mobileprovision", ".password")))
+
+root = Path(git("rev-parse", "--git-common-dir").decode().strip()).resolve().parent
+folder = root / ".local" / "credentials"
+values = []
+for file in folder.glob("*"):
+    if file.is_file() and not file.is_symlink() and file.name != "README.txt":
+        value = file.read_bytes().strip()
+        if 16 <= len(value) <= 4096:
+            values.append(value)
+patterns = re.compile(
+    rb"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
+    rb"|\b(?:sb_secret_|vercel_blob_rw_|sk-proj-|gh[pousr]_)[A-Za-z0-9_-]{20,}"
+    rb"|\bAKIA[A-Z0-9]{16}\b"
+    rb"|(?im:^\s*(?:export\s+)?(?:[A-Z_0-9]*PASSWORD|STORE_ADMIN_HASH|ADMIN_KEY|SUPABASE_SERVICE_ROLE_KEY|BLOB_READ_WRITE_TOKEN)\s*=\s*[\"']?[\w/+.-]{12,})"
+)
+entries = git("diff", "--cached", "--raw", "--no-abbrev", "--no-renames", "--diff-filter=ACMT", "-z").split(b"\0")
+blocked = []
+proc = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+for header, raw in zip(entries[::2], entries[1::2]):
+    name = raw.decode(errors="surrogateescape")
+    if protected(Path(name)):
+        blocked.append(name)
+        continue
+    _, mode, _, oid, _ = header.split()
+    if mode == b"160000":
+        continue
+    proc.stdin.write(oid + b"\n")
+    proc.stdin.flush()
+    remaining = int(proc.stdout.readline().split()[2])
+    # Bound memory while checking large binary assets and split values.
+    tail = b""
+    matched = False
+    while remaining:
+        chunk = proc.stdout.read(min(1024 * 1024, remaining))
+        if not chunk:
+            sys.exit("Cannot read staged file")
+        remaining -= len(chunk)
+        if not matched:
+            data = tail + chunk
+            matched = any(v in data for v in values) or (b"\0" not in data and bool(patterns.search(data)))
+            tail = data[-4096:]
+    proc.stdout.read(1)
+    if matched:
+        blocked.append(name)
+proc.stdin.close()
+if proc.wait():
+    sys.exit("Cannot verify staged files")
+if blocked:
+    print("커밋 차단 — 인증 정보 또는 보호 대상 파일을 확인하세요.", file=sys.stderr)
+    for name in blocked:
+        print(repr(name), file=sys.stderr)
+    sys.exit(1)

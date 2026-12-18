@@ -9,6 +9,7 @@ case "${1:-all}" in
 esac
 [ -x android/gradlew ] || npx expo prebuild --platform android --no-install
 export NODE_ENV=production
+export EXPO_PUBLIC_STORY_TEST=1
 for edition do
   export EXPO_PUBLIC_READER_EDITION="$edition"
   # The Gradle bundle task does not track Expo environment changes as inputs.

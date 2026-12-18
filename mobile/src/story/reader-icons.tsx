@@ -1,11 +1,12 @@
-import { useAppearance } from './library';
+import { settingsCopy } from './settings-copy';
+import { useAppearance, useLibrary } from './library';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-export function BackButton({ onPress, label = '뒤로 가기', disabled = false, style }: {
+export function BackButton({ onPress, label, disabled = false, style }: {
   onPress: () => void; label?: string; disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
-  const t = useAppearance();
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled}
+  const { theme: t, prefs } = useLibrary();
+  return <Pressable accessibilityRole="button" accessibilityLabel={label ?? settingsCopy[prefs.language].back} disabled={disabled}
     onPress={onPress} hitSlop={6} style={({ pressed }) => [s.back, style,
       { backgroundColor: pressed ? t.panel : 'transparent', opacity: disabled ? .4 : 1 }]}>
     <View accessible={false} style={[s.chevron, { borderColor: t.color }]} />

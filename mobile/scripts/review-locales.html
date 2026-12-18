@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문장사이 · 번역 검수본</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222d30;background:#f7f5ef;font:16px/1.6 system-ui}header,footer{padding:18px 4vw;display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{border-bottom:1px solid #d9d4c8}header strong{font:700 24px Georgia,serif;letter-spacing:-.04em;margin-right:auto}small{color:#636660;font-size:12px;letter-spacing:.06em}button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #c8c7c1;background:transparent;padding:9px 14px;border-radius:8px;max-width:100%}button:hover,button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}button:disabled{opacity:.42;cursor:default}nav{display:flex;gap:5px;flex-wrap:wrap}select{font-size:14px}main{margin:auto;padding:3vh 4vw;max-width:1480px}h1{font:600 clamp(27px,4vw,46px)/1.25 Georgia,serif;letter-spacing:-.025em;color:var(--ink);margin:12px 0 6px}h2{font-size:18px;color:var(--ink)}#deck{display:grid;gap:3vw;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:24px auto}article{border-top:2px solid var(--ink);min-width:0}article:only-child{width:min(100%,680px);margin:auto}section{font:18px/1.9 Georgia,'Noto Serif CJK KR',serif;white-space:pre-line;overflow-wrap:anywhere}section:lang(ko){word-break:keep-all}img{display:block;width:min(100%,420px);max-height:48vh;object-fit:contain;margin:18px auto}article button{width:100%;text-align:left;margin:6px 0;padding:13px;background:#fffdf8}footer{border-top:1px solid #d9d4c8;justify-content:center}aside{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#node{max-width:min(100%,300px)}p{margin:.5em 0 1.5em;color:#585f60}
+</style>
+<header><strong>문장사이　<small>비공개 검수본</small></strong><select id="book" aria-label="작품"></select><nav id="langs"></nav></header>
+<main><h1></h1><p id="intro"></p><aside><select id="node" aria-label="장면 선택"></select><button id="back">← 이전</button><button id="restart">처음부터</button><small id="status"></small></aside>
+<div id="deck"></div></main><footer><small>전체 원고와 결말 포함　·　장면을 직접 선택하면 소지품이 초기화됩니다.</small></footer>
+<script>
+/*ENGINE*/
+const library=/*EDITIONS*/;
+const el=q=>document.querySelector(q), names={ko:'한국어',ja:'日本語',en:'English',all:'나란히 보기'};
+let id=Object.keys(library)[0], lang='all', trail=[], state,reacted;
+const edition=l=>library[id].editions[l],primary=()=>edition(lang==='all'?'ko':lang);
+for(const k in library)el('#book').add(new Option(library[k].editions.ko.title.name,k));
+for(const [k,name] of Object.entries(names)){
+ const btn=document.createElement('button');btn.textContent=name;btn.dataset.lang=k;
+ btn.onclick=()=>{lang=k;refresh();render()};el('#langs').append(btn)
+}
+function refresh(){
+ const {book,title,store}=primary();
+ document.documentElement.style.setProperty('--ink',title.color);
+ el('h1').textContent=title.name;el('#intro').textContent=store.hook;
+ el('#node').replaceChildren();
+ for(const k of Object.keys(book.scenes).sort())el('#node').add(new Option(k,k));
+ for(const [k,e] of Object.entries(book.endings))el('#node').add(new Option(k+' · '+e.title,k));
+ for(const b of el('#langs').children)b.setAttribute('aria-pressed',b.dataset.lang===lang);
+}
+function reset(node){state=start(primary().book,[],node);reacted=0;trail=[];render()}
+function render(){
+ const k=state.run.node;el('#node').value=k;el('#back').disabled=!trail.length;
+ el('#status').textContent=(state.run.turns+1)+'번째 장면';el('#deck').replaceChildren();
+ for(const l of lang==='all'?['ko','ja','en']:[lang]){
+  const {book,cues}=edition(l),s=book.scenes[k]||book.endings[k],cue=cues[k.slice(6)];
+  const a=document.createElement('article');a.lang=l;el('#deck').append(a);
+  function add(tag,t){let x=document.createElement(tag);x.textContent=t;a.append(x);return x}
+  function option(label,on,disabled=false){const b=add('button',label);b.disabled=disabled;b.onclick=()=>{trail.push([state,reacted]);on();render();window.scrollTo(0,0)}}
+  add('h2',names[l]+(s.title?'　·　'+s.title:''));
+  const cut=cue?s.text.indexOf(cue[0]):s.text.length;
+  const end=cue&&!reacted?cut:s.text.length;
+  const at=s.imageAfter?s.text.indexOf(s.imageAfter)+s.imageAfter.length:s.imageOrder==='text-image'?s.text.length:0;
+  let pos=0;
+  const beats=[];
+  if(s.image&&at<=end)beats.push([at,()=>{const img=add('img','');img.src=library[id].images[s.image];img.alt=s.title||k;if(s.imageCaption)add('p',s.imageCaption)}]);
+  if(cue&&reacted)beats.push([cut,()=>add('p','› '+cue[reacted])]);
+  for(const [i,fn] of beats.sort((a,b)=>a[0]-b[0])){add('section',s.text.slice(pos,i));fn();pos=i}
+  add('section',s.text.slice(pos,end));
+  if(cue&&!reacted){for(const j of [1,2])option(cue[j],()=>{reacted=j});continue}
+  if(s.toast)add('p',s.toast);
+  for(const {choice,enabled} of options(book,state.run))option(choice.text,()=>{state=choose(book,state,choice.id);reacted=0},!enabled)
+ }
+}
+el('#book').onchange=e=>{id=e.target.value;refresh();reset()};
+el('#back').onclick=()=>{[state,reacted]=trail.pop();render();window.scrollTo(0,0)};
+el('#restart').onclick=()=>reset();el('#node').onchange=e=>reset(e.target.value);
+refresh();reset();
+</script></html>

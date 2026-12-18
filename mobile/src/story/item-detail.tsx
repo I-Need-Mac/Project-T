@@ -4,6 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Book } from './engine';
 import { useLibrary } from './library';
+import { readerCopy } from './reader-copy';
 import { artwork, artworkRatio, clips } from './media';
 import { setVolume } from './sound';
 
@@ -11,6 +12,7 @@ export function ItemDialog({ item, zoom, expand, close }: {
   item: Book['items'][string]; zoom: string | null; expand: (image: string) => void; close: () => void;
 }) {
   const { theme: t, prefs } = useLibrary();
+  const copy = readerCopy[prefs.language];
   // A single player is shared by all clips and released when the dialog closes.
   const player = useAudioPlayer(null, { keepAudioSessionActive: true, updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
@@ -43,7 +45,7 @@ export function ItemDialog({ item, zoom, expand, close }: {
       <View style={[s.heading, { borderColor: t.line }]}>
         {item.image && <Image source={artwork[item.image]} style={s.icon} resizeMode="contain" />}
         <Text accessibilityRole="header" style={[s.title, { color: t.color }]}>{item.name}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="상세 닫기" onPress={close} style={s.close}>
+        <Pressable accessibilityRole="button" accessibilityLabel={copy.closeDetails} onPress={close} style={s.close}>
           <Text style={{ fontSize: 26, color: t.muted }}>×</Text>
         </Pressable>
       </View>
@@ -51,15 +53,15 @@ export function ItemDialog({ item, zoom, expand, close }: {
         {item.details?.map((block, index) => {
           if (block.type === 'text') return <Text key={index} style={[s.text, { color: t.color }]}>{block.text}</Text>;
           if (block.type === 'image') return <Pressable key={index} accessibilityRole="button"
-            accessibilityLabel={(block.caption || item.name) + ' 크게 보기'} onPress={() => expand(block.image)}>
+            accessibilityLabel={copy.enlargeImage(block.caption || item.name)} onPress={() => expand(block.image)}>
             <View style={{ width: '100%', aspectRatio: artworkRatio[block.image] || 1 }}>
               <Image resizeMode="contain" source={artwork[block.image]}
                 style={{ width: '100%', height: '100%', borderRadius: 10 }} />
             </View>
-            <Text style={[s.caption, { color: t.muted }]}>{block.caption ? block.caption + '  ·  ' : ''}크게 보기</Text>
+            <Text style={[s.caption, { color: t.muted }]}>{block.caption ? block.caption + '  ·  ' : ''}{copy.enlarge}</Text>
           </Pressable>;
           const playing = active === index && status.playing;
-          const action = level ? playing ? '일시정지' : '재생' : '설정에서 효과음을 켜 주세요';
+          const action = level ? playing ? copy.pause : copy.play : copy.enableSound;
           return <Pressable key={index} accessibilityRole="button" disabled={!level} onPress={() => toggle(index, block.sound)}
             accessibilityLabel={block.label + ' ' + action} style={[s.audio, { borderColor: t.line, backgroundColor: t.panel }]}>
             <Text style={{ color: t.color }}>{playing ? 'Ⅱ' : '▶'}</Text>
@@ -73,9 +75,9 @@ export function ItemDialog({ item, zoom, expand, close }: {
         })}
       </ScrollView>
     </View>
-    {zoom && <Pressable accessibilityRole="button" accessibilityLabel="확대 이미지 닫기" onPress={close} style={s.zoom}>
+    {zoom && <Pressable accessibilityRole="button" accessibilityLabel={copy.closeImage} onPress={close} style={s.zoom}>
       <Image source={artwork[zoom]} resizeMode="contain" style={{ width: '100%', flex: 1 }} />
-      <Text style={{ color: 'white', padding: 18 }}>탭하여 닫기</Text>
+      <Text style={{ color: 'white', padding: 18 }}>{copy.tapClose}</Text>
     </Pressable>}
   </SafeAreaView>;
 }

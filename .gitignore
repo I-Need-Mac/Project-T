@@ -58,3 +58,34 @@ sysinfo.txt
 # Crashlytics generated file
 crashlytics-build.properties
 
+
+# Project T local credentials, deployment state and signing material
+.local/
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.vercel/
+supabase/.temp/
+*.local
+*.pem
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+*.mobileprovision
+*.service-account.json
+service-account*.json
+*firebase-adminsdk*.json
+credentials.json
+credential
+admin-key*
+admin-hash
+*.secret
+*.secrets
+*.password
+*.token
+.DS_Store

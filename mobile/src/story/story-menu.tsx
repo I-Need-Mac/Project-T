@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppearance } from './library';
+import { useAppearance, useLibrary } from './library';
+import { readerCopy } from './reader-copy';
 
 type Icon = 'notes' | 'rewind' | 'endings' | 'settings' | 'restart';
 
@@ -32,6 +33,7 @@ type Props = {
 
 export function StoryMenu({ full, reduced, previous, close, open }: Props) {
   const t = useAppearance();
+  const copy = readerCopy[useLibrary().prefs.language];
   const [offset] = useState(() => new Animated.Value(reduced ? 0 : 360));
   useEffect(() => {
     const slide = Animated.timing(offset, { toValue: 0, duration: reduced ? 0 : 230,
@@ -55,17 +57,17 @@ export function StoryMenu({ full, reduced, previous, close, open }: Props) {
     <Animated.View style={[s.side, { backgroundColor: t.page, transform: [{ translateX: offset }] }]}>
       <SafeAreaView style={s.copy} accessibilityViewIsModal>
         <View style={s.header}>
-          <Text accessibilityRole="header" style={[s.title, { color: t.color }]}>스토리 메뉴</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={close} style={s.close}>
+          <Text accessibilityRole="header" style={[s.title, { color: t.color }]}>{copy.menu}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={copy.close} onPress={close} style={s.close}>
             <Text style={{ fontSize: 26, color: t.muted }}>×</Text>
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20 }}>
-          {row('rewind', '이전 중요 선택지로 돌아가기', previous ?? '아직 저장된 중요 선택지가 없어요.', !previous)}
-          {row('notes', '메모', '문장을 길게 눌러 인용할 수 있어요.')}
-          {full && row('endings', '발견한 결말')}
-          {row('settings', '설정', '화면 · 읽기 · 사운드')}
-          {row('restart', '처음부터 다시 읽기')}
+          {row('rewind', copy.rewind, previous ?? copy.noCheckpoint, !previous)}
+          {row('notes', copy.notes, copy.noteHint)}
+          {full && row('endings', copy.endings)}
+          {row('settings', copy.settings, copy.settingsHint)}
+          {row('restart', copy.startOver)}
         </ScrollView>
       </SafeAreaView>
     </Animated.View>
@@ -76,20 +78,21 @@ export function RewindDialog({ previous, cancel, confirm }: {
   previous: string; cancel: () => void; confirm: () => void;
 }) {
   const t = useAppearance();
+  const copy = readerCopy[useLibrary().prefs.language];
   return <View style={[s.shade, { alignItems: 'center', justifyContent: 'center', padding: 20 }]}>
     <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={cancel} />
     <View accessibilityViewIsModal style={[s.dialog, { backgroundColor: t.page }]}>
       <ScrollView>
-        <Text accessibilityRole="header" style={{ color: t.color, fontSize: 19, fontWeight: '700' }}>이 선택지로 돌아갈까요?</Text>
+        <Text accessibilityRole="header" style={{ color: t.color, fontSize: 19, fontWeight: '700' }}>{copy.rewindQuestion}</Text>
         <Text style={[s.quote, { backgroundColor: t.panel, color: t.color }]}>{previous}</Text>
-        <Text style={{ fontSize: 15, lineHeight: 23, color: t.muted }}>선택 직전의 소지품과 재화로 돌아가요. 그 이후의 진행은 사라지고, 발견한 결말은 남아요.</Text>
+        <Text style={{ fontSize: 15, lineHeight: 23, color: t.muted }}>{copy.rewindInfo}</Text>
       </ScrollView>
       <View style={s.buttons}>
         <Pressable accessibilityRole="button" onPress={cancel} style={[s.button, { backgroundColor: t.panel }]}>
-          <Text style={{ color: t.color }}>취소</Text>
+          <Text style={{ color: t.color }}>{copy.cancel}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={confirm} style={[s.button, { backgroundColor: t.color }]}>
-          <Text style={{ color: t.page, fontWeight: '700' }}>돌아가기</Text>
+          <Text style={{ color: t.page, fontWeight: '700' }}>{copy.goBack}</Text>
         </Pressable>
       </View>
     </View>

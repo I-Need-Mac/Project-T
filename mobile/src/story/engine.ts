@@ -1,3 +1,4 @@
+import { parseSet, inputValue, validId, variableId, type Assignment, type Globals, type VariableInput } from './variables.ts';
 export type ItemDetail =
   | { type: 'text'; text: string }
   | { type: 'image'; image: string; caption?: string }
@@ -20,6 +21,9 @@ export type Scene = {
   image: string | null;
   imageOrder?: 'image-text' | 'text-image' | 'text-image-text';
   imageAfter?: string;
+  reactionAnchor?: string;
+  input?: VariableInput;
+  imageCaption?: string;
   bgm?: string;
   sfx?: string;
   sfxAt?: string;
@@ -28,6 +32,7 @@ export type Scene = {
   choices: Choice[];
 };
 export type Book = {
+  translations?: import('./locale').Translations;
   start?: string;
   fullStart?: string;
   inheritMusic?: Record<string, string[]>;
@@ -35,12 +40,12 @@ export type Book = {
   endings: Record<string, { title: string; text: string; good: boolean; image?: string }>;
   items: Record<string, { name: string; description: string; kind: number; visible: boolean; image?: string; details?: ItemDetail[] }>;
 };
-export type Passage = { node: string; reaction?: string; choice: string };
-export type Run = { node: string; reaction?: string; inventory: Inventory; turns: number; history: Passage[] };
+export type Passage = { assignment?: Assignment; node: string; reaction?: string; choice: string };
+export type Run = { assignment?: Assignment; node: string; reaction?: string; inventory: Inventory; turns: number; history: Passage[] };
 // The history already contains the scene and reaction. Store just one inventory snapshot.
 type Decision = { index: number; inventory: Inventory };
 export type Cursor = { end: number; offset: number; choices: boolean };
-export type Progress = { important: Decision | null; excerpt?: boolean; run: Run; cursor?: Cursor; endings: string[] };
+export type Progress = { important: Decision | null; excerpt?: boolean; run: Run; cursor?: Cursor; endings: string[]; newEnding?: string };
 
 // Only exposed possessions and stackable items belong in the bag. Currency and
 // repeat masks remain available to the story even in older packs marked visible.
@@ -99,12 +104,41 @@ function enter(book: Book, node: string, inventory: Inventory, turns: number, hi
       else updated[id] = kind === 0 ? 1 : amount;
     }
   }
-  return { node, inventory: updated, turns, history };
+  const assignment = parseSet(book.scenes[node]?.text ?? '')?.assignment;
+  return { node, inventory: updated, turns, history, ...(assignment && { assignment }) };
+}
+
+// Replay only deterministic entry changes. A shared scene can appear on both sides of a decision.
+export function historyScenes(book: Book, history: Passage[], render: (inventory: Inventory, globals: Globals, assignment?: Assignment) => Book) {
+  let inventory: Inventory = {};
+  const globals: Globals = {};
+  return history.map(({ node, assignment }, index) => {
+    if (book.scenes[node].changes.length) inventory = enter(book, node, inventory, index).inventory;
+    const scene = render(inventory, globals, assignment).scenes[node];
+    if (assignment) globals[assignment[0]] = assignment[1];
+    return scene;
+  });
 }
 
 export function start(book: Book, endings: string[] = [], entry = book.start ?? 'Story_0000'): Progress {
   const excerpt = entry !== (book.fullStart ?? book.start ?? 'Story_0000');
   return { important: null, run: enter(book, entry, {}, 0), endings, ...(excerpt && { excerpt }) };
+}
+
+// Assignments stay with the passage that made them. Rewinding truncates the same log.
+export function storyGlobals(history: Passage[]): Globals {
+  const values: Globals = {};
+  for (const { assignment } of history) if (assignment) values[assignment[0]] = assignment[1];
+  return values;
+}
+
+export function assignVariable(progress: Progress, id: string, value: string): Progress {
+  const clean = inputValue(value);
+  if (!validId(id) || !clean || progress.run.assignment) return progress;
+  const assignment: Assignment = [variableId(id), clean];
+  const next = { ...progress, run: { ...progress.run, assignment } };
+  delete next.cursor;
+  return next;
 }
 
 // A detached sample must not skip the real prologue or carry sample-only items into it.
@@ -159,12 +193,13 @@ export function choose(book: Book, progress: Progress, id: string, roll = Math.r
   for (const [node, weight] of outcomes(book, run, choice)) {
     ticket -= weight;
     if (ticket < 0) {
-      const ending = Boolean(book.endings[node]);
+      const isNewEnding = Boolean(book.endings[node]) && !progress.endings.includes(node);
       return {
         ...(progress.excerpt && { excerpt: true }),
-        run: enter(book, node, run.inventory, run.turns + 1, [...run.history, { node: run.node, choice: id, ...(run.reaction ? { reaction: run.reaction } : {}) }]),
+        run: enter(book, node, run.inventory, run.turns + 1, [...run.history, { node: run.node, choice: id, ...(run.assignment && { assignment: run.assignment }), ...(run.reaction ? { reaction: run.reaction } : {}) }]),
         important: choice.important ? { index: run.history.length, inventory: run.inventory } : progress.important ?? null,
-        endings: ending && !progress.endings.includes(node) ? [...progress.endings, node] : progress.endings,
+        ...(isNewEnding && { newEnding: node }),
+        endings: isNewEnding ? [...progress.endings, node] : progress.endings,
       };
     }
   }
@@ -172,13 +207,14 @@ export function choose(book: Book, progress: Progress, id: string, roll = Math.r
 }
 
 export function rewindImportant(progress: Progress): Progress {
-  const { important, run } = progress;
+  const { important, run, newEnding, ...rest } = progress;
   if (!important) return progress;
   const { index, inventory } = important;
   const entry = run.history[index];
   if (!entry) return progress;
-  return { ...progress, important: null, cursor: { end: 0, offset: 0, choices: true }, run: {
-    node: entry.node, ...(entry.reaction && { reaction: entry.reaction }), inventory,
+  const endings = newEnding === run.node ? rest.endings.filter(id => id !== newEnding) : rest.endings;
+  return { ...rest, endings, important: null, cursor: { end: 0, offset: 0, choices: true }, run: {
+    node: entry.node, ...(entry.assignment && { assignment: entry.assignment }), ...(entry.reaction && { reaction: entry.reaction }), inventory,
     turns: run.turns - (run.history.length - index), history: run.history.slice(0, index),
   } };
 }
@@ -212,12 +248,16 @@ function validInventory(book: Book, inventory: Inventory) {
 export function restore(book: Book, value: unknown): Progress | null {
   if (!value || typeof value !== 'object') return null;
   const record = value as Partial<Progress>;
+  function validAssignment(pair?: Assignment) {
+    return pair === undefined || (Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string'
+      && validId(pair[0]) && !!inputValue(pair[1]) && inputValue(pair[1]) === pair[1]);
+  }
   function valid(run: unknown): run is Run {
     if (!run || typeof run !== 'object') return false;
     const r = run as Run;
     return typeof r.node === 'string' && (Object.hasOwn(book.scenes, r.node) || Object.hasOwn(book.endings, r.node)) &&
       Number.isSafeInteger(r.turns) && r.turns >= 0 && Boolean(r.inventory) &&
-      Array.isArray(r.history) && r.history.every(p => p && book.scenes[p.node]?.choices.some(c => c.id === p.choice)) &&
+      validAssignment(r.assignment) && Array.isArray(r.history) && r.history.every(p => p && validAssignment(p.assignment) && book.scenes[p.node]?.choices.some(c => c.id === p.choice)) &&
       validInventory(book, r.inventory);
   }
   if (!valid(record.run) || !Array.isArray(record.endings)) return null;
@@ -227,8 +267,55 @@ export function restore(book: Book, value: unknown): Progress | null {
   return {
     ...(hasCursor && { cursor }),
     ...(record.excerpt === true && { excerpt: true }),
+    // Older saves cannot distinguish a first discovery from a repeat.
+    ...(record.newEnding === record.run.node && Object.hasOwn(book.endings, record.newEnding) && { newEnding: record.newEnding }),
     run: record.run,
     important: savedDecision(book, record.run, record.important),
     endings: record.endings.filter(id => Object.hasOwn(book.endings, id)),
   };
+}
+
+// Breadth-first search backwards from all possible stops. Branch conditions
+// can change en route, so the remaining distance is an estimate.
+export function readingMeter(book: Book, stops = Object.keys(book.endings)) {
+  const parents = new Map<string, Set<string>>();
+  for (const [id, scene] of Object.entries(book.scenes)) {
+    for (const choice of scene.choices) for (const outcomes of choice.results) {
+      for (const [next, weight] of outcomes) {
+        if (weight <= 0) continue;
+        if (!parents.has(next)) parents.set(next, new Set());
+        parents.get(next)!.add(id);
+      }
+    }
+  }
+  const queue = [...stops];
+  const distance = new Map(queue.map(key => [key, 0]));
+  for (const key of queue) {
+    for (const parent of parents.get(key) ?? []) {
+      if (distance.has(parent)) continue;
+      distance.set(parent, distance.get(key)! + 1);
+      queue.push(parent);
+    }
+  }
+  return (run: Run) => {
+    const left = distance.get(run.node);
+    if (left === 0) return 100;
+    if (left == null) return undefined;
+    const visited = new Set(run.history.map(entry => entry.node));
+    visited.delete(run.node);
+    return 10 * Math.floor(10 * visited.size / (visited.size + left));
+  };
+}
+
+// Reuse the route graph while the shelf re-renders during reading and downloads.
+const shelfMeters = new WeakMap<Book, ReturnType<typeof readingMeter>>();
+
+export function shelfPercent(book?: Book, progress?: Progress) {
+  if (!book || !progress || progress.excerpt) return undefined;
+  let meter = shelfMeters.get(book);
+  if (!meter) {
+    meter = readingMeter(book);
+    shelfMeters.set(book, meter);
+  }
+  return meter(progress.run);
 }

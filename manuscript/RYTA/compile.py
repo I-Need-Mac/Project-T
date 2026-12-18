@@ -8,7 +8,7 @@ Manuscript syntax
   @link Choice_Story_08831 -> 2000                      redirect an existing simple choice
   @add 1016 - text [...] -> ...                          append a choice to an existing scene
   @load 1670 +Item_ally 1                               add an item change to an existing scene
-  @text 1228 new body line ...                          (append text to existing scene body)
+  ## 0000 | revise                                     replace body and labels (- 1 text) only
 """
 import csv, io, re, subprocess, sys
 from pathlib import Path
@@ -134,8 +134,22 @@ for path in sorted(MS.glob('*.md')):
         elif line.strip():
             cur['lines'].append(line)
 
+revised = set()
 for sc in new_scenes:
     i = sc['id']
+    if sc['meta'] == ['revise']:
+        assert i not in revised and sc['lines'], (i, sc['file'])
+        revised.add(i)
+        rows['Story'][sid(i)][1] = body(sc['lines'])
+        labels = set()
+        for line in sc['choices']:
+            match = re.fullmatch(r'- ([1-4]) (.+)', line)
+            assert match and '->' not in line, (i, line)
+            index, label = match.groups()
+            assert index not in labels, (i, index)
+            labels.add(index)
+            rows['Choice']['Choice_' + sid(i) + index][7] = ' ' + esc(label)
+        continue
     if i.startswith('E'):
         good, title = sc['meta'][0], sc['meta'][1]
         eid = 'Ending_' + i[1:]
@@ -157,12 +171,21 @@ for sc in new_scenes:
     for n, ch in enumerate(sc['choices'], 1):
         put('Choice', choice_row(i, n, ch))
 
+# The first recording creates a separate tape at 1090. The player keeps the camera.
+assert rows['Story_load']['Story_1072'][2:4] == ['Item_cam', '-1']
+rows['Story_load']['Story_1072'][2:4] = ['Null', '']
+# Show the bag once, when offered. Accepting it already triggers the inventory notice.
+rows['Resource']['Story_0360'][4] = ''
+
 # The base revision marks internal repeat masks as visible.
 for item in rows['Item_Definition'].values():
     if item[3] == '3':
         item[4] = 'False'
 
 for row in [
+    ['Item_inBath', '화장실 문틈', '화장실에 숨어 변조기를 맞췄다.', '0', 'False', ''],
+    ['Item_camReady', '화분 뒤의 캠코더', '옷장에서 손을 뻗어 녹화를 시작할 수 있다.', '0', 'False', ''],
+    ['Item_wellTape', '우물에 대한 자백', '빨간 모자가 털옷을 가라앉혔다는 말을 녹화했다.', '0', 'False', ''],
     ['Item_bookmark', '관리자의 책갈피', '이야기가 끝나려는 순간 딱 한 번 책장을 붙잡아 준다는 검은 책갈피이다.', '0', 'True', ''],
     ['Item_note', '낡은 수첩', '1번가 1의 문 앞에 남겨져 있던 이전 방문자의 수첩이다.', '0', 'True', ''],
     ['Item_receipt', '외상 장부 한 장', '소품 가게 장부에서 찢어 온 한 장. 빨간 물감과 회색 털옷 값이 \'오로라\' 앞으로 달려 있다.', '0', 'True', ''],
@@ -190,6 +213,9 @@ with (ROOT / TBL / 'Resource.csv').open(encoding='utf-8-sig', newline='') as f:
         key = resource['Resourses_ID']
         if key in rows['Resource']:
             rows['Resource'][key][1:4] = [resource['BGM'], resource['Voice'], resource['SFX']]
+
+for scene in ['2734', '2767']:
+    rows['Resource'][sid(scene)][1] = 'bgm_ryta_08'
 
 # Additional illustrations in scenes imported from the base manuscript.
 for scene, number in [('1563', 48), ('1268', 49), ('1181', 56)]:

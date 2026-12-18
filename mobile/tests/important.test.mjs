@@ -28,11 +28,21 @@ test('only the latest decision survives, including reaction and inventory, witho
   const back = rewindImportant(end);
   assert.deepEqual(back.run, c.run);
   assert.equal(back.cursor.choices, true);
-  assert.deepEqual(back.endings, ['end']);
+  assert.deepEqual(reload(back).endings, []);
+  assert.deepEqual(choose(book, back, 'skip').endings, ['end']);
   assert.equal(rewindImportant(reload(back)).important, null);
   assert.equal(choose(book, back, 'skip').important, null);
   assert.equal(reload(end).run.node, 'end');
   assert.equal(start(book, end.endings).important, null);
+});
+
+test('rewind preserves a repeat ending and unmarked legacy discoveries', () => {
+  const finish = p => choose(book, choose(book, choose(book, p, 'pay'), 'next'), 'skip');
+  const first = finish(start(book));
+  const repeat = finish(start(book, first.endings));
+  assert.deepEqual(rewindImportant(reload(repeat)).endings, ['end']);
+  delete first.newEnding;
+  assert.deepEqual(rewindImportant(reload(first)).endings, ['end']);
 });
 
 test('legacy saves recover the latest decision, invalid markers do not damage current progress', () => {

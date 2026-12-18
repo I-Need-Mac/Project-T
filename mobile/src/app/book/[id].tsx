@@ -1,13 +1,18 @@
-import { hasInstalledPack, installStory, needsPack } from '../../story/downloads';
+import { StoryInput } from '../../story/story-input';
+import { defaultNames, inputPassage, storyRenderer } from '../../story/variables';
+import { metric } from '../../story/metrics';
+import { testReader } from '../../story/test-reader';
+import { hasInstalledPack, installStory, needsPack, useStoryDownload } from '../../story/downloads';
+import { DownloadProgress } from '../../story/download-progress';
 import { StatusBar } from 'expo-status-bar';
 import { chapterTrack, repeatEffect } from '../../story/chapter-audio';
 import { useSound } from '../../story/sound';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { createContext, useContext, memo, useMemo, useCallback, useEffect, useRef, useState, type ReactNode, type ComponentRef } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TypedText } from '../../story/typed-text';
-import { illustrationAt, reactToScene, sceneCue, splitScene } from '../../story/pacing';
+import { cues, illustrationAt, reactToScene, sceneCue, splitScene } from '../../story/pacing';
 import { access, catalog } from '../../story/access';
 import { useStore } from '../../story/store';
 import { Introduction, Offer } from '../../story/offer';
@@ -17,7 +22,7 @@ import { SavePointToast } from '../../story/save-point-toast';
 import { useAcquisitionToast } from '../../story/acquisition-toast';
 import { useWindowLayout } from '../../story/use-window-layout';
 import { useReadingPosition } from '../../story/reading-position';
-import { rewindImportant, choose, choiceChanges, options, openFull, start, currencyBalances, visibleInventory, type Book, type Scene, type Progress } from '../../story/engine';
+import { assignVariable, storyGlobals, historyScenes, readingMeter, rewindImportant, choose, choiceChanges, options, openFull, start, currencyBalances, visibleInventory, type Book, type Scene, type Progress } from '../../story/engine';
 import { BackButton, InventoryIcon, MenuIcon } from '../../story/reader-icons';
 import { StoryMenu, RewindDialog } from '../../story/story-menu';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -27,15 +32,18 @@ import { Notebook } from '../../story/notebook';
 import { ItemDialog } from '../../story/item-detail';
 import { ReadingSettings, Sheet } from '../../story/reading-settings';
 import { useLibrary, useAppearance } from '../../story/library';
+import { describeChanges, readerCopy } from '../../story/reader-copy';
+import type { StoryLanguage } from '../../story/locale';
 
 const bagClearance = 76;
+const ReaderLanguage = createContext<StoryLanguage>('ko');
 
 function Balance({ currency, header = false }: {
   currency: ReturnType<typeof currencyBalances>[number]; header?: boolean;
 }) {
   const t = useAppearance();
   const size = header ? 25 : 32;
-  const value = currency.amount.toLocaleString('ko-KR');
+  const value = currency.amount.toLocaleString(useContext(ReaderLanguage));
   return <View accessible accessibilityLabel={currency.name + ' ' + value} style={s.balance}>
     {currency.image && <Image source={artwork[currency.image]} style={{ width: size, height: size }} />}
     <Text style={[s.amount, { color: t.color }]}>{value}</Text>
@@ -48,8 +56,8 @@ function Action({ label, onPress, disabled = false, changes }: {
   label: string; onPress: () => void; disabled?: boolean; changes?: ChoiceChanges;
 }) {
   const t = useAppearance();
-  const description = changes?.map(({ name, delta }) =>
-    name + ' ' + Math.abs(delta).toLocaleString('ko-KR') + (delta < 0 ? ' 소모' : ' 획득')).join(', ');
+  const language = useContext(ReaderLanguage);
+  const description = describeChanges(language, changes);
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled}
     accessibilityLabel={description ? label + ', ' + description : label}
     onPress={onPress} style={({ pressed }) => [s.action, { backgroundColor: t.card, borderColor: t.line }, disabled && s.locked, pressed && s.pressed]}>
@@ -61,7 +69,7 @@ function Action({ label, onPress, disabled = false, changes }: {
         return <View key={id} style={s.change}>
           {icon ? <Image source={icon} resizeMode="contain" style={s.changeIcon} />
             : <Text style={{ color: t.color, flexShrink: 1 }}>{name}</Text>}
-          <Text style={[s.changeAmount, { color }]}>{delta < 0 ? '−' : '+'}{Math.abs(delta).toLocaleString('ko-KR')}</Text>
+          <Text style={[s.changeAmount, { color }]}>{delta < 0 ? '−' : '+'}{Math.abs(delta).toLocaleString(language)}</Text>
         </View>;
       })}
     </View>}
@@ -120,19 +128,22 @@ function Choices({ choices, select, reduced, onOpen, bag }: {
 
 const ImageHeight = createContext(600);
 
-function Illustration({ name, at }: { name: string; at: number }) {
+function Illustration({ name, at, caption }: { name: string; at: number; caption?: string }) {
+  const t = useAppearance();
   const limit = useContext(ImageHeight);
+  const copy = readerCopy[useContext(ReaderLanguage)];
   const ratio = artworkRatio[name] ?? 1;
-  return <View style={[s.illustration, { aspectRatio: ratio, maxWidth: limit * ratio, marginTop: at ? 18 : 0 }]}>
-    <Image source={artwork[name]} resizeMode="contain" accessibilityLabel="장면 삽화"
-      style={{ width: '100%', height: '100%' }} />
+  return <View style={[s.illustration, { maxWidth: limit * ratio, marginTop: at ? 18 : 0 }]}>
+    <Image source={artwork[name]} resizeMode="contain" accessibilityLabel={copy.illustration}
+      style={{ width: '100%', aspectRatio: ratio }} />
+    {caption && <Text style={{ color: t.muted, textAlign: 'center', fontSize: 15, lineHeight: 23, marginTop: 8 }}>{caption}</Text>}
   </View>;
 }
 
 function illustrationFor(scene: Scene | undefined, text: string, continued: boolean) {
   const at = illustrationAt(scene, text, continued);
   if (at === undefined || !scene?.image) return;
-  return { at, element: <Illustration name={scene.image} at={at} /> };
+  return { at, element: <Illustration name={scene.image} at={at} caption={scene.imageCaption} /> };
 }
 
 function PrintedPassage({ scene, text, continued = false }: { scene: Scene; text: string; continued?: boolean }) {
@@ -149,29 +160,37 @@ function Reaction({ scene, before, label }: { scene: Scene; before: string; labe
   </>;
 }
 
-const PastScene = memo(function PastScene({ id, book, entry }: { id: BookId; book: Book; entry: Progress['run']['history'][number] }) {
+const PastScene = memo(function PastScene({ id, scene, entry }: { id: BookId; scene: Scene; entry: Progress['run']['history'][number] }) {
   const t = useAppearance();
   const scope = useContext(PassageContext);
-  const scene = book.scenes[entry.node];
   const choice = scene.choices.find(option => option.id === entry.choice);
-  const parts = splitScene(id, entry.node, scene.text);
+  const input = inputPassage(scene, true);
+  const parts = splitScene(id, entry.node, scene.text, scene.reactionAnchor);
   const reacted = parts && !!entry.reaction && parts.labels.includes(entry.reaction);
   return <View>
+    {input && <View style={{ marginBottom: 18 }}><PrintedPassage scene={scene} text={input.before} /></View>}
     {reacted && <Reaction scene={scene} before={parts.before} label={entry.reaction!} />}
-    <PassageContext.Provider value={reacted ? scope + '/after' : scope}>
-      <PrintedPassage scene={scene} text={reacted ? parts.after : scene.text} continued={!!reacted} />
+    <PassageContext.Provider value={reacted || input ? scope + '/after' : scope}>
+      <PrintedPassage scene={scene} text={input?.content ?? (reacted ? parts.after : scene.text)} continued={!!reacted || !!input} />
     </PassageContext.Provider>
     <QuoteText whole part="choice" style={[s.chosen, t.choice, { color: t.muted, borderColor: t.line }]} text={choice?.text ?? ''} />
   </View>;
 });
 
-function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Progress }) {
+function Passage({ id, book: source, progress, download }: { id: BookId; book: Book; progress: Progress; download?: ReactNode }) {
   const t = useAppearance();
   const layout = useWindowLayout();
   const { width, height: windowHeight } = useWindowDimensions();
   const frame = width + 'x' + windowHeight + '/' + layout.gutter;
-  const { run } = progress, scene = book.scenes[run.node], ending = book.endings[run.node];
   const { change, issue, speed, prefs } = useLibrary();
+  const { run } = progress;
+  const name = id === 'theLAB' ? prefs.legacyReaderName || defaultNames[prefs.language] : '';
+  const globals = useMemo(() => storyGlobals(run.history), [run.history]);
+  const renderBook = useMemo(() => storyRenderer(id, source, name, cues[id]), [id, source, name]);
+  const past = useMemo(() => historyScenes(source, run.history, renderBook), [source, run.history, renderBook]);
+  const book = useMemo(() => renderBook(run.inventory, globals, run.assignment), [renderBook, run.inventory, globals, run.assignment]);
+  const scene = book.scenes[run.node], ending = book.endings[run.node];
+  const copy = readerCopy[prefs.language];
   const { setReading, play } = useSound();
   const track = chapterTrack(book, run);
   useFocusEffect(useCallback(() => {
@@ -181,6 +200,13 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
   const { owned } = useStore();
   const full = owned.includes(id);
   const boundary = access(id, progress, full) === 'boundary';
+  const meter = useMemo(() => readingMeter(book, full ? undefined : catalog[id].stops), [book, full, id]);
+  const percent = useMemo(() => meter(run), [meter, run]);
+  useEffect(() => { metric(full ? 'full' : 'preview', id, percent); }, [id, full, percent]);
+  useEffect(() => {
+    if (boundary) metric('sampleEnd', id);
+    if (ending) metric('ending', id);
+  }, [id, boundary, ending]);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [expandedEnding, setExpandedEnding] = useState<string | null>(null);
   const [zoom, setZoom] = useState<string | null>(null);
@@ -193,7 +219,7 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
   const readerFrame = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     let live = true;
-    AsyncStorage.getItem(notesKey(id)).then(raw => { if (live) setNotes(readNotes(raw)); })
+    AsyncStorage.getItem(notesKey(testReader ? 'test:' + id : id)).then(raw => { if (live) setNotes(readNotes(raw)); })
       .catch(() => { if (live) setNotes(null); });
     return () => { live = false; };
   }, [id]);
@@ -203,9 +229,11 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
     return () => clearTimeout(timer);
   }, [focus]);
   const [panel, setPanel] = useState<'notes' | 'menu' | 'rewind' | 'endings' | 'bag' | 'detail' | 'restart' | 'settings' | 'buy' | null>(null);
-  const parts = scene && splitScene(id, run.node, scene.text);
+  const parts = scene && splitScene(id, run.node, scene.text, scene.reactionAnchor);
   const reacted = parts && !!run.reaction && parts.labels.includes(run.reaction);
   const pause = parts && !reacted ? parts : undefined;
+  const input = inputPassage(scene, !!run.assignment);
+  const continued = !!reacted || !!(input && run.assignment);
   const quoteSentence = useCallback((value: Citation) => {
     setQuote(value);
     setPanel('notes');
@@ -217,12 +245,12 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
   }, [quoteSentence, targets, notes, focus, t.dark]);
   const scope = run.history.length + '/' + run.node;
   const [restartCount, setRestartCount] = useState(0);
-  const page = restartCount + '/' + run.node + '/' + run.turns + (reacted ? '/after' : '');
+  const page = restartCount + '/' + run.node + '/' + run.turns + (continued ? '/after' : '');
   const [finishedPage, setFinishedPage] = useState(() => progress.cursor?.choices ? page : '');
   const finish = useCallback(() => setFinishedPage(page), [page]);
   const [reduced, setReduced] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const content = parts ? (reacted ? parts.after : parts.before.trimEnd()) : scene?.text ?? ending?.text ?? '';
+  const content = input?.content ?? (parts ? (reacted ? parts.after : parts.before.trimEnd()) : scene?.text ?? ending?.text ?? '');
   useEffect(() => {
     let active = true;
     AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduced(value); });
@@ -260,7 +288,9 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
     return () => cancelAnimationFrame(frame);
   }, [checkVisible]);
   const insets = useSafeAreaInsets();
-  const choicesOpen = complete && readPage === page && Boolean(scene);
+  const readyForAction = complete && readPage === page && Boolean(scene);
+  const askingInput = readyForAction && input?.waiting;
+  const choicesOpen = readyForAction && !input?.waiting;
   const getOffset = useCallback(() => current.current.page === page && pendingScroll.current === null
     ? Math.round(viewport.current.offset - current.current.top) : null, [page]);
   const { resume, onPosition, active } = useReadingPosition(id, progress, choicesOpen, getOffset);
@@ -309,7 +339,7 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
   const [savedPoint, setSavedPoint] = useState<Progress['important']>(null);
   const clearPoint = useCallback(() => setSavedPoint(null), []);
   const select = (choice: string) => {
-    if (boundary && !pause) return;
+    if (input?.waiting || (boundary && !pause)) return;
     play('choice');
     manualPage.current = '';
     advancing.current = true;
@@ -318,7 +348,7 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
     change(id, p => {
       if (!p || p.run !== run) return p ?? progress;
       if (pause) return pause.labels.includes(choice) ? reactToScene(p, choice) : p;
-      return choose(book, p, choice);
+      return choose(source, p, choice);
     }, next => {
       if (next.important && next.important !== progress.important) setSavedPoint(next.important);
     });
@@ -327,7 +357,7 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
     setPanel(null);
     setRestartCount(n => n + 1);
     manualPage.current = '';
-    change(id, p => start(book, p?.endings, full ? undefined : catalog[id].previewStart));
+    change(id, p => start(source, p?.endings, full ? undefined : catalog[id].previewStart));
   };
   const inventory = visibleInventory(book, run.inventory);
   const selected = (panel === 'bag' || panel === 'detail') && inventory.find(item => item.id === detailId);
@@ -344,13 +374,13 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
       setPanel('detail');
     },
   });
-  const bag = toast ?? <Pressable onPress={() => { play('inventory'); setPanel('bag'); }} accessibilityRole="button" accessibilityLabel="소지품"
+  const bag = toast ?? <Pressable onPress={() => { play('inventory'); setPanel('bag'); }} accessibilityRole="button" accessibilityLabel={copy.bag}
     style={({ pressed }) => [s.bag, { backgroundColor: titles[id].color }, pressed && s.pressed]}>
     <InventoryIcon color="#fff8ed" />
   </Pressable>;
   const leave = () => router.canGoBack() ? router.back() : router.replace('/');
   const saved = progress.important && run.history[progress.important.index];
-  const previous = saved ? book.scenes[saved.node]?.choices.find(c => c.id === saved.choice)?.text : undefined;
+  const previous = saved && progress.important ? past[progress.important.index]?.choices.find(c => c.id === saved.choice)?.text : undefined;
   const rewind = () => {
     const next = rewindImportant(progress);
     if (next === progress) return;
@@ -365,22 +395,19 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
   };
   const [fromEnding, setFromEnding] = useState(false);
   const cancelRewind = () => setPanel(fromEnding ? null : 'menu');
-  const panelTitles = {
-    rewind: '이전 중요 선택지로 돌아가기',
-    notes: '메모', menu: '스토리 메뉴', settings: '설정', bag: '소지품', detail: '상세보기', endings: '발견한 결말', restart: '처음부터 다시 읽을까요?',
-  };
   return <SafeAreaView edges={['top', 'left', 'right']} style={[s.safe, { backgroundColor: t.page }]}>
     <StatusBar style={t.dark ? 'light' : 'dark'} />
     <View style={[s.header, { borderColor: t.line, minHeight: layout.headerHeight }]}>
-      <BackButton onPress={leave} label={full ? '서재로 돌아가기' : '상점으로 돌아가기'}
+      <BackButton onPress={leave} label={full ? copy.backLibrary : copy.backStore}
         style={!layout.compact && balances.length ? s.wideBack : undefined} />
-      <Text numberOfLines={1} adjustsFontSizeToFit style={[s.bookName, { color: t.color }, layout.compact && { fontSize: 17 }]}>{titles[id].name}{!full && !layout.compact && <Text style={[s.small, { color: t.muted }]}>  미리보기</Text>}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={[s.bookName, { color: t.color }, layout.compact && { fontSize: 17 }]}>{titles[id].name}{!full && !layout.compact && <Text style={[s.small, { color: t.muted }]}>  {copy.preview}</Text>}</Text>
       <View style={s.tools}>
         {balances[0] && <Balance currency={balances[0]} header />}
-        <Pressable onPress={() => { setFromEnding(false); setPanel('menu'); }} accessibilityRole="button" accessibilityLabel="스토리 메뉴"
+        <Pressable onPress={() => { setFromEnding(false); setPanel('menu'); }} accessibilityRole="button" accessibilityLabel={copy.menu}
           style={({ pressed }) => [s.iconButton, pressed && s.pressed]}><MenuIcon /></Pressable>
       </View>
     </View>
+    {download && <View style={{ paddingHorizontal: layout.gutter }}>{download}</View>}
     <View ref={readerFrame} collapsable={false} style={{ flex: 1 }}>
     <QuoteContext.Provider value={tools}>
     <ImageHeight.Provider value={layout.imageHeight}>
@@ -397,12 +424,13 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
       onScrollBeginDrag={() => { manualPage.current = page; }}
       onScroll={e => { viewport.current.offset = e.nativeEvent.contentOffset.y; checkVisible(); checkLatest(); }} scrollEventThrottle={32}>
       {run.history.map((entry, i) => <PassageContext.Provider key={i} value={i + '/' + entry.node}>
-        <PastScene id={id} entry={entry} book={book} />
+        <PastScene id={id} entry={entry} scene={past[i]} />
       </PassageContext.Provider>)}
       <PassageContext.Provider value={scope}>
+        {input && run.assignment && <View style={{ marginBottom: 18 }}><PrintedPassage scene={scene} text={input.before} /></View>}
         {reacted && <View><Reaction scene={scene} before={parts.before} label={run.reaction!} /></View>}
       </PassageContext.Provider>
-      <PassageContext.Provider value={reacted ? scope + '/after' : scope}>
+      <PassageContext.Provider value={continued ? scope + '/after' : scope}>
       <View key={page} onLayout={e => {
         const { y, height } = e.nativeEvent.layout;
         const entered = current.current.page !== page;
@@ -429,48 +457,63 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
       }}>
       {issue ? <Text style={s.error}>{issue}</Text> : null}
       {ending && <Text accessibilityRole="header" style={[s.endTitle, { color: t.color }]}>{ending.title}</Text>}
-      <TypedText key={page} onPosition={onPosition} resumeAt={resume?.end} illustration={t.illustrations ? illustrationFor(scene, content, !!reacted) : undefined}
-        cue={resume?.choices || repeatEffect(book, run) ? undefined : sceneCue(scene, content, !!reacted)} style={[t.prose, { marginBottom: 18 }]} text={content}
+      <TypedText key={page} onPosition={onPosition} resumeAt={resume?.end} illustration={t.illustrations ? illustrationFor(scene, content, continued) : undefined}
+        cue={resume?.choices || repeatEffect(book, run) ? undefined : sceneCue(scene, content, continued)} style={[t.prose, { marginBottom: 18 }]} text={content}
         interval={complete ? 0 : speed.ms} paused={!active || panel !== null} finish={finish} />
       {ending?.image && t.illustrations && <Illustration name={ending.image} at={0} />}
-      {scene?.toast && !pause && complete ? <Text style={[s.small, { color: t.muted }]}>{scene.toast}</Text> : null}
+      {scene?.toast && !pause && !input?.waiting && complete ? <Text style={[s.small, { color: t.muted }]}>{scene.toast}</Text> : null}
       </View>
       </PassageContext.Provider>
       {ending && <View style={s.actions}>
-        {previous && <Action label="마지막 체크포인트로 돌아가기" onPress={() => { setFromEnding(true); setPanel('rewind'); }} />}
-        <Action label="처음부터 다시 읽기" onPress={restart} /><Action label="서재로" onPress={leave} /></View>}
+        {previous && <Action label={copy.lastCheckpoint} onPress={() => { setFromEnding(true); setPanel('rewind'); }} />}
+        <Action label={copy.startOver} onPress={restart} /><Action label={copy.toLibrary} onPress={leave} /></View>}
       {run.history.length > 0 && <View pointerEvents="none"
         style={{ height: Math.max(0, viewportHeight - sceneHeight - clearance - 12) }} />}
     </ScrollView>
     </ImageHeight.Provider>
     </QuoteContext.Provider>
     {far && <View pointerEvents="box-none" style={[s.latest, { bottom: (choicesOpen ? 0 : insets.bottom) + (toast ? 126 : 17) }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="제일 최근으로" onPress={latest}
+      <Pressable accessibilityRole="button" accessibilityLabel={copy.latest} onPress={latest}
         style={[s.latestButton, { backgroundColor: t.color }]}>
-        <Text style={{ color: t.page, fontSize: 14, fontWeight: '600' }}>↓  제일 최근으로</Text>
+        <Text style={{ color: t.page, fontSize: 14, fontWeight: '600' }}>↓  {copy.latest}</Text>
       </Pressable>
     </View>}
     {savedPoint && savedPoint === progress.important && <SavePointToast key={savedPoint.index}
       reduced={reduced || !prefs.motion} dismiss={clearPoint} />}
-    {(!choicesOpen || (!pause && boundary)) && <View pointerEvents="box-none" style={[s.floating, { bottom: 12 + (choicesOpen ? 0 : insets.bottom) }]}>{bag}</View>}
+    {!askingInput && (!choicesOpen || (!pause && boundary)) && <View pointerEvents="box-none" style={[s.floating, { bottom: 12 + (choicesOpen ? 0 : insets.bottom) }]}>{bag}</View>}
     </View>
+    {askingInput && <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={{ flexShrink: 1, backgroundColor: t.panel, maxHeight: '90%' }}>
+      <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled" onLayout={keepLastLineVisible}
+        contentContainerStyle={{ alignSelf: 'center', width: '100%', maxWidth: layout.pageWidth,
+          paddingHorizontal: layout.gutter, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 16) }}>
+        <StoryInput key={page} input={input} onConfirm={value => {
+          play('choice');
+          manualPage.current = '';
+          advancing.current = true;
+          setReadPage('');
+          setFinishedPage('');
+          change(id, p => p?.run === run ? assignVariable(p, input.id, value) : p ?? progress);
+        }} />
+      </ScrollView>
+    </KeyboardAvoidingView>}
     {choicesOpen && !pause && boundary && <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: 20, paddingTop: 12, backgroundColor: t.panel }}>
       <Text style={[s.small, { color: t.muted }]}>{progress.excerpt
-        ? '발췌 미리보기는 여기까지예요. 구매하면 본편의 첫 장면부터 시작합니다.'
-        : '무료 미리보기는 여기까지예요. 지금까지의 선택은 저장됩니다.'}</Text>
-      <Action label={titles[id].name + (progress.excerpt ? ' 구매하고 처음부터 읽기' : ' 구매하고 이어 읽기')} onPress={() => setPanel('buy')} />
+        ? copy.excerptEnd
+        : copy.previewEnd}</Text>
+      <Action label={copy.purchase(titles[id].name, !!progress.excerpt)} onPress={() => setPanel('buy')} />
     </SafeAreaView>}
-    {panel === 'buy' && boundary && <Sheet title={titles[id].name + ' 본편'} close={() => setPanel(null)}>
+    {panel === 'buy' && boundary && <Sheet title={copy.fullTitle(titles[id].name)} close={() => setPanel(null)}>
       <Text style={[s.prose, { color: t.color }]}>{catalog[id].question}</Text>
       <Offer id={id} />
-      <Action label="상점으로 돌아가기" onPress={leave} />
+      <Action label={copy.backStore} onPress={leave} />
     </Sheet>}
     {choicesOpen && (pause || !boundary) && <Choices bag={bag} onOpen={keepLastLineVisible} key={page} choices={pause
       ? pause.labels.map(text => ({ choice: { id: text, text }, enabled: true }))
       : options(book, run).map(option => ({
         ...option, changes: option.enabled ? choiceChanges(book, run, option.choice) : undefined,
       }))} select={select} reduced={reduced || !prefs.motion} />}
-    {panel && panel !== 'buy' && <Sheet standalone={panel === 'notes' || panel === 'menu' || panel === 'rewind' || panel === 'detail'} full={panel === 'settings'} title={panelTitles[panel]}
+    {panel && panel !== 'buy' && <Sheet standalone={panel === 'notes' || panel === 'menu' || panel === 'rewind' || panel === 'detail'} full={panel === 'settings'} title={copy[panel]}
       overlay={selected && <ItemDialog item={book.items[selected.id]} zoom={zoom} expand={setZoom} close={dismissDetail} />}
       close={selected ? dismissDetail : () => { setDetailId(null); setZoom(null); setPanel(null); }}
       back={panel === 'notes' ? () => notebook.current?.back() : panel === 'menu' || panel === 'bag' || panel === 'detail' ? undefined : panel === 'rewind' ? cancelRewind : () => setPanel('menu')}>
@@ -482,7 +525,7 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
       {panel === 'rewind' && previous && <RewindDialog previous={previous} cancel={cancelRewind} confirm={rewind} />}
       {panel === 'settings' && <ReadingSettings />}
       {panel === 'endings' && full && <>
-        {!progress.endings.length && <Text style={[s.body, { color: t.color }]}>아직 발견한 결말이 없습니다.</Text>}
+        {!progress.endings.length && <Text style={[s.body, { color: t.color }]}>{copy.emptyEndings}</Text>}
         {progress.endings.map(k => {
           const found = book.endings[k];
           const expanded = expandedEnding === k;
@@ -491,7 +534,7 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
             <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
               onPress={() => setExpandedEnding(expanded ? null : k)} style={s.endingRow}>
               <Text style={[s.body, { color: t.color, flex: 1 }]}>{found.title}</Text>
-              <Text style={{ color: t.muted }}>{expanded ? '접기' : '다시 보기'}</Text>
+              <Text style={{ color: t.muted }}>{expanded ? copy.collapse : copy.revisit}</Text>
             </Pressable>
             {expanded && <>
               <Text style={[s.body, { color: t.color }]}>{found.text}</Text>
@@ -502,9 +545,9 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
       </>}
       {panel === 'bag' && <>
         {balances.map(currency => <View key={currency.id} style={[s.wallet, { backgroundColor: t.panel }]}>
-          <Text style={[s.item, { color: t.color }]}>보유 {currency.name}</Text><Balance currency={currency} />
+          <Text style={[s.item, { color: t.color }]}>{copy.balance(currency.name)}</Text><Balance currency={currency} />
         </View>)}
-        {!inventory.length && <Text style={[s.body, { color: t.color }]}>아직 얻은 소지품이 없습니다.</Text>}
+        {!inventory.length && <Text style={[s.body, { color: t.color }]}>{copy.emptyBag}</Text>}
         {inventory.map(item => {
           const inspect = !!book.items[item.id].details?.length;
           const row = <View style={[s.entry, { borderColor: t.line }]}>
@@ -512,16 +555,16 @@ function Passage({ id, book, progress }: { id: BookId; book: Book; progress: Pro
           <View style={{ flex: 1 }}>
           <Text style={[s.item, { color: t.color }]}>{item.name}{item.count !== null ? '  ×' + item.count : ''}</Text>
           <Text style={[s.body, { color: t.color }]}>{item.description}</Text>
-          {inspect && <Text style={{ color: t.muted, marginTop: 5, fontSize: 14, fontWeight: '600' }}>살펴보기  ›</Text>}
+          {inspect && <Text style={{ color: t.muted, marginTop: 5, fontSize: 14, fontWeight: '600' }}>{copy.inspect}  ›</Text>}
           </View></View>;
-          return inspect ? <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.name + ' 살펴보기'}
+          return inspect ? <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={copy.inspectItem(item.name)}
             style={({ pressed }) => ({ opacity: pressed ? .65 : 1 })} onPress={() => setDetailId(item.id)}>{row}</Pressable>
             : <View key={item.id}>{row}</View>;
         })}
       </>}
       {panel === 'restart' && <>
-        <Text style={[s.body, { color: t.color }]}>현재 진행은 첫 장면으로 돌아갑니다. 발견한 결말은 서재에 남습니다.</Text>
-        <Action label="다시 읽기" onPress={restart} /><Action label="계속 읽기" onPress={() => setPanel(null)} />
+        <Text style={[s.body, { color: t.color }]}>{copy.restartInfo}</Text>
+        <Action label={copy.reread} onPress={restart} /><Action label={copy.continueReading} onPress={() => setPanel(null)} />
       </>}
     </Sheet>}
   </SafeAreaView>;
@@ -533,46 +576,69 @@ export default function Reader() {
   const id = params.id;
   const valid = typeof id === 'string' && Object.hasOwn(catalog, id);
   const bookId = id as BookId;
-  const { deferred, shelf, ready, change, issue } = useLibrary();
-  const { owned, downloads, retry } = useStore();
+  const { deferred, shelf, ready, change, issue, prefs } = useLibrary();
+  const copy = readerCopy[prefs.language];
+  const { owned, retry } = useStore();
   const full = owned.includes(bookId);
-  const waiting = valid && full && needsPack(bookId) && !(hasInstalledPack(bookId) && downloads[bookId] === 'error');
-  const [previewState, setPreviewState] = useState<'loading' | 'error'>();
-  const [entered, setEntered] = useState<BookId>();
+  const download = useStoryDownload(bookId, full);
+  const waiting = valid && full && needsPack(bookId) && !download?.playable
+    && !(hasInstalledPack(bookId) && (testReader || download?.status === 'error'));
+  const [requested, setRequested] = useState<BookId>();
   const progress = valid ? shelf[bookId] : undefined;
+  const label = full ? copy.downloadingFull : copy.downloadingPreview;
+  const failed = download?.status === 'error';
+  const downloadStatus = download?.status;
+  const entered = requested === bookId && download?.playable;
+  const leave = () => router.canGoBack() ? router.back() : router.replace('/');
+  const preview = () => {
+    setRequested(bookId);
+    void installStory(bookId).catch(error => {
+      if (__DEV__) console.warn('Preview download failed', bookId, error);
+    });
+  };
   useEffect(() => {
     if (!valid || !ready || !full) return;
     if (waiting) {
-      if (!downloads[bookId]) retry(bookId);
+      if (!downloadStatus) retry(bookId);
     } else if (!progress || progress.excerpt) change(bookId, p => openFull(books[bookId], p));
-  }, [bookId, change, progress, ready, valid, full, waiting, downloads, retry]);
+  }, [bookId, change, progress, ready, valid, full, waiting, downloadStatus, retry]);
+  useEffect(() => {
+    if (!valid || !ready || full || !entered || progress) return;
+    change(bookId, p => p ?? start(books[bookId], [], catalog[bookId].previewStart));
+  }, [bookId, change, entered, full, progress, ready, valid]);
   if (!valid) return <Redirect href="/" />;
-  if (waiting || (!full && previewState)) return <SafeAreaView style={[s.safe, { backgroundColor: t.page, justifyContent: 'center', padding: 24 }]}>
-    <Text style={[s.body, { color: t.color }]}>{(full ? downloads[bookId] : previewState) === 'error' ? '다운로드를 완료하지 못했어요. 연결과 저장 공간을 확인해 주세요.' : '스토리를 내려받고 있어요…'}</Text>
-    {!full && previewState === 'error' && <Action label="미리보기로 돌아가기" onPress={() => setPreviewState(undefined)} />}
-    {full && downloads[bookId] === 'error' && <Action label="다시 다운로드" onPress={() => retry(bookId)} />}
-    <Action label="서재로" onPress={() => router.replace('/')} />
+  if (waiting || (!full && requested === bookId && !entered)) return <SafeAreaView style={[s.safe, { backgroundColor: t.page }]}>
+    <BackButton style={s.downloadBack} onPress={full ? leave : () => setRequested(undefined)} />
+    <View style={s.downloadScreen}>
+      <View style={s.downloadPanel}>
+        <Text accessibilityRole="header" style={[s.downloadTitle, { color: t.color }]}>{titles[bookId].name}</Text>
+        {failed ? <>
+          <Text accessibilityRole="alert" style={[s.body, { color: t.color }]}>{copy.downloadError}</Text>
+          <View><Action label={copy.retry} onPress={full ? () => retry(bookId) : preview} /></View>
+        </> : <DownloadProgress label={label} percent={download?.percent} />}
+      </View>
+    </View>
   </SafeAreaView>;
-  if (!ready) return <SafeAreaView style={[s.safe, { backgroundColor: t.page }]}><Text style={[s.body, { color: t.color }]}>{issue || '책을 여는 중…'}</Text></SafeAreaView>;
-  if (!full && (entered !== bookId || !progress || access(bookId, progress, false) === 'locked')) {
+  if (!ready) return <SafeAreaView style={[s.safe, { backgroundColor: t.page }]}><Text style={[s.body, { color: t.color }]}>{issue || copy.opening}</Text></SafeAreaView>;
+  if (!full && (!entered || (progress && access(bookId, progress, false) === 'locked'))) {
     const locked = (deferred.has(bookId) && !!books[bookId]) || progress && access(bookId, progress, false) === 'locked';
-    return <Introduction id={bookId} saved={!!locked} resume={!!progress} leave={() => router.canGoBack() ? router.back() : router.replace('/')}
-      preview={locked ? undefined : async () => {
-        setPreviewState('loading');
-        try {
-          await installStory(bookId);
-          change(bookId, p => p ?? start(books[bookId], [], catalog[bookId].previewStart));
-          setEntered(bookId);
-          setPreviewState(undefined);
-        } catch { setPreviewState('error'); }
-      }} />;
+    return <Introduction id={bookId} saved={!!locked} resume={!!progress}
+      preview={locked ? undefined : preview} />;
   }
-  if (!progress || (full && progress.excerpt)) return <SafeAreaView style={[s.safe, { backgroundColor: t.page }]}><Text style={[s.body, { color: t.color }]}>{issue || '책을 여는 중…'}</Text></SafeAreaView>;
-  return <Passage key={bookId + String(full)} id={bookId} book={books[bookId]} progress={progress} />;
+  if (!progress || (full && progress.excerpt)) return <SafeAreaView style={[s.safe, { backgroundColor: t.page }]}><Text style={[s.body, { color: t.color }]}>{issue || copy.opening}</Text></SafeAreaView>;
+  return <ReaderLanguage.Provider value={prefs.language}>
+    <Passage key={bookId + String(full)} id={bookId} book={books[bookId]} progress={progress}
+      download={download?.status === 'loading' ? <DownloadProgress label={label} percent={download.percent} />
+        : failed ? <Action label={copy.retry} onPress={full ? () => retry(bookId) : preview} /> : undefined} />
+  </ReaderLanguage.Provider>;
 }
 const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#faf7f1' }, header: { paddingHorizontal: 10, minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#d5cdbf' },
+  downloadBack: { alignSelf: 'flex-start', marginLeft: 10 },
+  downloadScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, paddingBottom: 52 },
+  downloadPanel: { width: '100%', maxWidth: 400, gap: 8 },
+  downloadTitle: { fontFamily: serif, fontSize: 26, fontWeight: 'bold', marginBottom: 6 },
   wideBack: { width: 78, paddingRight: 22 },
   bookName: { flex: 1, textAlign: 'center', fontSize: 22, fontFamily: serif, fontWeight: 'bold', color: '#302723' },
   paper: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 22, paddingBottom: 44 }, small: { fontSize: 13, color: '#726656', lineHeight: 21 },

@@ -1,3 +1,4 @@
+import { inputValue } from './variables.ts';
 export const readingSpeeds = [
   { id: 'slow', label: '느리게', ms: 1100 },
   { id: 'normal', label: '보통', ms: 650 },
@@ -13,6 +14,8 @@ export const papers = [
   { name: '밤', page: '#1c1e24', panel: '#272a32', card: '#32353e', line: '#505462', muted: '#c6bebe', inks: ['#efece5', '#f2ca9f', '#b7d8ff'] },
 ];
 export const defaults = {
+  legacyReaderName: '',
+  language: 'ko' as import('./locale').StoryLanguage,
   paper: 1, ink: 0, size: 18, spacing: 1, bold: false, speed: 'normal',
   illustrations: true, follow: true, motion: true,
   music: true, effects: true, musicLevel: 18, effectsLevel: 40,
@@ -26,6 +29,8 @@ export function loadPreferences(raw: string | null, oldSpeed: string | null): Pr
     typeof value === 'number' && Number.isInteger(value) && value >= low && value <= high ? value : fallback;
   const flag = (key: keyof Preferences) => typeof data[key] === 'boolean' ? Boolean(data[key]) : Boolean(defaults[key]);
   return {
+    legacyReaderName: inputValue(data.legacyReaderName ?? (data as { readerName?: string }).readerName),
+    language: data.language === 'en' || data.language === 'ja' ? data.language : 'ko',
     paper: number(data.paper, 0, papers.length - 1, defaults.paper), ink: number(data.ink, 0, 2, defaults.ink),
     size: number(data.size, 14, 28, defaults.size), spacing: number(data.spacing, 0, 2, defaults.spacing),
     speed: readingSpeeds.find(s => s.id === (data.speed ?? oldSpeed))?.id ?? defaults.speed,

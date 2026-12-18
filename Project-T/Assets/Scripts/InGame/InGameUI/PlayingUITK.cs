@@ -113,7 +113,6 @@ public class PlayingUITK : MonoBehaviour
         _sidemenuCloseBtn.RegisterCallback<ClickEvent>(OffSideMenu);
 
         _settingBtn.RegisterCallback<ClickEvent>(OpenSetting);
-
         _inventoryBtn.RegisterCallback<ClickEvent>(OnInventoryMenu);
         _inventoryCloseBtn.RegisterCallback<ClickEvent>(OffInventoryMenu);
 
@@ -147,8 +146,8 @@ public class PlayingUITK : MonoBehaviour
     }
     public void EndingSetting(Dictionary<string, object> ending)
     {
-        _endingMainText.text = ending["ending_text"].ToString();
-        _endingSubText.text = ending["ending_description"].ToString().Replace("\\n", "\n").Replace("\\c", ",").Replace("\\q", "\"");
+        _endingMainText.text = StoryVariables.Format(ending["ending_text"].ToString());
+        _endingSubText.text = StoryVariables.Format(ending["ending_description"].ToString().Replace("\\n", "\n").Replace("\\c", ",").Replace("\\q", "\""));
 
         string path = ending["ending_BG"].ToString();
         if (!string.Equals(path, ""))
@@ -171,6 +170,38 @@ public class PlayingUITK : MonoBehaviour
         _endingBG.AddToClassList("Scenepopup");
     }
 
+    public void AskVariable(string question, string initial, System.Action<string> onSaved)
+    {
+        var overlay = new VisualElement();
+        overlay.style.position = Position.Absolute;
+        overlay.style.left = overlay.style.right = overlay.style.bottom = 0;
+        overlay.style.paddingTop = 18;
+        overlay.style.paddingBottom = 24;
+        overlay.style.backgroundColor = new Color(0.98f, 0.97f, 0.94f);
+        overlay.style.alignItems = Align.Center;
+        overlay.style.justifyContent = Justify.Center;
+        overlay.AddToClassList("textsetting");
+        var title = new Label(question);
+        var input = new TextField { maxLength = 64, value = initial };
+        input.style.width = Length.Percent(80);
+        input.style.height = 44;
+        var save = new Button { text = "계속" };
+        save.style.height = 44;
+        save.style.width = input.style.width;
+        save.SetEnabled(StoryVariables.Valid(input.value));
+        input.RegisterValueChangedCallback(evt => save.SetEnabled(StoryVariables.Valid(evt.newValue)));
+        save.clicked += () => {
+            if (!StoryVariables.Valid(input.value)) return;
+            var value = input.value.Trim().Normalize();
+            overlay.RemoveFromHierarchy();
+            onSaved(value);
+        };
+        overlay.Add(title);
+        overlay.Add(input);
+        overlay.Add(save);
+        GetComponent<UIDocument>().rootVisualElement.Add(overlay);
+    }
+
     public void OpenSetting(ClickEvent evt)
     {
         Instantiate(ResourcesManager.Load<GameObject>(Define.UI_PATH + "SettingUI"));
@@ -184,7 +215,7 @@ public class PlayingUITK : MonoBehaviour
 
     public IEnumerator PopToast(string toastmessage)
     {
-        _toast.text = toastmessage;
+        _toast.text = StoryVariables.Format(toastmessage);
         _toast.RemoveFromClassList("toastsetting--pop");
         yield return new WaitForSeconds(0.4f);
         _toast.AddToClassList("toastsetting--pop");
@@ -297,7 +328,7 @@ public class PlayingUITK : MonoBehaviour
             }
 
             //글자 넣기
-            _choiceBtn[choiceCount].text = choice["choice_text_ID"].ToString().Replace("\\c", ",").Replace("\\n", "\n").Replace("\\q", "\""); ;
+            _choiceBtn[choiceCount].text = StoryVariables.Format(choice["choice_text_ID"].ToString().Replace("\\c", ",").Replace("\\n", "\n").Replace("\\q", "\""));
 
             //버튼 켜기 + 라인 포함
             if (choiceCount == 0)

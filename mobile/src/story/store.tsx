@@ -1,6 +1,11 @@
-import { billingReady } from './supabase';
-import { installStory, isRemote, needsPack, type Proof } from './downloads';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { resolveTester } from './tester';
+import { metric } from './metrics';
+import { loadPrices, storeErrorCode } from './store-prices';
+import type { StoreMessage } from './shelf-copy';
+import { testIds, testReader } from './test-reader';
+import { billingReady, checkTester } from './supabase';
+import { installStory, hasInstalledPack, needsPack, type Proof } from './downloads';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import type { Purchase } from 'expo-iap';
@@ -8,11 +13,16 @@ import { bookIds, type BookId } from './books';
 import { catalog, entitled, reconcile } from './access';
 
 type Billing = typeof import('expo-iap');
+type Tester = { id: string; allowed: boolean };
 type Store = {
+  tester: Tester | null;
+  checkingTester: boolean;
+  refreshTester: () => void;
+  priceFailed: boolean;
   canBuy: boolean;
-  downloads: Record<string, 'loading' | 'error' | 'ready'>;
+  downloadTests: (code: string, only?: BookId) => Promise<void>;
   retry: (id: string) => void;
-  owned: BookId[]; awaiting: BookId[]; prices: Partial<Record<BookId, string>>; busy: boolean; message: string;
+  owned: BookId[]; awaiting: BookId[]; prices: Partial<Record<BookId, string>>; busy: boolean; message: StoreMessage;
   buy: (id: BookId) => void; restore: () => void; refresh: () => void;
 };
 const Context = createContext<Store | null>(null);
@@ -24,42 +34,80 @@ export function useStore() {
 
 const identify = (sku: string) => bookIds.find(id => catalog[id].sku === sku);
 export const market = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
-// Opt in only when signing a separate local iPhone test build. This never
-// creates a purchase record or persists an unlock in the user's save data.
-const personal = Platform.OS === 'ios' && process.env.EXPO_PUBLIC_PROJECT_T_PHONE_BUILD === 'personal-reader';
-export const supported = !personal && (Platform.OS === 'ios' || Platform.OS === 'android') && !!requireOptionalNativeModule('ExpoIap');
-const unavailable = '결제와 구매 복원은 iOS·Android 스토어 앱에서 이용할 수 있어요.';
-const failed = '스토어 확인에 실패했어요. 연결을 확인하고 다시 시도해 주세요.';
-const pending = '결제 승인 대기 중입니다. 승인 후 자동으로 열립니다.';
+const installedTests = () => testIds.filter(id => hasInstalledPack(id));
+export const supported = !testReader && (Platform.OS === 'ios' || Platform.OS === 'android') && !!requireOptionalNativeModule('ExpoIap');
+
+export const testerSupported = supported && Platform.OS === 'ios' && !process.env.EXPO_PUBLIC_STORY_STORE_URL;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [canBuy, setCanBuy] = useState(false);
-  const [owned, setOwned] = useState<BookId[]>(personal ? bookIds.filter(id => !isRemote(id)) : []);
-  const [downloads, setDownloads] = useState<Store['downloads']>({});
+  const [tester, setTester] = useState<Tester | null>(null);
+  const [checkingTester, setCheckingTester] = useState(testerSupported);
+  const testerToken = useRef<string | null>(null);
+  const refreshTester = useRef(() => {});
+  useEffect(() => {
+    if (!testerSupported) return;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const api: Billing = require('expo-iap');
+    let generation = 0;
+    const check = async () => {
+      const current = ++generation;
+      setCheckingTester(true);
+      try {
+        // Never request an interactive App Store refresh.
+        const evidence = await api.verifyAppOwnership({});
+        const { status, token } = await resolveTester(evidence, checkTester);
+        if (current !== generation) return;
+        testerToken.current = token;
+        setTester(status);
+      } catch {
+        if (current !== generation) return;
+        testerToken.current = null;
+        setTester(null);
+      } finally {
+        if (current === generation) setCheckingTester(false);
+      }
+    };
+    refreshTester.current = check;
+    void check();
+    const listener = AppState.addEventListener('change', state => {
+      if (state === 'active') void check();
+    });
+    return () => { generation++; listener.remove(); };
+  }, []);
+  const [purchased, setPurchased] = useState<BookId[]>(() => testReader ? installedTests() : []);
+  const owned = tester?.allowed ? bookIds : purchased;
   const proofs = useRef(new Map<string, Proof>());
-  function retry(id: string) {
-    const proof = proofs.current.get(id);
+  const retry = useCallback((id: string) => {
+    const token = testerToken.current;
+    const proof = proofs.current.get(id) ?? (token ? { platform: 'ios' as const, appTransaction: token } : null);
     if (!proof || !needsPack(id)) return;
-    setDownloads(d => ({ ...d, [id]: 'loading' }));
-    installStory(id, proof).then(() => setDownloads(d => ({ ...d, [id]: 'ready' })))
-      .catch(error => {
-        if (__DEV__) console.warn('Story download failed', id, error);
-        setDownloads(d => ({ ...d, [id]: 'error' }));
-      });
-  }
+    void installStory(id, proof).catch(error => {
+      if (__DEV__) console.warn('Story download failed', id, error);
+    });
+  }, []);
   const [awaiting, setAwaiting] = useState<BookId[]>([]);
+  const [priceFailed, setPriceFailed] = useState(false);
   const [prices, setPrices] = useState<Store['prices']>({});
   const [busy, setBusy] = useState(supported && !!bookIds.length);
-  const [message, setMessage] = useState(personal ? '개발용 기기 · 내장 스토리 무료 열람' : supported ? '' : unavailable);
+  const [message, setMessage] = useState<StoreMessage>(testReader || supported ? '' : 'unavailable');
+  async function downloadTests(code: string, only?: BookId) {
+    if (!testReader || busy) return;
+    setBusy(true);
+    setMessage('');
+    const ids = testIds.filter(id => (!only || id === only) && needsPack(id));
+    try {
+      const results = await Promise.allSettled(ids.map(id => installStory(id, { testCode: code })));
+      setPurchased(installedTests());
+      const errors = results.filter(r => r.status === 'rejected');
+      setMessage(errors.length
+        ? 'testFailed'
+        : 'testComplete');
+    } finally { setBusy(false); }
+  }
   const actions = useRef<Pick<Store, 'buy' | 'restore' | 'refresh'>>({
     buy() {}, restore() {}, refresh() {},
   });
-  useEffect(() => {
-    if (!supported || !bookIds.length) return;
-    let mounted = true;
-    billingReady(Platform.OS).then(ready => { if (mounted) setCanBuy(ready); });
-    return () => { mounted = false; };
-  }, []);
   useEffect(() => {
     if (!supported || !bookIds.length) return;
     const skus = bookIds.map(id => catalog[id].sku);
@@ -71,21 +119,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let queue = Promise.resolve();
     const clear = () => { clearTimeout(timeout); waiting = undefined; };
-    const status = (text: string) => {
+    const status = (text: StoreMessage) => {
       if (!active) return;
       setMessage(text);
       setBusy(working || !!waiting);
     };
     // Serialize native snapshots, so an older restore cannot undo a new purchase.
-    function sync(restore = false, event?: Purchase) {
+    function sync(restore = false, event?: Purchase, pricesOnly = false) {
       queue = queue.then(async () => {
         if (!active) return;
         working = true;
         status('');
-        let result = '';
+        let result: StoreMessage = '';
+        let stage = 'connect';
         try {
           if (!connected) connected = await api.initConnection();
           if (!connected) throw new Error('Store unavailable');
+          if (!active) return;
+          if (!event && !restore) {
+            const [ready, response] = await Promise.all([billingReady(Platform.OS), loadPrices(skus, ids => active
+              ? api.fetchProducts({ skus: ids, type: 'in-app' }) : Promise.resolve([]))]);
+            if (!active) return;
+            setCanBuy(ready);
+            setPriceFailed(!!response.failure);
+            setPrices(Object.fromEntries([...response.prices].flatMap(([sku, price]) => {
+              const id = identify(sku);
+              return id ? [[id, price]] : [];
+            })));
+            if (response.missing.length) console.warn('[store] products', response.failure ?? 'missing', response.missing);
+            if (pricesOnly) return;
+          }
+          stage = restore ? 'restore' : 'purchases';
           if (restore) await api.restorePurchases();
           const purchases = await api.getAvailablePurchases({ onlyIncludeActiveItemsIOS: true });
           if (!active) return;
@@ -100,34 +164,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ? await api.getTransactionJwsIOS(purchase.productId).catch(() => null) : purchase.purchaseToken });
             if (event?.productId === purchase.productId || waiting === id) retry(id);
           }
-          setOwned(snapshot.owned);
+          if (!restore && waiting && snapshot.owned.includes(waiting) && event?.productId === catalog[waiting].sku
+              && entitled(event, Platform.OS)) metric('purchase', waiting);
+          setPurchased(snapshot.owned);
           setAwaiting(snapshot.pending);
           if (waiting && (snapshot.owned.includes(waiting) || snapshot.pending.includes(waiting))) clear();
-          if (snapshot.pending.length) result = pending;
+          if (snapshot.pending.length) result = 'pending';
           for (const purchase of snapshot.acknowledge) {
             try { await api.finishTransaction({ purchase, isConsumable: false }); }
-            catch { result = '구매 확인이 지연되고 있어요. 구매 복원을 다시 시도해 주세요.'; }
+            catch { result = 'delayed'; }
           }
           if (event) {
             const id = identify(event.productId);
             if (id && snapshot.owned.includes(id) && event.store === 'apple' && entitled(event, Platform.OS)) {
               await api.finishTransaction({ purchase: event, isConsumable: false });
             } else if (id && !snapshot.owned.includes(id)) {
-              result = '구매 내역 반영을 기다리고 있어요. 잠시 후 구매 복원을 눌러 주세요.';
+              result = 'syncing';
             }
           }
-          if (restore && !result) result = snapshot.owned.length ? '구매한 스토리를 복원했어요.' : '이 계정에서 구매한 스토리가 없어요.';
-          if (!event) {
-            const products = await api.fetchProducts({ skus, type: 'in-app' });
-            if (active) setPrices(Object.fromEntries((products ?? []).flatMap(p => {
-              const id = identify(p.id);
-              return id && p.displayPrice ? [[id, p.displayPrice]] : [];
-            })));
+          if (restore && !result) result = snapshot.owned.length ? 'restored' : 'noPurchases';
+        } catch (error) {
+          console.warn('[store]', stage, storeErrorCode(error));
+          if (stage === 'connect') {
+            connected = false;
+            if (active) setPriceFailed(true);
           }
-        } catch {
-          connected = false;
-          if (active) setPrices({});
-          result = failed;
+          result = 'failed';
         } finally {
           if (event && identify(event.productId) === waiting) clear();
           working = false;
@@ -139,8 +201,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       clear();
       if (e.code === 'already-owned') { sync(true); return; }
-      status(e.code === 'user-cancelled' ? '결제를 취소했어요.' :
-        e.code === 'deferred-payment' || e.code === 'pending' ? pending : failed);
+      status(e.code === 'user-cancelled' ? 'cancelled' :
+        e.code === 'deferred-payment' || e.code === 'pending' ? 'pending' : 'failed');
     }
     const update = api.purchaseUpdatedListener(p => {
       if (!active || !identify(p.productId)) return;
@@ -148,17 +210,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const id = identify(p.productId)!;
         setAwaiting(prev => prev.includes(id) ? prev : [...prev, id]);
         if (waiting === id) clear();
-        status(pending);
+        status('pending');
         return;
       }
       sync(false, p);
     });
     const failure = api.purchaseErrorListener(error);
     actions.current = {
-      refresh: () => sync(), restore: () => sync(true),
+      refresh: () => sync(false, undefined, true), restore: () => sync(true),
       buy(id) {
         if (working || waiting) return;
         if (!connected) { sync(); return; }
+        metric('buy', id);
         waiting = id;
         status('');
         timeout = setTimeout(() => { clear(); sync(); }, 90000);
@@ -178,9 +241,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       failure.remove();
       void api.endConnection().catch(() => {});
     };
-  }, []);
-  return <Context.Provider value={{ canBuy, downloads, retry, owned, awaiting, prices, busy, message,
-    buy: id => { if (canBuy) actions.current.buy(id); }, restore: () => actions.current.restore(), refresh: () => actions.current.refresh() }}>
+  }, [retry]);
+  return <Context.Provider value={{ tester, checkingTester, refreshTester: () => refreshTester.current(),
+    priceFailed, canBuy, downloadTests, retry, owned, awaiting, prices, busy: busy || checkingTester, message,
+    buy: id => { if (canBuy && prices[id] && !busy && !checkingTester && !owned.includes(id) && !awaiting.includes(id)) actions.current.buy(id); }, restore: () => actions.current.restore(), refresh: () => actions.current.refresh() }}>
     {children}
   </Context.Provider>;
 }

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
-import { useAppearance } from './library';
-
-const label = '세이브 포인트 체크';
+import { useAppearance, useLibrary } from './library';
+import { readerCopy } from './reader-copy';
 
 export function SavePointToast({ reduced, dismiss }: { reduced: boolean; dismiss: () => void }) {
   const t = useAppearance();
+  const label = readerCopy[useLibrary().prefs.language].saved;
   const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
   useEffect(() => {
     if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(label);
@@ -21,7 +21,7 @@ export function SavePointToast({ reduced, dismiss }: { reduced: boolean; dismiss
     ]);
     motion.start(({ finished }) => { if (finished) dismiss(); });
     return () => motion.stop();
-  }, [dismiss, progress, reduced]);
+  }, [dismiss, label, progress, reduced]);
 
   return <View pointerEvents="none" style={s.clip}>
     <Animated.View accessible accessibilityLabel={label} style={[s.tab, {

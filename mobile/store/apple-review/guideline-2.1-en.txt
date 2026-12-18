@@ -1,0 +1,34 @@
+Munjangsai (문장사이) — iOS 1.0.0, build 2
+
+1. Physical device recording
+[VIDEO URL] — [IPHONE MODEL], iOS [VERSION]
+The recording shows launch, a free preview, a story choice, an in-app purchase, and access to the full story.
+
+2. Purpose and audience
+Munjangsai is an illustrated interactive fiction app for teens and adults who enjoy mysteries, fantasy, and branching narratives. Readers can try a story before buying it, choose what the protagonist does next, and return to their saved place during short reading sessions. Their choices change which scenes and endings they can reach.
+
+3. How to review
+Connect to the internet. No app account, demo credentials, access code, or sample files are required. The app has no registration, login, account deletion, or user-generated content features. Readers select predefined choices and cannot publish content or interact with other users.
+
+• To switch to English, open Settings (설정) on the home screen and select English under Language (언어).
+• Open Store, select RYTA, and tap Read a free preview. Read the opening and select a choice to see the story branch.
+• Return to the story page, tap Buy RYTA next to the price, and confirm in Apple's purchase sheet. Once the full story downloads, open My stories > RYTA. Tap Download if prompted, then Start reading or Continue reading. Continue beyond the preview to access the paid scenes.
+• To restore a previous purchase, use the same Apple Account, open an unpurchased title in Store, and tap Restore purchases. Open My stories to download the owned title. Restoration recovers purchases. Reading progress and settings are stored locally on each device.
+
+4. External services
+Apple In-App Purchase (StoreKit) handles transactions and restoration. Supabase hosts the catalog, story files, and media. A Supabase Edge Function verifies Apple purchase information before allowing full-story downloads. Story choices follow prewritten branches. No live AI service generates the narrative during play.
+
+5. Regional availability
+The same stories and features are offered in all supported storefronts. Mainland China is excluded from distribution. Prices and currencies vary by storefront. Readers can select Korean, Japanese, or English in Settings.
+
+6. Regulated services and content rights
+The app provides fiction for entertainment and does not offer regulated services. I own the copyrights to all content in this build, including the stories, illustrations, music, and sound effects. No third-party content licenses are required.
+
+7. In-App Purchases
+The app and previews are free. Each of the following non-consumable purchases permanently unlocks all paths and endings in one story.
+
+• RYTA — games.theblack.projectt.ryta
+• the LAB — games.theblack.projectt.thelab
+• The Bell That Rang Twice (두 번 울린 종) — games.theblack.projectt.lastsignal
+
+There are no subscriptions or recurring fees.

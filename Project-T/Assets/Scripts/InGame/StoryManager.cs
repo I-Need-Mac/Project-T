@@ -47,6 +47,7 @@ public class StoryManager : SingletonBehaviour<StoryManager>
             Dictionary<string, object>[] curChoices = GetChoices(curStoryLoad["choice_group_ID"].ToString());
             if (!isSaveLoad)
             {
+                StoryVariables.InputConfirmed = false;
                 InventoryManager.Instance.ItemChange(curStoryLoad);
             }
             else
@@ -149,4 +150,75 @@ public class StoryManager : SingletonBehaviour<StoryManager>
         throw new System.FormatException("잘못된 선택 결과: " + resultText);
     }
 
+}
+
+internal static class StoryVariables
+{
+    public static readonly Dictionary<string, string> Values = new Dictionary<string, string>();
+    public static bool InputConfirmed;
+    public static void Clear()
+    {
+        Values.Clear();
+        InputConfirmed = false;
+    }
+
+    public static string Key(string id) => id == "이름" ? "name" : id;
+    public static readonly System.Text.RegularExpressions.Regex Input = new System.Text.RegularExpressions.Regex(
+        @"\{input:([\p{L}_][\p{L}\p{N}_-]{0,63})\|([^{}|\r\n]+)(?:\|([^{}|\r\n]*))?\}");
+    public static readonly System.Text.RegularExpressions.Regex Set = new System.Text.RegularExpressions.Regex(
+        @"^\{set:([\p{L}_][\p{L}\p{N}_-]{0,63})\|([^{}|\r\n]+)\}");
+
+    public static bool Valid(string input)
+    {
+        var value = input.Trim().Normalize();
+        return value.Length <= 64 && System.Text.RegularExpressions.Regex.IsMatch(value,
+            @"^(?=.*[\p{L}\p{N}\p{S}])[^{}<>\p{Cc}]+$");
+    }
+
+    // The child only switches forms of address after accepting the greenhouse name.
+    // The same corridor can be visited before and after that choice.
+    public static string FormatPassage(string text, string storyPath)
+    {
+        if (storyPath == "theLAB" && text.Contains("신님") &&
+            InventoryManager.Instance.GetItemList().TryGetValue("Item_dotori", out var accepted) &&
+            accepted.Data.amount > 0)
+            text = text.Replace("신님", "{호칭}");
+        return Format(text);
+    }
+
+    public static string Format(string text, int? quantity = null)
+    {
+        if (!text.Contains("{")) return text;
+        var items = InventoryManager.Instance.GetItemList();
+        int total = 0;
+        if (!Values.TryGetValue("name", out string name))
+            name = SaveLoadManager.Instance.StoryFolder == "theLAB" ? PlayerPrefs.GetString("story.readerName", "도토리") : "";
+        bool accepted = items.TryGetValue("Item_dotori", out var flag) && flag.Data.amount > 0;
+        var values = new Dictionary<string, string>(Values) {
+            ["이름"] = name, ["name"] = name, ["호칭"] = accepted ? name + "님" : "신님"
+        };
+        foreach (var pair in items)
+        {
+            var item = pair.Value.Data;
+            if (item.isShow && (item.type == 0 || item.type == 1)) total += item.amount;
+            if (!values.ContainsKey(pair.Key)) values[pair.Key] = item.amount.ToString();
+            values["수량:" + pair.Key] = item.amount.ToString();
+        }
+        values["수량"] = (quantity ?? total).ToString();
+        return System.Text.RegularExpressions.Regex.Replace(text, @"\{([^{}\s]+)\}(\(이\)|\(아/야\))?", match => {
+            string key = match.Groups[1].Value;
+            if (!values.TryGetValue(key, out string value))
+            {
+                string id = key.StartsWith("수량:") ? key.Substring(3) : key;
+                if (!InventoryManager.Instance.HasDefinition(id)) return match.Value;
+                value = "0";
+            }
+            if (value.Length == 0) return value;
+            int last = value[value.Length - 1] - '가';
+            bool final = last >= 0 && last <= 11171 && last % 28 != 0;
+            var suffix = match.Groups[2].Value;
+            if (suffix == "(아/야)") return value + (final ? "아" : "야");
+            return value + (suffix == "(이)" && final ? "이" : "");
+        });
+    }
 }

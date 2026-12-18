@@ -4,7 +4,15 @@ import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const sets = JSON.parse(readFileSync('production/frames.json'));
 const story = JSON.parse(readFileSync('LastSignal/story.json'));
-const keys = Object.keys(story.assets).filter(k=>story.assets[k].ratio);
+// The optional scenes ship as individual WebP files outside the original 2×2 atlases.
+const keys = Object.keys(story.assets).filter(k=>{
+  const asset=story.assets[k];
+  if (/^s1[3-7]\d\d$/.test(k)) {
+    if (!existsSync('LastSignal/'+asset.file)) throw Error('Missing scene art: '+k);
+    return false;
+  }
+  return asset.ratio;
+});
 if (sets.flat().length !== keys.length || keys.some(k=>!sets.flat().includes(k))) throw Error('Atlas mapping incomplete');
 const finished = [];
 for (const [i, names] of sets.entries()) {

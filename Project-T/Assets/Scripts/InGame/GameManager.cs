@@ -29,6 +29,7 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     void Start()
     {
+        StoryVariables.Clear();
         if (SaveLoadManager.Instance.IsSaveData())
         {
             SaveLoadManager.Instance.LoadData();

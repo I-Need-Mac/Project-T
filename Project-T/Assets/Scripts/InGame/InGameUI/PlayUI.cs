@@ -55,6 +55,12 @@ public class PlayUI : SingletonBehaviour<PlayUI>
     public void GenerateStoryPrepare(Dictionary<string, object> resourseTable, string storyText, List<Dictionary<string, object>> ChoiceList)
     {
         curResourseTable = resourseTable;
+        var set = StoryVariables.Set.Match(storyText);
+        if (set.Success)
+        {
+            StoryVariables.Values[StoryVariables.Key(set.Groups[1].Value)] = set.Groups[2].Value.Trim();
+            storyText = storyText.Substring(set.Length).TrimStart();
+        }
         curStoryText = storyText;
         curChoiceList = ChoiceList;
 
@@ -116,21 +122,43 @@ public class PlayUI : SingletonBehaviour<PlayUI>
 
     public IEnumerator StartTyping(TextContent textInstance) //타이핑 IEnumerator
     {
-        isTypingSkip = false;
-
-        for (int i = 0; i <= curStoryText.Length && !isTypingSkip; i++)
+        var input = StoryVariables.Input.Match(curStoryText);
+        string text = input.Success ? curStoryText.Substring(0, input.Index) : curStoryText;
+        text = StoryVariables.FormatPassage(text, storyPath);
+        yield return TypeFrom(textInstance, text, 0);
+        if (input.Success)
         {
-            textInstance.TextMeshProUGUI.text = curStoryText.Substring(0, i);
+            var id = StoryVariables.Key(input.Groups[1].Value);
+            if (!StoryVariables.InputConfirmed)
+            {
+                if (!StoryVariables.Values.TryGetValue(id, out string initial)) initial = input.Groups[3].Value;
+                LayoutRebuilder.ForceRebuildLayoutImmediate(storyUi.scrollRect.content);
+                storyUi.scrollRect.verticalNormalizedPosition = 0;
+                playingUiTK.AskVariable(input.Groups[2].Value, initial, value => {
+                    StoryVariables.Values[id] = value;
+                    StoryVariables.InputConfirmed = true;
+                    SaveLoadManager.Instance.SaveData();
+                });
+                yield return new WaitUntil(() => StoryVariables.InputConfirmed);
+            }
+            var after = StoryVariables.FormatPassage(curStoryText.Substring(input.Index + input.Length), storyPath);
+            yield return TypeFrom(textInstance, text + after, text.Length);
+        }
+        playingUiTK.ChoiceSetting(curChoiceList);
+    }
+
+    private IEnumerator TypeFrom(TextContent textInstance, string text, int start)
+    {
+        isTypingSkip = false;
+        for (int i = start; i <= text.Length && !isTypingSkip; i++)
+        {
+            textInstance.TextMeshProUGUI.text = text.Substring(0, i);
             yield return new WaitForSeconds(typingSpeed);
         }
-        
-        textInstance.TextMeshProUGUI.text = curStoryText;
-
+        textInstance.TextMeshProUGUI.text = text;
         textInstance.rectTransform.sizeDelta = new Vector2(textInstance.rectTransform.sizeDelta.x, textInstance.TextMeshProUGUI.preferredHeight);
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(storyUi.scrollRect.content);
-
-        playingUiTK.ChoiceSetting(curChoiceList);
     }
     #endregion
 
@@ -145,7 +173,7 @@ public class PlayUI : SingletonBehaviour<PlayUI>
             if (entry.Value.Data.type == 0 && entry.Value.Data.isShow == true && entry.Value.Data.amount != 0)
             {
                 ItemContent itemInstance = Instantiate(ResourcesManager.Load<GameObject>(Define.UI_PATH + "ItemContent"), inventoryUi.scrollRect.content).GetComponent<ItemContent>();
-                itemInstance.itemName.text = entry.Value.Data.itemname;
+                itemInstance.itemName.text = StoryVariables.Format(entry.Value.Data.itemname, entry.Value.Data.amount);
                 if (!string.Equals(entry.Value.Data.imagePath, ""))
                 {
                     itemInstance.itemImage.sprite = ImageLoader.Instance.LoadLocalImageToSprite(entry.Value.Data.imagePath);
@@ -155,7 +183,7 @@ public class PlayUI : SingletonBehaviour<PlayUI>
             else if (entry.Value.Data.type == 1 && entry.Value.Data.isShow == true && entry.Value.Data.amount != 0)
             {
                 ItemContent itemInstance = Instantiate(ResourcesManager.Load<GameObject>(Define.UI_PATH + "ItemContent"), inventoryUi.scrollRect.content).GetComponent<ItemContent>();
-                itemInstance.itemName.text = entry.Value.Data.itemname;
+                itemInstance.itemName.text = StoryVariables.Format(entry.Value.Data.itemname, entry.Value.Data.amount);
                 if (!string.Equals(entry.Value.Data.imagePath, ""))
                 {
                     itemInstance.itemImage.sprite = ImageLoader.Instance.LoadLocalImageToSprite(entry.Value.Data.imagePath);

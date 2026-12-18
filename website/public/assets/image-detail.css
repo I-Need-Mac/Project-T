@@ -1,0 +1,17 @@
+.pictureOpen{cursor:zoom-in}
+.pictureOpen.over,.pictureDrop.over,.pictureOpen:focus-visible{outline:3px dashed #87404a;outline-offset:-4px}
+dialog.pictureDetail{width:min(1180px,94vw);max-width:96vw;max-height:94dvh;padding:0;border:1px solid #d5cbb9;color:#31261e;border-radius:14px;background:#fffdf8;overflow:auto;font:15px/1.6 system-ui}
+.pictureDetail::backdrop{background:#20181299;backdrop-filter:blur(3px)}
+.pictureTop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;overflow-wrap:anywhere}
+.pictureDetail button{padding:8px 12px;border:1px solid #d4c7b6;background:#fffdf8;border-radius:7px;font:inherit;font-size:14px;white-space:nowrap;color:#74363e;cursor:pointer}
+.pictureDetail button:hover{background:#f8eee5}
+.pictureGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);border-top:1px solid #ddd4c5}
+.pictureDrop{background:#eeeae2;display:flex;align-items:center;justify-content:center;gap:12px;padding:20px;flex-direction:column;min-width:0}
+.pictureDrop img{width:100%;height:min(56dvh,630px);object-fit:contain;display:block}
+.pictureDrop span{font-size:13px;color:#625647;text-align:center}
+.pictureUses{max-height:74dvh;overflow:auto;padding:0 20px 24px;overflow-wrap:anywhere;min-width:0}
+.pictureUses .pictureTop{position:sticky;top:0;background:#fffdf8;padding:17px 0}
+.pictureUses details{margin:0;border-top:1px solid #dfd6c7;padding:12px 0}
+.pictureUses summary{cursor:pointer;color:#753841;font-size:14px}
+.pictureUses p{line-height:1.85;white-space:pre-wrap;color:#3a3029}
+@media(max-width:740px){.pictureGrid{grid-template-columns:1fr}.pictureDrop img{height:34dvh}.pictureUses{max-height:none}.pictureTop{padding:10px 14px}}

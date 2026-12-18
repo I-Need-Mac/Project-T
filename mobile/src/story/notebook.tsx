@@ -1,20 +1,23 @@
+import { settingsCopy } from './settings-copy';
+import { testReader } from './test-reader';
 import { BackButton } from './reader-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useImperativeHandle, useState, type Ref } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppearance } from './library';
+import { useLibrary } from './library';
 import { highlight, notesKey, saveNote, type Citation, type Note, type Pen } from './notes';
 
 const blank = (): Note => ({ id: '', body: '', quote: '', updated: 0 });
-const penNames: [Pen, string][] = [['yellow', '노랑'], ['mint', '민트'], ['pink', '분홍']];
+const pens: Pen[] = ['yellow', 'mint', 'pink'];
 
 export function Notebook({ bookId, quote, close, menu, ref, list, setList, jump, resolve }: {
   bookId: string; quote: Citation | null; close: () => void; menu: () => void; ref: Ref<{ back: () => void }>;
   resolve: (n: Note) => Note; list: Note[] | null | undefined; setList: (notes: Note[]) => void; jump: (note: Note) => boolean;
 }) {
-  const t = useAppearance();
-  const key = notesKey(bookId);
+  const { theme: t, prefs } = useLibrary();
+  const ui = settingsCopy[prefs.language];
+  const key = notesKey(testReader ? 'test:' + bookId : bookId);
   const [draft, edit] = useState<Note | null>(() => quote
     ? list?.find(n => n.anchor === quote.anchor && n.quote === quote.quote) ?? { ...blank(), ...quote, pen: 'yellow' }
     : null);
@@ -46,7 +49,7 @@ export function Notebook({ bookId, quote, close, menu, ref, list, setList, jump,
       finish();
     } catch {
       ask(null);
-      setError('메모를 저장하지 못했어요. 저장 공간을 확인해 주세요.');
+      setError(ui.saveError);
     } finally { setBusy(false); }
   }
 
@@ -62,56 +65,56 @@ export function Notebook({ bookId, quote, close, menu, ref, list, setList, jump,
   return <SafeAreaView style={{ flex: 1, backgroundColor: t.page }} accessibilityViewIsModal>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.frame}>
       <View style={[s.row, { borderColor: t.line }]}>
-        <BackButton onPress={back} label={draft ? '뒤로 가기' : '메뉴로 돌아가기'} disabled={busy} />
-        <Text accessibilityRole="header" style={[s.title, { color: t.color }]}>{draft ? draft.id ? '메모 수정' : '새 메모' : '메모'}</Text>
-        {draft ? action('저장', () => list && persist(saveNote(list, draft)),
-          !list || !!confirm || (!draft.body.trim() && !draft.quote), true) : action('완료', close)}
+        <BackButton onPress={back} label={draft ? ui.back : ui.menu} disabled={busy} />
+        <Text accessibilityRole="header" style={[s.title, { color: t.color }]}>{draft ? draft.id ? ui.editNote : ui.newNote : ui.note}</Text>
+        {draft ? action(ui.save, () => list && persist(saveNote(list, draft)),
+          !list || !!confirm || (!draft.body.trim() && !draft.quote), true) : action(ui.done, close)}
       </View>
-      {list === undefined && <Text style={[s.hint, { color: t.muted }]}>메모를 불러오는 중…</Text>}
-      {list === null && <Text style={[s.hint, { color: t.muted }]}>메모를 불러오지 못했어요. 다시 열어 주세요.</Text>}
+      {list === undefined && <Text style={[s.hint, { color: t.muted }]}>{ui.loadingNotes}</Text>}
+      {list === null && <Text style={[s.hint, { color: t.muted }]}>{ui.noteError}</Text>}
       {!!error && <Text accessibilityRole="alert" style={[s.hint, { color: t.color }]}>{error}</Text>}
       {confirm && draft ? <View style={s.content}>
-        <Text style={[s.body, { color: t.color }]}>{confirm === 'delete' ? '이 메모를 삭제할까요?' : '저장하지 않은 내용을 버릴까요?'}</Text>
+        <Text style={[s.body, { color: t.color }]}>{confirm === 'delete' ? ui.confirmDelete : ui.confirmDiscard}</Text>
         <View style={s.actions}>
-          {action('돌아가기', () => ask(null))}
-          {confirm === 'delete' ? action('삭제', () => list && persist(list.filter(n => n.id !== draft.id)), false, true)
-            : action('버리기', finish, false, true)}
+          {action(ui.goBack, () => ask(null))}
+          {confirm === 'delete' ? action(ui.remove, () => list && persist(list.filter(n => n.id !== draft.id)), false, true)
+            : action(ui.discard, finish, false, true)}
         </View>
       </View> : draft ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
         {!!draft.quote && <>
           {citation(draft)}
           {draft.anchor && <View style={s.pens}>
-            <Text style={{ color: t.muted }}>형광펜</Text>
-            {penNames.map(([pen, label]) => <Pressable key={pen} accessibilityRole="button"
-              accessibilityLabel={label + ' 형광펜'} accessibilityState={{ selected: pen === draft.pen }}
+            <Text style={{ color: t.muted }}>{ui.highlighter}</Text>
+            {pens.map(pen => <Pressable key={pen} accessibilityRole="button"
+              accessibilityLabel={ui.pens[pen]} accessibilityState={{ selected: pen === draft.pen }}
               style={s.swatch} onPress={() => edit({ ...draft, pen: draft.pen === pen ? undefined : pen })}>
               <View style={[s.tint, { backgroundColor: highlight(pen, t.dark) }]}>
                 <Text style={{ color: t.color }}>{pen === draft.pen ? '✓' : ''}</Text>
               </View>
             </Pressable>)}
-            {action('없음', () => edit({ ...draft, pen: undefined }))}
+            {action(ui.none, () => edit({ ...draft, pen: undefined }))}
           </View>}
         </>}
-        <TextInput multiline autoFocus editable={!busy} accessibilityLabel="메모 내용" value={draft.body}
-          onChangeText={body => edit({ ...draft, body })} placeholder={draft.quote ? '인용한 문장에 생각을 덧붙여 보세요.' : '기억해 두고 싶은 내용을 적어 보세요.'}
+        <TextInput multiline autoFocus editable={!busy} accessibilityLabel={ui.noteBody} value={draft.body}
+          onChangeText={body => edit({ ...draft, body })} placeholder={draft.quote ? ui.quotePlaceholder : ui.notePlaceholder}
           placeholderTextColor={t.muted} style={[s.body, s.input, { color: t.color, borderColor: t.line, backgroundColor: t.card }]} />
-        {!!draft.id && action('메모 삭제', () => ask('delete'))}
+        {!!draft.id && action(ui.deleteNote, () => ask('delete'))}
       </ScrollView> : <ScrollView contentContainerStyle={s.content}>
-        {action('＋ 메모 추가', () => edit(blank()), !list, true)}
-        {list?.length === 0 && <Text style={[s.hint, { color: t.muted }]}>본문이나 이미 고른 선택지를 길게 누르면{'\n'}그 문장을 인용해 메모할 수 있어요.</Text>}
+        {action(ui.addNote, () => edit(blank()), !list, true)}
+        {list?.length === 0 && <Text style={[s.hint, { color: t.muted }]}>{ui.emptyNotes}</Text>}
         {list?.map(note => <View key={note.id} style={[s.card, { borderColor: t.line, backgroundColor: t.card }]}>
-          {!!note.quote && <Pressable accessibilityRole="button" accessibilityLabel={'본문으로 이동 ' + note.quote}
+          {!!note.quote && <Pressable accessibilityRole="button" accessibilityLabel={ui.jump + ' ' + note.quote}
             onPress={() => {
-              if (!jump(note)) setError('현재 읽은 경로에서 인용한 위치를 특정할 수 없어요.');
+              if (!jump(note)) setError(ui.jumpError);
             }}>
             {citation(note, true)}
-            <Text style={{ color: t.muted, marginTop: 6, fontSize: 13 }}>본문으로 이동  ›</Text>
+            <Text style={{ color: t.muted, marginTop: 6, fontSize: 13 }}>{ui.jump}  ›</Text>
           </Pressable>}
           <Pressable accessibilityRole="button" onPress={() => { setError(''); edit(resolve(note)); }}>
             {!!note.body && <Text numberOfLines={4} style={[s.body, { color: t.color }]}>{note.body}</Text>}
             <View style={s.meta}>
-              <Text style={{ color: t.muted, fontSize: 13 }}>{new Date(note.updated).toLocaleString('ko-KR')}</Text>
-              <Text style={{ color: t.color }}>수정</Text>
+              <Text style={{ color: t.muted, fontSize: 13 }}>{new Date(note.updated).toLocaleString(ui.dateLocale)}</Text>
+              <Text style={{ color: t.color }}>{ui.edit}</Text>
             </View>
           </Pressable>
         </View>)}

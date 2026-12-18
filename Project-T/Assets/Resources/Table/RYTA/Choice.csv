@@ -1,195 +1,195 @@
 choice_TID,choice_group_ID,result_Index,Choice_type,hidden_Choice_condition_type,hidden_Choice_condition_Standard,hidden_Choice_condition_value,choice_text_ID,condition1_type,condition1_standard,condition1_value,condition2_type,condition2_standard,condition2_value,And_result,Condition1_result,Condition2_result,fail_result
 수식,Choice_부가설명_00,수식,히든이냐 딤드냐,,,,,컨디션 1 판별 기준,,,컨디션2 판별 기준,,,컨디션1 2 모두 성공,컨디션1 성공,컨디션2 성공,컨디션1 2 모두 실패
 String,String,int,Enum,,,,string,string,Enum,int,string,Enum,int,string,string,string,string
-Choice_Story_00001,Choice_Story_0000,1,Normal,Null,Null,, 순수한 아이들이 읽었을 때 때묻지 않은 상상력을 펼칠 수 있는 이야기.,Null,Null,,Null,Null,,,,,R0004_P100
-Choice_Story_00002,Choice_Story_0000,2,Normal,Null,Null,, 아이들이 읽는 현실성 없는 판타지적 이야기.,Null,Null,,Null,Null,,,,,R0004_P100
-Choice_Story_00003,Choice_Story_0000,3,Normal,Null,Null,, 지금은 읽을 수 없는 유치한 이야기.,Null,Null,,Null,Null,,,,,R0004_P100
-Choice_Story_00041,Choice_Story_0004,1,Normal,Null,Null,, 발걸음을 돌려 아예 다른 곳으로 자리를 옮긴다,Null,Null,,Null,Null,,,,,R0006_P100
-Choice_Story_00061,Choice_Story_0006,1,Normal,Null,Null,, 문을 연다.,Null,Null,,Null,Null,,,,,R0008_P100
-Choice_Story_00081,Choice_Story_0008,1,Normal,Null,Null,, 뒤를 돈다.,Null,Null,,Null,Null,,,,,R0010_P100
-Choice_Story_00101,Choice_Story_0010,1,Normal,Null,Null,, \q어\c어.. 혹시 여기 명빈도서관 아닌가요?\q,Null,Null,,Null,Null,,,,,R0012_P100
-Choice_Story_00121,Choice_Story_0012,1,Normal,Null,Null,, \q어\c어.. 그럼 여기 어디에요?”,Null,Null,,Null,Null,,,,,R0014_P100
-Choice_Story_00141,Choice_Story_0014,1,Normal,Null,Null,, 옷?,Null,Null,,Null,Null,,,,,R0017_P100
-Choice_Story_00142,Choice_Story_0014,2,Normal,Null,Null,, 빨간 모자?,Null,Null,,Null,Null,,,,,R0018_P100
-Choice_Story_00171,Choice_Story_0017,1,Normal,Null,Null,, 다가간다.,Null,Null,,Null,Null,,,,,R0020_P100
-Choice_Story_00172,Choice_Story_0017,2,Normal,Null,Null,, 그 자리에서 지켜본다.,Null,Null,,Null,Null,,,,,R0034_P100
-Choice_Story_00181,Choice_Story_0018,1,Normal,Null,Null,, 다가간다.,Null,Null,,Null,Null,,,,,R0020_P100
-Choice_Story_00182,Choice_Story_0018,2,Normal,Null,Null,, 그 자리에서 지켜본다.,Null,Null,,Null,Null,,,,,R0034_P100
-Choice_Story_00201,Choice_Story_0020,1,Normal,Null,Null,, 사람들 사이의 좁은 틈으로 쳐다본다,Null,Null,,Null,Null,,,,,R0023_P100
-Choice_Story_00202,Choice_Story_0020,2,Normal,Null,Null,,  틈에서 빠져나와 대화만 엿듣는다.,Null,Null,,Null,Null,,,,,R0028_P100
-Choice_Story_00231,Choice_Story_0023,1,Normal,Null,Null,, 사람들에 의해 뒤로 물러난다.,Null,Null,,Null,Null,,,,,R0025_P100
-Choice_Story_00251,Choice_Story_0025,1,Normal,Null,Null,, 빨간 모자님?,Null,Null,,Null,Null,,,,,R0029_P100
-Choice_Story_00281,Choice_Story_0028,1,Normal,Null,Null,, 빨간 모자님?,Null,Null,,Null,Null,,,,,R0029_P100
-Choice_Story_00291,Choice_Story_0029,1,Normal,Null,Null,, 처음 도착했던 집으로 다시 돌아간다.,Null,Null,,Null,Null,,,,,R0031_P100
-Choice_Story_00311,Choice_Story_0031,1,Normal,Null,Null,, 그 자리에 쭈그려 앉는다.,Null,Null,,Null,Null,,,,,R0033_P100
-Choice_Story_00331,Choice_Story_0033,1,Normal,Null,Null,, 마을을 지킨다?,Null,Null,,Null,Null,,,,,R0042_P100
-Choice_Story_00341,Choice_Story_0034,1,Normal,Null,Null,, \q어떻게 생겼나요?\q,Null,Null,,Null,Null,,,,,R0036_P100
-Choice_Story_00361,Choice_Story_0036,1,Normal,Null,Null,, \q주변에 있는 사람들은 뭐하는 사람들이죠?\q,Null,Null,,Null,Null,,,,,R0038_P100
-Choice_Story_00381,Choice_Story_0038,1,Normal,Null,Null,, 뭐야\c 저 빨간 모자가 무슨 신이야?,Null,Null,,Null,Null,,,,,R0040_P100
-Choice_Story_00401,Choice_Story_0040,1,Normal,Null,Null,, 마을을 지킨다?,Null,Null,,Null,Null,,,,,R0042_P100
-Choice_Story_00421,Choice_Story_0042,1,Normal,Null,Null,, \q빨간 모자님이 마을을 지킨다고요?\q,Null,Null,,Null,Null,,,,,R0044_P100
-Choice_Story_00441,Choice_Story_0044,1,Normal,Null,Null,, 빨간 모자\c 할머니\c 늑대...?,Null,Null,,Null,Null,,,,,R0046_P100
-Choice_Story_00461,Choice_Story_0046,1,Normal,Null,Null,, 이 모든 게 빨간 모자 이야기라면 지금까지 내가 본 상황이 이해가 간다.,Null,Null,,Null,Null,,,,,R0049_P100
-Choice_Story_00462,Choice_Story_0046,2,Normal,Null,Null,, 이 모든 게 빨간 모자 이야기라고 하더라도 이게 말이 되는 이야기인가?,Null,Null,,Null,Null,,,,,R0053_P100
-Choice_Story_00491,Choice_Story_0049,1,Normal,Null,Null,, \q혹시 늑대의 배에 돌을 넣었다고 하던가요?\q,Null,Null,,Null,Null,,,,,R0051_P100
-Choice_Story_00511,Choice_Story_0051,1,Normal,Null,Null,, 빨간 모자 이야기가 맞구나.,Null,Null,,Null,Null,,,,,R0059_P100
-Choice_Story_00531,Choice_Story_0053,1,Normal,Null,Null,, \q혹시 늑대의 배에 돌을 넣었다고 하던가요?\q,Null,Null,,Null,Null,,,,,R0055_P100
-Choice_Story_00551,Choice_Story_0055,1,Normal,Null,Null,, 말도 안되는 이야기라고 생각했는데. ,Null,Null,,Null,Null,,,,,R0057_P100
-Choice_Story_00571,Choice_Story_0057,1,Normal,Null,Null,, 난 지금 빨간 모자의 이야기에 들어와 있다.,Null,Null,,Null,Null,,,,,R0059_P100
-Choice_Story_00591,Choice_Story_0059,1,Normal,Null,Null,, 빨간 모자의 이야기가 다 사실이라는 건가?,Null,Null,,Null,Null,,,,,R0062_P100
-Choice_Story_00592,Choice_Story_0059,2,Normal,Null,Null,, 빨간 모자의 이야기는 너무 비현실적인 거 아닌가?,Null,Null,,Null,Null,,,,,R0064_P100
-Choice_Story_00621,Choice_Story_0062,1,Normal,Null,Null,, 근데 늑대의 배 속에서 꺼낸 할머니가 살아있을 수 있나...?,Null,Null,,Null,Null,,,,,R0066_P100
-Choice_Story_00641,Choice_Story_0064,1,Normal,Null,Null,, 제일 이상한 건 늑대 배에서 꺼낸 할머니가 살아있다는 거지.,Null,Null,,Null,Null,,,,,R0066_P100
-Choice_Story_00661,Choice_Story_0066,1,Normal,Null,Null,, \q빨간 모자의 말을 다 믿으세요?\q,Null,Null,,Null,Null,,,,,R0068_P100
-Choice_Story_00681,Choice_Story_0068,1,Normal,Null,Null,, \q그럴리가요. 궁금한 게 많아서 그런거죠.\q,Null,Null,,Null,Null,,,,,R0070_P100
-Choice_Story_00701,Choice_Story_0070,1,Dimmed,Item_repeat,Equal,1000, 4등분으로 접혀진 종이,Null,Null,,Null,Null,,,,,R0072_P100
-Choice_Story_00702,Choice_Story_0070,2,Dimmed,Item_repeat,Equal,100, 찰랑거리는 갈색 주머니,Null,Null,,Null,Null,,,,,R0084_P100
-Choice_Story_00703,Choice_Story_0070,3,Dimmed,Item_repeat,Equal,10, 둘둘 말려있는 종이,Null,Null,,Null,Null,,,,,R0086_P100
-Choice_Story_00721,Choice_Story_0072,1,Normal,Null,Null,, 어떤 소원이든 들어준다면 나를 다시 현실로 돌려보내줄 수 있을까.,Null,Null,,Null,Null,,,,,R0074_P100
-Choice_Story_00741,Choice_Story_0074,1,Normal,Null,Null,, 필요한 게 뭐인지만 정확히 기억해야지.,Null,Null,,Null,Null,,,,,R0076_P100
-Choice_Story_00761,Choice_Story_0076,1,Normal,Null,Null,, 하트여왕의 왕관이라...,Null,Null,,Null,Null,,,,,R0078_P100
-Choice_Story_00781,Choice_Story_0078,1,Normal,Null,Null,, 과자집 주인?,Null,Null,,Null,Null,,,,,R0080_P100
-Choice_Story_00801,Choice_Story_0080,1,Normal,Null,Null,, 작은 요정은 누굴까?,Null,Null,,Null,Null,,,,,R0082_P100
-Choice_Story_00821,Choice_Story_0082,1,Normal,Null,Null,, 다시 접어 가방에 넣는다. ,Item_repeat,Equal,0001,Null,Null,,,R0093_P100,,R0703_P100
-Choice_Story_00841,Choice_Story_0084,1,Normal,Null,Null,, 단단히 입구를 닫고 가방에 넣는다. ,Item_repeat,Equal,0001,Null,Null,,,R0093_P100,,R0703_P100
-Choice_Story_00861,Choice_Story_0086,1,Normal,Null,Null,, 리타?,Null,Null,,Null,Null,,,,,R0088_P100
-Choice_Story_00881,Choice_Story_0088,1,Normal,Null,Null,,  … 책?,Null,Null,,Null,Null,,,,,R0090_P100
-Choice_Story_00901,Choice_Story_0090,1,Normal,Null,Null,, 이럴 줄 알았다면 책을 펼쳐라도 보고 올걸.,Null,Null,,Null,Null,,,,,R0092_P100
-Choice_Story_00921,Choice_Story_0092,1,Normal,Null,Null,, 붉은 줄로 묶어 가방에 넣는다.,Item_repeat,Equal,0001,Null,Null,,,R0093_P100,,R0703_P100
-Choice_Story_00931,Choice_Story_0093,1,Normal,Null,Null,, 지금 바로 못 간다는 게 문제이긴 하지만...,Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_00951,Choice_Story_0095,1,Normal,Null,Null,, 분수대 쪽으로 간다.,Null,Null,,Null,Null,,,,,R0097_P100
-Choice_Story_00952,Choice_Story_0095,2,Normal,Null,Null,, 집의 초인종을 누른다.,Null,Null,,Null,Null,,,,,R0099_P100
-Choice_Story_00971,Choice_Story_0097,1,Normal,Null,Null,,  \q저기요\c 여기 혹시 민박이나 펜션이 있을까요?\q.,Null,Null,,Null,Null,,,,,R0105_P100
-Choice_Story_00991,Choice_Story_0099,1,Normal,Null,Null,, \q이 근처에 머무를 만한 곳이 있을까 해서요.\q,Null,Null,,Null,Null,,,,,R0101_P100
-Choice_Story_01011,Choice_Story_0101,1,Normal,Null,Null,,  천천히 3번가 쪽으로 걸어간다.,Null,Null,,Null,Null,,,,,R0103_P100
-Choice_Story_01031,Choice_Story_0103,1,Normal,Null,Null,, 근데 그건 빨간 모자가 계속 쓰고 있을 텐데.,Null,Null,,Null,Null,,,,,R0109_P100
-Choice_Story_01051,Choice_Story_0105,1,Normal,Null,Null,,  \q3번가 6\c7\c8이라구요? 감사합니다.\q,Null,Null,,Null,Null,,,,,R0107_P100
-Choice_Story_01071,Choice_Story_0107,1,Normal,Null,Null,, 근데 그건 빨간 모자가 계속 쓰고 있을 텐데.,Null,Null,,Null,Null,,,,,R0109_P100
-Choice_Story_01091,Choice_Story_0109,1,Normal,Null,Null,, 똑똑똑.,Null,Null,,Null,Null,,,,,R0111_P100
-Choice_Story_01111,Choice_Story_0111,1,Normal,Null,Null,, \q여기가 김 사장님 펜션이라고 얘기 듣고 찾아왔습니다.\q,Null,Null,,Null,Null,,,,,R0114_P100
-Choice_Story_01112,Choice_Story_0111,2,Normal,Null,Null,, \q머무를 곳이 필요해서요. 여기 펜션 맞죠?\q,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01141,Choice_Story_0114,1,Normal,Null,Null,5,  주머니에서 금화 5개를 꺼내 건낸다.,Null,Null,5,Null,Null,,,,,R0117_P100
-Choice_Story_01151,Choice_Story_0115,1,Normal,Null,Null,5,  주머니에서 금화 5개를 꺼내 건낸다.,Null,Null,5,Null,Null,,,,,R0117_P100
-Choice_Story_01171,Choice_Story_0117,1,Normal,Null,Null,, \q감사합니다.\q,Null,Null,,Null,Null,,,,,R0120_P100
-Choice_Story_01172,Choice_Story_0117,2,Normal,Null,Null,, \q아\c 네.\q,Null,Null,,Null,Null,,,,,R0120_P100
-Choice_Story_01201,Choice_Story_0120,1,Normal,Null,Null,, 오\c 뭐야. 생각보다 진짜 괜찮은데?,Null,Null,,Null,Null,,,,,R0122_P100
-Choice_Story_01221,Choice_Story_0122,1,Normal,Null,Null,, 아\c 진짜 피곤하네-.,Null,Null,,Null,Null,,,,,R0124_P100
-Choice_Story_01241,Choice_Story_0124,1,Normal,Null,Null,, 발을 움직인다.,Null,Null,,Null,Null,,,,,R0126_P100
-Choice_Story_01261,Choice_Story_0126,1,Normal,Null,Null,,  \q왜 이래?\q,Null,Null,,Null,Null,,,,,R0129_P100
-Choice_Story_01262,Choice_Story_0126,2,Normal,Null,Null,, \q나 죽은 건가?\q,Null,Null,,Null,Null,,,,,R0130_P100
-Choice_Story_01291,Choice_Story_0129,1,Normal,Null,Null,, \q누구야?!\q,Null,Null,,Null,Null,,,,,R0133_P100
-Choice_Story_01292,Choice_Story_0129,2,Normal,Null,Null,,  \q나 좀 도와주세요?!\q,Null,Null,,Null,Null,,,,,R0133_P100
-Choice_Story_01301,Choice_Story_0130,1,Normal,Null,Null,, \q누구야?!\q,Null,Null,,Null,Null,,,,,R0133_P100
-Choice_Story_01302,Choice_Story_0130,2,Normal,Null,Null,,  \q나 좀 도와주세요?!\q,Null,Null,,Null,Null,,,,,R0133_P100
-Choice_Story_01331,Choice_Story_0133,1,Normal,Null,Null,, 움직이려는 모든 것을 멈춘다.,Null,Null,,Null,Null,,,,,R0136_P100
-Choice_Story_01332,Choice_Story_0133,2,Normal,Null,Null,, 계속 발버둥치려 한다.,Null,Null,,Null,Null,,,,,R0136_P100
+Choice_Story_00001,Choice_Story_0000,1,Normal,Null,Null,, 읽고 나면 옷장 뒤를 꼭 한 번 열어 보게 되는 책.,Null,Null,,Null,Null,,,,,R0004_P100
+Choice_Story_00002,Choice_Story_0000,2,Normal,Null,Null,, 늑대가 말을 해도 아무도 놀라지 않는 이야기.,Null,Null,,Null,Null,,,,,R0004_P100
+Choice_Story_00003,Choice_Story_0000,3,Normal,Null,Null,, 이 나이에 읽기엔 좀 유치하지.,Null,Null,,Null,Null,,,,,R0004_P100
+Choice_Story_00041,Choice_Story_0004,1,Normal,Null,Null,, 옆 서가로 넘어간다.,Null,Null,,Null,Null,,,,,R0006_P100
+Choice_Story_00061,Choice_Story_0006,1,Normal,Null,Null,, 손바닥을 문지르며 문을 민다.,Null,Null,,Null,Null,,,,,R0008_P100
+Choice_Story_00081,Choice_Story_0008,1,Normal,Null,Null,, 등 뒤의 문을 더듬는다.,Null,Null,,Null,Null,,,,,R0010_P100
+Choice_Story_00101,Choice_Story_0010,1,Normal,Null,Null,, \q저기요. 여기 명빈도서관 맞죠?\q,Null,Null,,Null,Null,,,,,R0012_P100
+Choice_Story_00121,Choice_Story_0012,1,Normal,Null,Null,, \q그럼 여기가 어디예요?\q,Null,Null,,Null,Null,,,,,R0014_P100
+Choice_Story_00141,Choice_Story_0014,1,Normal,Null,Null,, 내가 뭘 입고 있길래?,Null,Null,,Null,Null,,,,,R0017_P100
+Choice_Story_00142,Choice_Story_0014,2,Normal,Null,Null,, 빨간 모자한테 ‘님’을 붙인다고?,Null,Null,,Null,Null,,,,,R0018_P100
+Choice_Story_00171,Choice_Story_0017,1,Normal,Null,Null,, 망토 자락을 추슬러 사람들 틈에 끼어든다.,Null,Null,,Null,Null,,,,,R0020_P100
+Choice_Story_00172,Choice_Story_0017,2,Normal,Null,Null,, 집주인 옆에 남는다.,Null,Null,,Null,Null,,,,,R0034_P100
+Choice_Story_00181,Choice_Story_0018,1,Normal,Null,Null,, 가서 직접 찾아본다.,Null,Null,,Null,Null,,,,,R0020_P100
+Choice_Story_00182,Choice_Story_0018,2,Normal,Null,Null,, 여기서 눈에 띄는 사람을 찾아본다.,Null,Null,,Null,Null,,,,,R0034_P100
+Choice_Story_00201,Choice_Story_0020,1,Normal,Null,Null,, 키를 낮춰 팔꿈치 사이로 들여다본다.,Null,Null,,Null,Null,,,,,R0023_P100
+Choice_Story_00202,Choice_Story_0020,2,Normal,Null,Null,, 한 발 빠져서 무슨 말들을 하는지 듣는다.,Null,Null,,Null,Null,,,,,R0028_P100
+Choice_Story_00231,Choice_Story_0023,1,Normal,Null,Null,, 나도 얼떨결에 손을 든다.,Null,Null,,Null,Null,,,,,R0025_P100
+Choice_Story_00251,Choice_Story_0025,1,Normal,Null,Null,, 다들 저 애를 뭐라고 부르는 거야?,Null,Null,,Null,Null,,,,,R0029_P100
+Choice_Story_00281,Choice_Story_0028,1,Normal,Null,Null,, 빨간 모자님이라니.,Null,Null,,Null,Null,,,,,R0029_P100
+Choice_Story_00291,Choice_Story_0029,1,Normal,Null,Null,, 나왔던 문으로 돌아간다.,Null,Null,,Null,Null,,,,,R0031_P100
+Choice_Story_00311,Choice_Story_0031,1,Normal,Null,Null,, 문 앞 계단에 털썩 주저앉는다.,Null,Null,,Null,Null,,,,,R0033_P100
+Choice_Story_00331,Choice_Story_0033,1,Normal,Null,Null,, 잠깐\c 마을을 지킨다고?,Null,Null,,Null,Null,,,,,R0042_P100
+Choice_Story_00341,Choice_Story_0034,1,Normal,Null,Null,, \q얼굴은 잘 안 보이는데\c 어떻게 생긴 분이에요?\q,Null,Null,,Null,Null,,,,,R0036_P100
+Choice_Story_00361,Choice_Story_0036,1,Normal,Null,Null,, \q다들 뭘 드리는 거예요?\q,Null,Null,,Null,Null,,,,,R0038_P100
+Choice_Story_00381,Choice_Story_0038,1,Normal,Null,Null,, 지켜 달라고 돈을 내면\c 그건 시주 아닌가?,Null,Null,,Null,Null,,,,,R0040_P100
+Choice_Story_00401,Choice_Story_0040,1,Normal,Null,Null,, 대체 뭘 막아 주길래?,Null,Null,,Null,Null,,,,,R0042_P100
+Choice_Story_00421,Choice_Story_0042,1,Normal,Null,Null,, \q뭐가 나오기라도 해요\c 이 마을에?\q,Null,Null,,Null,Null,,,,,R0044_P100
+Choice_Story_00441,Choice_Story_0044,1,Normal,Null,Null,, 빨간 모자에 할머니\c 거기다 늑대까지.,Null,Null,,Null,Null,,,,,R0046_P100
+Choice_Story_00461,Choice_Story_0046,1,Normal,Null,Null,, 설마 내가 그 책 속에 들어온 건가?,Null,Null,,Null,Null,,,,,R0049_P100
+Choice_Story_00462,Choice_Story_0046,2,Normal,Null,Null,, 이름이 좀 겹친다고 다 동화야?,Null,Null,,Null,Null,,,,,R0053_P100
+Choice_Story_00491,Choice_Story_0049,1,Normal,Null,Null,, \q그 늑대 배에 혹시 돌을 채워 넣었어요?\q,Null,Null,,Null,Null,,,,,R0051_P100
+Choice_Story_00511,Choice_Story_0051,1,Normal,Null,Null,, 내가 아는 그 이야기다.,Null,Null,,Null,Null,,,,,R0059_P100
+Choice_Story_00531,Choice_Story_0053,1,Normal,Null,Null,, \q혹시 늑대 배에 돌까지 넣었다고 하던가요?\q,Null,Null,,Null,Null,,,,,R0055_P100
+Choice_Story_00551,Choice_Story_0055,1,Normal,Null,Null,, 돌멩이를 주워 본다.,Null,Null,,Null,Null,,,,,R0057_P100
+Choice_Story_00571,Choice_Story_0057,1,Normal,Null,Null,, 인정하자. 여긴 빨간 모자 이야기 속이다.,Null,Null,,Null,Null,,,,,R0059_P100
+Choice_Story_00591,Choice_Story_0059,1,Normal,Null,Null,, 내가 읽은 대로 벌어졌을까?,Null,Null,,Null,Null,,,,,R0062_P100
+Choice_Story_00592,Choice_Story_0059,2,Normal,Null,Null,, 누가 지어낸 거라면?,Null,Null,,Null,Null,,,,,R0064_P100
+Choice_Story_00621,Choice_Story_0062,1,Normal,Null,Null,, 통째로 삼켜졌다가 멀쩡히 밥을 먹어?,Null,Null,,Null,Null,,,,,R0066_P100
+Choice_Story_00641,Choice_Story_0064,1,Normal,Null,Null,, 그러고 보니 할머니는 배 속에서 어떻게 숨을 쉬셨지?,Null,Null,,Null,Null,,,,,R0066_P100
+Choice_Story_00661,Choice_Story_0066,1,Normal,Null,Null,, \q그분 말이면 다 믿으세요?\q,Null,Null,,Null,Null,,,,,R0068_P100
+Choice_Story_00681,Choice_Story_0068,1,Normal,Null,Null,, \q그럴 리가요. 제가 여긴 처음이라서요.\q,Null,Null,,Null,Null,,,,,R0070_P100
+Choice_Story_00701,Choice_Story_0070,1,Dimmed,Item_repeat,Equal,1000, 네 겹으로 접힌 종이를 편다.,Null,Null,,Null,Null,,,,,R0072_P100
+Choice_Story_00702,Choice_Story_0070,2,Dimmed,Item_repeat,Equal,100, 짤랑거리는 주머니를 연다.,Null,Null,,Null,Null,,,,,R0084_P100
+Choice_Story_00703,Choice_Story_0070,3,Dimmed,Item_repeat,Equal,10, 붉은 끈으로 묶은 두루마리를 푼다.,Null,Null,,Null,Null,,,,,R0086_P100
+Choice_Story_00721,Choice_Story_0072,1,Normal,Null,Null,, 집에 보내 달라는 소원도 되겠지?,Null,Null,,Null,Null,,,,,R0074_P100
+Choice_Story_00741,Choice_Story_0074,1,Normal,Null,Null,, 빨간 모자의… 빨간 모자?,Null,Null,,Null,Null,,,,,R0076_P100
+Choice_Story_00761,Choice_Story_0076,1,Normal,Null,Null,, 두 번째 줄을 읽는다.,Null,Null,,Null,Null,,,,,R0078_P100
+Choice_Story_00781,Choice_Story_0078,1,Normal,Null,Null,, 그다음은 과자 집 주인…,Null,Null,,Null,Null,,,,,R0080_P100
+Choice_Story_00801,Choice_Story_0080,1,Normal,Null,Null,, 마지막으로 요정의 가루.,Null,Null,,Null,Null,,,,,R0082_P100
+Choice_Story_00821,Choice_Story_0082,1,Normal,Null,Null,, ‘어떤 소원이든’이 안으로 가게 접어 넣는다.,Item_repeat,Equal,0001,Null,Null,,,R0093_P100,,R0703_P100
+Choice_Story_00841,Choice_Story_0084,1,Normal,Null,Null,, 두 번 매듭을 지어 가방에 넣는다.,Item_repeat,Equal,0001,Null,Null,,,R0093_P100,,R0703_P100
+Choice_Story_00861,Choice_Story_0086,1,Normal,Null,Null,, 손끝으로 긴 획을 따라간다.,Null,Null,,Null,Null,,,,,R0088_P100
+Choice_Story_00881,Choice_Story_0088,1,Normal,Null,Null,, 도서관에서 본 그 책!,Null,Null,,Null,Null,,,,,R0090_P100
+Choice_Story_00901,Choice_Story_0090,1,Normal,Null,Null,, 한 장이라도 넘겨 볼걸.,Null,Null,,Null,Null,,,,,R0092_P100
+Choice_Story_00921,Choice_Story_0092,1,Normal,Null,Null,, 다시 말아 붉은 끈으로 묶는다.,Item_repeat,Equal,0001,Null,Null,,,R0093_P100,,R0703_P100
+Choice_Story_00931,Choice_Story_0093,1,Normal,Null,Null,, 오늘 집에 가긴 글렀네.,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_00951,Choice_Story_0095,1,Normal,Null,Null,, 분수대에서 숙소를 물어본다.,Null,Null,,Null,Null,,,,,R0097_P100
+Choice_Story_00952,Choice_Story_0095,2,Normal,Null,Null,, 민망해도 집주인 집 초인종을 다시 누른다.,Null,Null,,Null,Null,,,,,R0099_P100
+Choice_Story_00971,Choice_Story_0097,1,Normal,Null,Null,, \q저기요\c 근처에 하루 묵을 만한 데가 있을까요?\q,Null,Null,,Null,Null,,,,,R0105_P100
+Choice_Story_00991,Choice_Story_0099,1,Normal,Null,Null,, \q딱 하나만 더 여쭤볼게요. 근처에 잘 데가 있을까요?\q,Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01011,Choice_Story_0101,1,Normal,Null,Null,, 3번가 표지판을 찾는다.,Null,Null,,Null,Null,,,,,R0103_P100
+Choice_Story_01031,Choice_Story_0103,1,Normal,Null,Null,, 진짜 모자를 달라고 할 핑계를 궁리한다.,Null,Null,,Null,Null,,,,,R0109_P100
+Choice_Story_01051,Choice_Story_0105,1,Normal,Null,Null,, \q3번가 6\c 7\c 8이요? 감사합니다!\q,Null,Null,,Null,Null,,,,,R0107_P100
+Choice_Story_01071,Choice_Story_0107,1,Normal,Null,Null,, 뭐라고 해야 순순히 모자를 벗어 줄까?,Null,Null,,Null,Null,,,,,R0109_P100
+Choice_Story_01091,Choice_Story_0109,1,Normal,Null,Null,, 헛기침을 하고 문을 두드린다.,Null,Null,,Null,Null,,,,,R0111_P100
+Choice_Story_01111,Choice_Story_0111,1,Normal,Null,Null,, \q김 사장님을 찾으라고 하셔서요.\q,Null,Null,,Null,Null,,,,,R0114_P100
+Choice_Story_01112,Choice_Story_0111,2,Normal,Null,Null,, \q네. 오늘 빈방 있어요?\q,Null,Null,,Null,Null,,,,,R0115_P100
+Choice_Story_01141,Choice_Story_0114,1,Normal,Null,Null,5, 나머지 네 닢을 마저 건넨다.,Null,Null,5,Null,Null,,,,,R0117_P100
+Choice_Story_01151,Choice_Story_0115,1,Normal,Null,Null,5, 손바닥을 펴서 금화 다섯 닢을 내민다.,Null,Null,5,Null,Null,,,,,R0117_P100
+Choice_Story_01171,Choice_Story_0117,1,Normal,Null,Null,, \q그 말씀이 제일 반갑네요. 감사합니다.\q,Null,Null,,Null,Null,,,,,R0120_P100
+Choice_Story_01172,Choice_Story_0117,2,Normal,Null,Null,, \q아\c 네.\q 못 들은 척 열쇠를 챙긴다.,Null,Null,,Null,Null,,,,,R0120_P100
+Choice_Story_01201,Choice_Story_0120,1,Normal,Null,Null,, 201호 앞에서 열쇠를 꺼낸다.,Null,Null,,Null,Null,,,,,R0122_P100
+Choice_Story_01221,Choice_Story_0122,1,Normal,Null,Null,, 두 침대 중 문에서 먼 쪽에 엎어진다.,Null,Null,,Null,Null,,,,,R0124_P100
+Choice_Story_01241,Choice_Story_0124,1,Normal,Null,Null,, 발끝으로 바닥을 짚어 본다.,Null,Null,,Null,Null,,,,,R0126_P100
+Choice_Story_01261,Choice_Story_0126,1,Normal,Null,Null,, \q왜 이래\c 내 몸?\q,Null,Null,,Null,Null,,,,,R0129_P100
+Choice_Story_01262,Choice_Story_0126,2,Normal,Null,Null,, \q설마 나 죽었어?\q,Null,Null,,Null,Null,,,,,R0130_P100
+Choice_Story_01291,Choice_Story_0129,1,Normal,Null,Null,, \q거기 누구야?\q,Null,Null,,Null,Null,,,,,R0133_P100
+Choice_Story_01292,Choice_Story_0129,2,Normal,Null,Null,, \q웃지만 말고 좀 도와주세요!\q,Null,Null,,Null,Null,,,,,R0133_P100
+Choice_Story_01301,Choice_Story_0130,1,Normal,Null,Null,, \q누구야!\q,Null,Null,,Null,Null,,,,,R0133_P100
+Choice_Story_01302,Choice_Story_0130,2,Normal,Null,Null,, \q거기요\c 나 좀 도와줘요!\q,Null,Null,,Null,Null,,,,,R0133_P100
+Choice_Story_01331,Choice_Story_0133,1,Normal,Null,Null,, 숨을 죽이고 기다린다.,Null,Null,,Null,Null,,,,,R0136_P100
+Choice_Story_01332,Choice_Story_0133,2,Normal,Null,Null,, 어떻게든 목을 돌려 본다.,Null,Null,,Null,Null,,,,,R0136_P100
 Choice_Story_01361,Choice_Story_0136,1,Normal,Null,Null,, \q나 알아요?\q,Null,Null,,Null,Null,,,,,R0140_P100
-Choice_Story_01362,Choice_Story_0136,2,Normal,Null,Null,, \q이번에 오는 애라뇨.\q,Null,Null,,Null,Null,,,,,R0153_P100
-Choice_Story_01363,Choice_Story_0136,3,Normal,Null,Null,,  \q저 가지고 뭐 하시려고요?\q,Null,Null,,Null,Null,,,,,R0166_P100
-Choice_Story_01401,Choice_Story_0140,1,Normal,Null,Null,, 도대체 뭐하자는 거지.,Null,Null,,Null,Null,,,,,R0142_P100
-Choice_Story_01421,Choice_Story_0142,1,Normal,Null,Null,, 적당히 아는 건 뭐야. ,Null,Null,,Null,Null,,,,,R0144_P100
-Choice_Story_01441,Choice_Story_0144,1,Normal,Null,Null,, \q왜 웃어요?\q,Null,Null,,Null,Null,,,,,R0147_P100
-Choice_Story_01442,Choice_Story_0144,2,Normal,Null,Null,, \q적당히 안다는 건 뭐에요?\q,Null,Null,,Null,Null,,,,,R0148_P100
-Choice_Story_01471,Choice_Story_0147,1,Normal,Null,Null,,  \q근데 나 좀 움직일 수 있게는 못해주나요?\q,Null,Null,,Null,Null,,,,,R0150_P100
-Choice_Story_01481,Choice_Story_0148,1,Normal,Null,Null,,  \q근데 나 좀 움직일 수 있게는 못해주나요?\q,Null,Null,,Null,Null,,,,,R0150_P100
-Choice_Story_01501,Choice_Story_0150,1,Normal,Null,Null,,  손으로 잼잼한다.,Null,Null,,Null,Null,,,,,R0152_P100
-Choice_Story_01521,Choice_Story_0152,1,Normal,Null,Null,,  \q누가 보면 연예인인 줄.\q,Null,Null,,Null,Null,,,,,R0185_P100
-Choice_Story_01522,Choice_Story_0152,2,Normal,Null,Null,, \q뭐하는 사람이야..?\q,Null,Null,,Null,Null,,,,,R0186_P100
-Choice_Story_01531,Choice_Story_0153,1,Normal,Null,Null,,  뒷걸음질친다.,Null,Null,,Null,Null,,,,,R0155_P100
+Choice_Story_01362,Choice_Story_0136,2,Normal,Null,Null,, \q이번에 오는 애라니요? 또 누가 왔었어요?\q,Null,Null,,Null,Null,,,,,R0153_P100
+Choice_Story_01363,Choice_Story_0136,3,Normal,Null,Null,, \q저한테 무슨 짓을 하려고요?\q,Null,Null,,Null,Null,,,,,R0166_P100
+Choice_Story_01401,Choice_Story_0140,1,Normal,Null,Null,, 대답할 때까지 나도 빤히 본다.,Null,Null,,Null,Null,,,,,R0142_P100
+Choice_Story_01421,Choice_Story_0142,1,Normal,Null,Null,, 어디까지 아는지 한번 들어 보자.,Null,Null,,Null,Null,,,,,R0144_P100
+Choice_Story_01441,Choice_Story_0144,1,Normal,Null,Null,, \q뭐가 그렇게 웃겨요?\q,Null,Null,,Null,Null,,,,,R0147_P100
+Choice_Story_01442,Choice_Story_0144,2,Normal,Null,Null,, \q적당히가 어느 정도인데요?\q,Null,Null,,Null,Null,,,,,R0148_P100
+Choice_Story_01471,Choice_Story_0147,1,Normal,Null,Null,, \q얼굴 말고 다른 데도 좀 움직이게 해 줄래요?\q,Null,Null,,Null,Null,,,,,R0150_P100
+Choice_Story_01481,Choice_Story_0148,1,Normal,Null,Null,, \q이것 좀 풀어 줘요. 손가락 하나 못 움직이겠어요.\q,Null,Null,,Null,Null,,,,,R0150_P100
+Choice_Story_01501,Choice_Story_0150,1,Normal,Null,Null,, 손가락을 하나씩 펴 본다.,Null,Null,,Null,Null,,,,,R0152_P100
+Choice_Story_01521,Choice_Story_0152,1,Normal,Null,Null,, \q누가 보면 연예인인 줄 알겠네.\q,Null,Null,,Null,Null,,,,,R0185_P100
+Choice_Story_01522,Choice_Story_0152,2,Normal,Null,Null,, \q대체 뭐 하는 사람이야?\q,Null,Null,,Null,Null,,,,,R0186_P100
+Choice_Story_01531,Choice_Story_0153,1,Normal,Null,Null,, 간신히 중심을 잡고 뒤로 물러선다.,Null,Null,,Null,Null,,,,,R0155_P100
 Choice_Story_01551,Choice_Story_0155,1,Normal,Null,Null,, \q뭐야!\q,Null,Null,,Null,Null,,,,,R0158_P100
-Choice_Story_01552,Choice_Story_0155,2,Normal,Null,Null,,  \q어디 간 거야?\q,Null,Null,,Null,Null,,,,,R0159_P100
+Choice_Story_01552,Choice_Story_0155,2,Normal,Null,Null,, \q어디 갔어요?\q,Null,Null,,Null,Null,,,,,R0159_P100
 Choice_Story_01581,Choice_Story_0158,1,Normal,Null,Null,, 손을 잡고 일어난다.,Null,Null,,Null,Null,,,,,R0162_P100
-Choice_Story_01582,Choice_Story_0158,2,Normal,Null,Null,, 손을 무시하고 혼자 일어난다.,Null,Null,,Null,Null,,,,,R0163_P100
+Choice_Story_01582,Choice_Story_0158,2,Normal,Null,Null,, 혼자 일어난다.,Null,Null,,Null,Null,,,,,R0163_P100
 Choice_Story_01591,Choice_Story_0159,1,Normal,Null,Null,, 손을 잡고 일어난다.,Null,Null,,Null,Null,,,,,R0162_P100
-Choice_Story_01592,Choice_Story_0159,2,Normal,Null,Null,, 손을 무시하고 혼자 일어난다.,Null,Null,,Null,Null,,,,,R0163_P100
-Choice_Story_01621,Choice_Story_0162,1,Normal,Null,Null,, 남자와 거리를 두고 서 있는다.,Null,Null,,Null,Null,,,,,R0165_P100
-Choice_Story_01631,Choice_Story_0163,1,Normal,Null,Null,, 남자와 거리를 두고 서 있는다.,Null,Null,,Null,Null,,,,,R0165_P100
-Choice_Story_01651,Choice_Story_0165,1,Normal,Null,Null,,  \q누가 보면 연예인인 줄.\q,Null,Null,,Null,Null,,,,,R0185_P100
-Choice_Story_01652,Choice_Story_0165,2,Normal,Null,Null,, \q뭐하는 사람이야..?\q,Null,Null,,Null,Null,,,,,R0186_P100
-Choice_Story_01661,Choice_Story_0166,1,Normal,Null,Null,, \q저 Rh+ AB형이고 고혈압도 있는데.\q,Null,Null,,Null,Null,,,,,R0168_P100
-Choice_Story_01681,Choice_Story_0168,1,Normal,Null,Null,, \q그럴 시간에 저 좀 움직일 수 있게 도와주시겠어요?\q,Null,Null,,Null,Null,,,,,R0178_P100
-Choice_Story_01682,Choice_Story_0168,2,Normal,Null,Null,, \q그것도 참 쓸데없는 소리네요.\q,Null,Null,,Null,Null,,,,,R0172_P100
-Choice_Story_01683,Choice_Story_0168,3,Normal,Null,Null,, \q저한테는 많이 중요한 정보라서.\q,Null,Null,,Null,Null,,,,,R0174_P100
-Choice_Story_01721,Choice_Story_0172,1,Normal,Null,Null,, \q말하는 본새는 그만 보시고 저 좀 도와주실래요?\q,Null,Null,,Null,Null,,,,,R0178_P100
-Choice_Story_01741,Choice_Story_0174,1,Normal,Null,Null,, \q그럼 무슨 생각을 해야 하나요?\q,Null,Null,,Null,Null,,,,,R0176_P100
-Choice_Story_01761,Choice_Story_0176,1,Normal,Null,Null,, \q아\c 그런가요?\q,Null,Null,,Null,Null,,,,,R0178_P100
-Choice_Story_01781,Choice_Story_0178,1,Normal,Null,Null,, \q감사합니다.\q,Null,Null,,Null,Null,,,,,R0181_P100
-Choice_Story_01782,Choice_Story_0178,2,Normal,Null,Null,, \q보내주시는 건가요?\q,Null,Null,,Null,Null,,,,,R0182_P100
-Choice_Story_01811,Choice_Story_0181,1,Normal,Null,Null,,  \q누가 보면 연예인인 줄.\q,Null,Null,,Null,Null,,,,,R0185_P100
-Choice_Story_01812,Choice_Story_0181,2,Normal,Null,Null,, \q뭐하는 사람이야..?\q,Null,Null,,Null,Null,,,,,R0186_P100
-Choice_Story_01821,Choice_Story_0182,1,Normal,Null,Null,,  \q누가 보면 연예인인 줄.\q,Null,Null,,Null,Null,,,,,R0185_P100
-Choice_Story_01822,Choice_Story_0182,2,Normal,Null,Null,, \q뭐하는 사람이야..?\q,Null,Null,,Null,Null,,,,,R0186_P100
-Choice_Story_01851,Choice_Story_0185,1,Normal,Null,Null,, \q허...\q,Null,Null,,Null,Null,,,,,R0189_P100
-Choice_Story_01861,Choice_Story_0186,1,Normal,Null,Null,,  \q원래 세계...?\q,Null,Null,,Null,Null,,,,,R0189_P100
-Choice_Story_01891,Choice_Story_0189,1,Normal,Null,Null,, \q뭐야? 여긴.\q,Null,Null,,Null,Null,,,,,R0191_P100
-Choice_Story_01911,Choice_Story_0191,1,Normal,Null,Null,, 의자에 앉는다.,Null,Null,,Null,Null,,,,,R0193_P100
-Choice_Story_01931,Choice_Story_0193,1,Normal,Null,Null,, 살짝 갸우뚱하며 고개를 끄덕인다.,Null,Null,,Null,Null,,,,,R0197_P100
-Choice_Story_01932,Choice_Story_0193,2,Normal,Null,Null,, 고개를 좌우로 흔든다.,Null,Null,,Null,Null,,,,,R0197_P100
-Choice_Story_01933,Choice_Story_0193,3,Normal,Null,Null,,  눈을 크게 뜨고 남자를 쳐다본다.,Null,Null,,Null,Null,,,,,R0197_P100
-Choice_Story_01971,Choice_Story_0197,1,Normal,Null,Null,, \q저 책 제목이란 것까지밖에 몰라요. 책을 읽어 보지는 않아서.\q,Null,Null,,Null,Null,,,,,R0199_P100
-Choice_Story_01991,Choice_Story_0199,1,Normal,Null,Null,, 고개를 젓는다.,Null,Null,,Null,Null,,,,,R0202_P100
-Choice_Story_01992,Choice_Story_0199,2,Normal,Null,Null,, \q아뇨\c 그냥 빨간 모자 책인 줄 알았는데요.\q,Null,Null,,Null,Null,,,,,R0202_P100
-Choice_Story_02021,Choice_Story_0202,1,Normal,Null,Null,, \q지금 겪고 있는 빨간 모자는 알고 있던 이야기의 뒷 이야기 같던데.\q,Null,Null,,Null,Null,,,,,R0204_P100
-Choice_Story_02041,Choice_Story_0204,1,Normal,Null,Null,, 고개를 끄덕인다.,Null,Null,,Null,Null,,,,,R0207_P100
-Choice_Story_02042,Choice_Story_0204,2,Normal,Null,Null,, \q근데 질문이 있는데.\q,Null,Null,,Null,Null,,,,,R0212_P100
-Choice_Story_02071,Choice_Story_0207,1,Normal,Null,Null,, \q어떻게 얻을 수 있는데요?\q,Null,Null,,Null,Null,,,,,R0209_P100
-Choice_Story_02091,Choice_Story_0209,1,Normal,Null,Null,, \q힌트는 없나요?\q,Null,Null,,Null,Null,,,,,R0211_P100
-Choice_Story_02111,Choice_Story_0211,1,Normal,Null,Null,, \q그래서 당신은 누군데요?\q,Null,Null,,Null,Null,,,,,R0225_P100
-Choice_Story_02121,Choice_Story_0212,1,Normal,Null,Null,, \q원작 동화를 망가뜨릴 수도 있나요?\q,Null,Null,,Null,Null,,,,,R0214_P100
-Choice_Story_02141,Choice_Story_0214,1,Normal,Null,Null,,  \q음-\c 예를 들면 인어공주에 나오는 왕자를 먼저 죽여버리거나...\q,Null,Null,,Null,Null,,,,,R0217_P100
-Choice_Story_02142,Choice_Story_0214,2,Normal,Null,Null,, \q그냥요-\c 제가 원작 동화를 망쳐버릴 수도 있잖아요?\q,Null,Null,,Null,Null,,,,,R0217_P100
-Choice_Story_02171,Choice_Story_0217,1,Normal,Null,Null,, \q그래서 되나요\c 안되나요?\q,Null,Null,,Null,Null,,,,,R0219_P100
-Choice_Story_02191,Choice_Story_0219,1,Normal,Null,Null,,  \q그쪽한테 재밌는 걸 보여 주려는 건 아닌데.\q,Null,Null,,Null,Null,,,,,R0222_P100
-Choice_Story_02192,Choice_Story_0219,2,Normal,Null,Null,, \q감사해야 하는 건지는 모르겠지만 감사합니다.\q,Null,Null,,Null,Null,,,,,R0223_P100
-Choice_Story_02221,Choice_Story_0222,1,Normal,Null,Null,, \q그래서 당신은 누군데요?\q,Null,Null,,Null,Null,,,,,R0225_P100
-Choice_Story_02231,Choice_Story_0223,1,Normal,Null,Null,, \q그래서 당신은 누군데요?\q,Null,Null,,Null,Null,,,,,R0225_P100
-Choice_Story_02251,Choice_Story_0225,1,Normal,Null,Null,,  \q신?\q,Null,Null,,Null,Null,,,,,R0229_P100
-Choice_Story_02252,Choice_Story_0225,2,Normal,Null,Null,, \q이 책의 작가?\q,Null,Null,,Null,Null,,,,,R0232_P100
-Choice_Story_02253,Choice_Story_0225,3,Normal,Null,Null,,  \q도우미?\q,Null,Null,,Null,Null,,,,,R0245_P100
-Choice_Story_02291,Choice_Story_0229,1,Normal,Null,Null,, \q그렇긴 한데 평범한 사람은 아니잖아요.\q,Null,Null,,Null,Null,,,,,R0231_P100
-Choice_Story_02311,Choice_Story_0231,1,Normal,Null,Null,, \q그럼 도움이 필요하면 불러도 되나요?\q,Null,Null,,Null,Null,,,,,R0253_P100
-Choice_Story_02321,Choice_Story_0232,1,Normal,Null,Null,, 고개를 끄덕인다.,Null,Null,,Null,Null,,,,,R0235_P100
-Choice_Story_02322,Choice_Story_0232,2,Normal,Null,Null,, \q그럼 뭔데요?\q,Null,Null,,Null,Null,,,,,R0242_P100
-Choice_Story_02351,Choice_Story_0235,1,Normal,Null,Null,, \q작가랑 교류한다고요?\q,Null,Null,,Null,Null,,,,,R0237_P100
-Choice_Story_02371,Choice_Story_0237,1,Normal,Null,Null,,  고개를 끄덕이며 계속 쳐다본다.,Null,Null,,Null,Null,,,,,R0239_P100
-Choice_Story_02391,Choice_Story_0239,1,Normal,Null,Null,, \q우리에게 어떤 도움을 주나요?\q,Null,Null,,Null,Null,,,,,R0241_P100
-Choice_Story_02411,Choice_Story_0241,1,Normal,Null,Null,, \q그럼 도움이 필요하면 불러도 되나요?\q,Null,Null,,Null,Null,,,,,R0253_P100
-Choice_Story_02421,Choice_Story_0242,1,Normal,Null,Null,, \q우리에게 어떤 도움을 주는데요?\q,Null,Null,,Null,Null,,,,,R0244_P100
-Choice_Story_02441,Choice_Story_0244,1,Normal,Null,Null,, \q그럼 도움이 필요하면 불러도 되나요?\q,Null,Null,,Null,Null,,,,,R0253_P100
-Choice_Story_02451,Choice_Story_0245,1,Normal,Null,Null,, \q뭐하는 거죠?\q,Null,Null,,Null,Null,,,,,R0247_P100
-Choice_Story_02471,Choice_Story_0247,1,Normal,Null,Null,, \q한 마디로 이 '리타'의 관리자네요.\q,Null,Null,,Null,Null,,,,,R0249_P100
-Choice_Story_02491,Choice_Story_0249,1,Normal,Null,Null,, \q그게 무슨 말이죠?\q,Null,Null,,Null,Null,,,,,R0251_P100
-Choice_Story_02511,Choice_Story_0251,1,Normal,Null,Null,, \q그럼 도움이 필요하면 불러도 되나요?\q,Null,Null,,Null,Null,,,,,R0253_P100
-Choice_Story_02531,Choice_Story_0253,1,Normal,Null,Null,, \q그러다 내가 이 세계를 망치면요?\q,Null,Null,,Null,Null,,,,,R0255_P100
-Choice_Story_02551,Choice_Story_0255,1,Normal,Null,Null,, \q날 지워버린다고요?\q,Null,Null,,Null,Null,,,,,R0258_P100
-Choice_Story_02552,Choice_Story_0255,2,Normal,Null,Null,, \q그럼 전 현실로 돌아갈 수 있나요?\q ,Null,Null,,Null,Null,,,,,R0263_P100
-Choice_Story_02581,Choice_Story_0258,1,Normal,Null,Null,,  \q그럼 난 어떻게 되는 거에요?\q,Null,Null,,Null,Null,,,,,R0260_P100
-Choice_Story_02601,Choice_Story_0260,1,Normal,Null,Null,, \q현실의 나는 왜 사라지는데요?\q,Null,Null,,Null,Null,,,,,R0262_P100
-Choice_Story_02621,Choice_Story_0262,1,Normal,Null,Null,,  \q왜 나예요?\q,Null,Null,,Null,Null,,,,,R0265_P100
-Choice_Story_02631,Choice_Story_0263,1,Normal,Null,Null,,  \q왜 나예요?\q,Null,Null,,Null,Null,,,,,R0265_P100
-Choice_Story_02651,Choice_Story_0265,1,Normal,Null,Null,, \q당사자는 무슨 죄야?\q,Null,Null,,Null,Null,,,,,R0268_P100
-Choice_Story_02652,Choice_Story_0265,2,Normal,Null,Null,, \q뭐같네.\q,Null,Null,,Null,Null,,,,,R0270_P100
-Choice_Story_02681,Choice_Story_0268,1,Normal,Null,Null,, \q그쪽이 만나면 전해 줘요. 이런 거 생각보다 거지같다고.\q,Null,Null,,Null,Null,,,,,R0272_P100
-Choice_Story_02701,Choice_Story_0270,1,Normal,Null,Null,, \q마음에 드는 거는 제 상관 아니고 참 거지 같네요.\q,Null,Null,,Null,Null,,,,,R0272_P100
-Choice_Story_02721,Choice_Story_0272,1,Normal,Null,Null,, \q제가 현실로 살아서 돌아가는 방법은 오즈를 만나는 방법 하나 뿐인가요?\q,Null,Null,,Null,Null,,,,,R0274_P100
-Choice_Story_02741,Choice_Story_0274,1,Normal,Null,Null,, \q그럼 앞 사람들은 어떻게 됐나요?\q,Null,Null,,Null,Null,,,,,R0276_P100
-Choice_Story_02742,Choice_Story_0274,2,Normal,Null,Null,, \q오즈가 있긴 한가요?\q,Null,Null,,Null,Null,,,,,R0284_P100
-Choice_Story_02743,Choice_Story_0274,3,Normal,Null,Null,, \q지금이라도 현실로 가는 방법은 없나요?\q,Null,Null,,Null,Null,,,,,R0288_P100
-Choice_Story_02761,Choice_Story_0276,1,Normal,Null,Null,, \q여기에 살 수도 있나요?\q,Null,Null,,Null,Null,,,,,R0279_P100
+Choice_Story_01592,Choice_Story_0159,2,Normal,Null,Null,, 그 손을 피해 혼자 일어난다.,Null,Null,,Null,Null,,,,,R0163_P100
+Choice_Story_01621,Choice_Story_0162,1,Normal,Null,Null,, 손을 놓고 한 걸음 물러선다.,Null,Null,,Null,Null,,,,,R0165_P100
+Choice_Story_01631,Choice_Story_0163,1,Normal,Null,Null,, 입술을 꾹 다물고 거리를 둔다.,Null,Null,,Null,Null,,,,,R0165_P100
+Choice_Story_01651,Choice_Story_0165,1,Normal,Null,Null,, \q누가 보면 연예인인 줄 알겠네.\q,Null,Null,,Null,Null,,,,,R0185_P100
+Choice_Story_01652,Choice_Story_0165,2,Normal,Null,Null,, \q대체 뭐 하는 사람이야?\q,Null,Null,,Null,Null,,,,,R0186_P100
+Choice_Story_01661,Choice_Story_0166,1,Normal,Null,Null,, \q저 Rh 양성 AB형이고요. 고혈압도 있어요.\q,Null,Null,,Null,Null,,,,,R0168_P100
+Choice_Story_01681,Choice_Story_0168,1,Normal,Null,Null,, \q그럼 이제 저 좀 풀어 주실래요?\q,Null,Null,,Null,Null,,,,,R0178_P100
+Choice_Story_01682,Choice_Story_0168,2,Normal,Null,Null,, \q그것도 참 쓸데없는 정보네요.\q,Null,Null,,Null,Null,,,,,R0172_P100
+Choice_Story_01683,Choice_Story_0168,3,Normal,Null,Null,, \q저한텐 꽤 중요한 정보거든요.\q,Null,Null,,Null,Null,,,,,R0174_P100
+Choice_Story_01721,Choice_Story_0172,1,Normal,Null,Null,, \q제 첫인상은 이쯤 보시고\c 몸 좀 풀어 주실래요?\q,Null,Null,,Null,Null,,,,,R0178_P100
+Choice_Story_01741,Choice_Story_0174,1,Normal,Null,Null,, \q그럼 무슨 생각을 해야 하는데요?\q,Null,Null,,Null,Null,,,,,R0176_P100
+Choice_Story_01761,Choice_Story_0176,1,Normal,Null,Null,, \q어떻게 하면 풀어 주실 건데요?\q,Null,Null,,Null,Null,,,,,R0178_P100
+Choice_Story_01781,Choice_Story_0178,1,Normal,Null,Null,, \q아\c 감사합니다.\q,Null,Null,,Null,Null,,,,,R0181_P100
+Choice_Story_01782,Choice_Story_0178,2,Normal,Null,Null,, \q이제 집에 보내 주시는 거예요?\q,Null,Null,,Null,Null,,,,,R0182_P100
+Choice_Story_01811,Choice_Story_0181,1,Normal,Null,Null,, \q누가 보면 연예인인 줄 알겠네.\q,Null,Null,,Null,Null,,,,,R0185_P100
+Choice_Story_01812,Choice_Story_0181,2,Normal,Null,Null,, \q대체 뭐 하는 사람이야?\q,Null,Null,,Null,Null,,,,,R0186_P100
+Choice_Story_01821,Choice_Story_0182,1,Normal,Null,Null,, \q누가 보면 연예인인 줄 알겠네.\q,Null,Null,,Null,Null,,,,,R0185_P100
+Choice_Story_01822,Choice_Story_0182,2,Normal,Null,Null,, \q대체 뭐 하는 사람이야?\q,Null,Null,,Null,Null,,,,,R0186_P100
+Choice_Story_01851,Choice_Story_0185,1,Normal,Null,Null,, \q그 사람들은 집에 안 갔어요?\q,Null,Null,,Null,Null,,,,,R0189_P100
+Choice_Story_01861,Choice_Story_0186,1,Normal,Null,Null,, \q돌아가는 방법을 아세요?\q,Null,Null,,Null,Null,,,,,R0189_P100
+Choice_Story_01891,Choice_Story_0189,1,Normal,Null,Null,, \q여긴 또 어디예요?\q,Null,Null,,Null,Null,,,,,R0191_P100
+Choice_Story_01911,Choice_Story_0191,1,Normal,Null,Null,, 의자를 당겨 앉는다.,Null,Null,,Null,Null,,,,,R0193_P100
+Choice_Story_01931,Choice_Story_0193,1,Normal,Null,Null,, 표지를 가리키며 끄덕인다.,Null,Null,,Null,Null,,,,,R0197_P100
+Choice_Story_01932,Choice_Story_0193,2,Normal,Null,Null,, 솔직하게 고개를 젓는다.,Null,Null,,Null,Null,,,,,R0197_P100
+Choice_Story_01933,Choice_Story_0193,3,Normal,Null,Null,, 어떻게 그 책이 여기 있지?,Null,Null,,Null,Null,,,,,R0197_P100
+Choice_Story_01971,Choice_Story_0197,1,Normal,Null,Null,, \q제목이랑 표지에 있는 질문까지만요.\q,Null,Null,,Null,Null,,,,,R0199_P100
+Choice_Story_01991,Choice_Story_0199,1,Normal,Null,Null,, 차마 대답이 안 나와 고개만 젓는다.,Null,Null,,Null,Null,,,,,R0202_P100
+Choice_Story_01992,Choice_Story_0199,2,Normal,Null,Null,, \q그냥 빨간 모자 이야기 속인 줄 알았는데요.\q,Null,Null,,Null,Null,,,,,R0202_P100
+Choice_Story_02021,Choice_Story_0202,1,Normal,Null,Null,, \q제가 본 건 빨간 모자 이야기가 끝난 다음 같던데요.\q,Null,Null,,Null,Null,,,,,R0204_P100
+Choice_Story_02041,Choice_Story_0204,1,Normal,Null,Null,, 일단 책에서 손을 뗀다.,Null,Null,,Null,Null,,,,,R0207_P100
+Choice_Story_02042,Choice_Story_0204,2,Normal,Null,Null,, \q그럼 하나만 물어볼게요.\q,Null,Null,,Null,Null,,,,,R0212_P100
+Choice_Story_02071,Choice_Story_0207,1,Normal,Null,Null,, \q어떻게 해야 손에 넣을 수 있어요?\q,Null,Null,,Null,Null,,,,,R0209_P100
+Choice_Story_02091,Choice_Story_0209,1,Normal,Null,Null,, \q잘된 쪽만 살짝 알려 주면 안 돼요?\q,Null,Null,,Null,Null,,,,,R0211_P100
+Choice_Story_02111,Choice_Story_0211,1,Normal,Null,Null,, \q그걸 알려 주는 당신은 대체 누군데요?\q,Null,Null,,Null,Null,,,,,R0225_P100
+Choice_Story_02121,Choice_Story_0212,1,Normal,Null,Null,, \q제가 원래 동화를 망쳐 버릴 수도 있어요?\q,Null,Null,,Null,Null,,,,,R0214_P100
+Choice_Story_02141,Choice_Story_0214,1,Normal,Null,Null,, \q인어 공주가 구하기 전에 왕자가 죽어 버린다든가요.\q,Null,Null,,Null,Null,,,,,R0217_P100
+Choice_Story_02142,Choice_Story_0214,2,Normal,Null,Null,, \q주인공이 저 때문에 엉뚱한 결말을 맞으면요?\q,Null,Null,,Null,Null,,,,,R0217_P100
+Choice_Story_02171,Choice_Story_0217,1,Normal,Null,Null,, \q그래서 돼요\c 안 돼요?\q,Null,Null,,Null,Null,,,,,R0219_P100
+Choice_Story_02191,Choice_Story_0219,1,Normal,Null,Null,, \q당신 재밌으라고 여기 온 거 아닌데요.\q,Null,Null,,Null,Null,,,,,R0222_P100
+Choice_Story_02192,Choice_Story_0219,2,Normal,Null,Null,, \q뭐\c 솔직하게 얘기해 준 건 고맙네요.\q,Null,Null,,Null,Null,,,,,R0223_P100
+Choice_Story_02221,Choice_Story_0222,1,Normal,Null,Null,, \q그렇게 남 얘기하듯 하는 당신은 누군데요?\q,Null,Null,,Null,Null,,,,,R0225_P100
+Choice_Story_02231,Choice_Story_0223,1,Normal,Null,Null,, \q그러는 당신은 누군데요?\q,Null,Null,,Null,Null,,,,,R0225_P100
+Choice_Story_02251,Choice_Story_0225,1,Normal,Null,Null,, \q설마 신이에요?\q,Null,Null,,Null,Null,,,,,R0229_P100
+Choice_Story_02252,Choice_Story_0225,2,Normal,Null,Null,, \q이 책을 쓴 작가요?\q,Null,Null,,Null,Null,,,,,R0232_P100
+Choice_Story_02253,Choice_Story_0225,3,Normal,Null,Null,, \q처음 온 사람 도와주는 도우미 같은 거요?\q,Null,Null,,Null,Null,,,,,R0245_P100
+Choice_Story_02291,Choice_Story_0229,1,Normal,Null,Null,, \q그래도 평범한 사람은 아니잖아요.\q,Null,Null,,Null,Null,,,,,R0231_P100
+Choice_Story_02311,Choice_Story_0231,1,Normal,Null,Null,, \q그럼 도움이 필요할 때 불러도 돼요?\q,Null,Null,,Null,Null,,,,,R0253_P100
+Choice_Story_02321,Choice_Story_0232,1,Normal,Null,Null,, 말없이 찻잔을 받침에 올려 준다.,Null,Null,,Null,Null,,,,,R0235_P100
+Choice_Story_02322,Choice_Story_0232,2,Normal,Null,Null,, \q그럼 당신은 뭔데요?\q,Null,Null,,Null,Null,,,,,R0242_P100
+Choice_Story_02351,Choice_Story_0235,1,Normal,Null,Null,, \q작가랑 직접 얘기해요?\q,Null,Null,,Null,Null,,,,,R0237_P100
+Choice_Story_02371,Choice_Story_0237,1,Normal,Null,Null,, 방금 차를 쏟은 쪽을 흘끗 본다.,Null,Null,,Null,Null,,,,,R0239_P100
+Choice_Story_02391,Choice_Story_0239,1,Normal,Null,Null,, \q구체적으로 뭘 도와주는데요?\q,Null,Null,,Null,Null,,,,,R0241_P100
+Choice_Story_02411,Choice_Story_0241,1,Normal,Null,Null,, \q그럼 다음에 도움이 필요하면 불러도 돼요?\q,Null,Null,,Null,Null,,,,,R0253_P100
+Choice_Story_02421,Choice_Story_0242,1,Normal,Null,Null,, \q어떻게 도와주는데요?\q,Null,Null,,Null,Null,,,,,R0244_P100
+Choice_Story_02441,Choice_Story_0244,1,Normal,Null,Null,, \q나중에 또 물어볼 게 생기면 불러도 돼요?\q,Null,Null,,Null,Null,,,,,R0253_P100
+Choice_Story_02451,Choice_Story_0245,1,Normal,Null,Null,, \q그건 뭐예요?\q,Null,Null,,Null,Null,,,,,R0247_P100
+Choice_Story_02471,Choice_Story_0247,1,Normal,Null,Null,, \q한마디로 리타의 관리자네요.\q,Null,Null,,Null,Null,,,,,R0249_P100
+Choice_Story_02491,Choice_Story_0249,1,Normal,Null,Null,, \q제 꿈까지 관리한다고요?\q,Null,Null,,Null,Null,,,,,R0251_P100
+Choice_Story_02511,Choice_Story_0251,1,Normal,Null,Null,, \q사고 치기 전에 부르면 와 줄 거예요?\q,Null,Null,,Null,Null,,,,,R0253_P100
+Choice_Story_02531,Choice_Story_0253,1,Normal,Null,Null,, \q그러다 제가 이 세계를 망쳐 버리면요?\q,Null,Null,,Null,Null,,,,,R0255_P100
+Choice_Story_02551,Choice_Story_0255,1,Normal,Null,Null,, \q사람을 지운다고요?\q,Null,Null,,Null,Null,,,,,R0258_P100
+Choice_Story_02552,Choice_Story_0255,2,Normal,Null,Null,, \q그렇게 나가면 집에 돌아갈 수 있어요?\q,Null,Null,,Null,Null,,,,,R0263_P100
+Choice_Story_02581,Choice_Story_0258,1,Normal,Null,Null,, \q그럼 저는 어디로 가요?\q,Null,Null,,Null,Null,,,,,R0260_P100
+Choice_Story_02601,Choice_Story_0260,1,Normal,Null,Null,, \q제가 살던 데선 왜요?\q,Null,Null,,Null,Null,,,,,R0262_P100
+Choice_Story_02621,Choice_Story_0262,1,Normal,Null,Null,, \q왜 하필 저예요?\q,Null,Null,,Null,Null,,,,,R0265_P100
+Choice_Story_02631,Choice_Story_0263,1,Normal,Null,Null,, \q왜 하필 저예요?\q,Null,Null,,Null,Null,,,,,R0265_P100
+Choice_Story_02651,Choice_Story_0265,1,Normal,Null,Null,, \q골라진 사람은 무슨 죄야.\q,Null,Null,,Null,Null,,,,,R0268_P100
+Choice_Story_02652,Choice_Story_0265,2,Normal,Null,Null,, \q진짜 거지 같네.\q,Null,Null,,Null,Null,,,,,R0270_P100
+Choice_Story_02681,Choice_Story_0268,1,Normal,Null,Null,, \q그럼 대신 전해 줘요. 당해 보니 참 거지 같다고.\q,Null,Null,,Null,Null,,,,,R0272_P100
+Choice_Story_02701,Choice_Story_0270,1,Normal,Null,Null,, \q전 이제 누구 마음에도 안 들고 싶거든요.\q,Null,Null,,Null,Null,,,,,R0272_P100
+Choice_Story_02721,Choice_Story_0272,1,Normal,Null,Null,, \q살아서 돌아가려면 꼭 오즈를 만나야 해요?\q,Null,Null,,Null,Null,,,,,R0274_P100
+Choice_Story_02741,Choice_Story_0274,1,Normal,Null,Null,, \q먼저 온 사람들은 다 어떻게 됐어요?\q,Null,Null,,Null,Null,,,,,R0276_P100
+Choice_Story_02742,Choice_Story_0274,2,Normal,Null,Null,, \q오즈가 있긴 해요?\q,Null,Null,,Null,Null,,,,,R0284_P100
+Choice_Story_02743,Choice_Story_0274,3,Normal,Null,Null,, \q그냥 지금 돌려보내 주면 안 돼요?\q,Null,Null,,Null,Null,,,,,R0288_P100
+Choice_Story_02761,Choice_Story_0276,1,Normal,Null,Null,, \q여기서 계속 살 수도 있어요?\q,Null,Null,,Null,Null,,,,,R0279_P100
 Choice_Story_02762,Choice_Story_0276,2,Normal,Null,Null,, \q죽었다고요?\q,Null,Null,,Null,Null,,,,,R0282_P100
-Choice_Story_02791,Choice_Story_0279,1,Normal,Null,Null,, \q그게 그 사람들의 선택이었나요?\q,Null,Null,,Null,Null,,,,,R0281_P100
-Choice_Story_02811,Choice_Story_0281,1,Normal,Null,Null,, \q잠깐만요.\q,Null,Null,,Null,Null,,,,,R0292_P100
-Choice_Story_02821,Choice_Story_0282,1,Normal,Null,Null,, \q잠깐만요.\q,Null,Null,,Null,Null,,,,,R0292_P100
-Choice_Story_02841,Choice_Story_0284,1,Normal,Null,Null,, \q왜 다들 오즈를 만나지 못했죠?\q,Null,Null,,Null,Null,,,,,R0286_P100
-Choice_Story_02861,Choice_Story_0286,1,Normal,Null,Null,, \q잠깐만요.\q,Null,Null,,Null,Null,,,,,R0292_P100
-Choice_Story_02881,Choice_Story_0288,1,Normal,Null,Null,, \q무조건 살아남아야 한다는 거네요.\q,Null,Null,,Null,Null,,,,,R0290_P100
-Choice_Story_02901,Choice_Story_0290,1,Normal,Null,Null,, \q잠깐만요.\q,Null,Null,,Null,Null,,,,,R0292_P100
-Choice_Story_02921,Choice_Story_0292,1,Normal,Null,Null,, \q끝인가요?\q,Null,Null,,Null,Null,,,,,R0294_P100
-Choice_Story_02941,Choice_Story_0294,1,Normal,Null,Null,, \q도와주셔서 감사합니다.\q,Null,Null,,Null,Null,,,,,R0297_P100
-Choice_Story_02942,Choice_Story_0294,2,Normal,Null,Null,, \q짜증 나지만 잘 살아남아서 떠나볼게요.\q,Null,Null,,Null,Null,,,,,R0298_P100
-Choice_Story_02971,Choice_Story_0297,1,Normal,Null,Null,, 일어난다.,Null,Null,,Null,Null,,,,,R0300_P100
-Choice_Story_02981,Choice_Story_0298,1,Normal,Null,Null,, 일어난다.,Null,Null,,Null,Null,,,,,R0300_P100
-Choice_Story_03001,Choice_Story_0300,1,Normal,Null,Null,, \q일단 빨간 모자의 그 망토를 찾아야지.\q,Null,Null,,Null,Null,,,,,R0302_P100
+Choice_Story_02791,Choice_Story_0279,1,Normal,Null,Null,, \q그 사람들도 그걸 알고 남았어요?\q,Null,Null,,Null,Null,,,,,R0281_P100
+Choice_Story_02811,Choice_Story_0281,1,Normal,Null,Null,, \q잠깐만요. 그럼 혹시…\q,Null,Null,,Null,Null,,,,,R0292_P100
+Choice_Story_02821,Choice_Story_0282,1,Normal,Null,Null,, \q잠깐만요. 한 가지만 더요.\q,Null,Null,,Null,Null,,,,,R0292_P100
+Choice_Story_02841,Choice_Story_0284,1,Normal,Null,Null,, \q그런데 왜 한 사람도 못 만났어요?\q,Null,Null,,Null,Null,,,,,R0286_P100
+Choice_Story_02861,Choice_Story_0286,1,Normal,Null,Null,, \q잠깐만요. 저는 그게 제일 궁금한데요.\q,Null,Null,,Null,Null,,,,,R0292_P100
+Choice_Story_02881,Choice_Story_0288,1,Normal,Null,Null,, \q그럼 무슨 일이 있어도 살아남아야겠네요.\q,Null,Null,,Null,Null,,,,,R0290_P100
+Choice_Story_02901,Choice_Story_0290,1,Normal,Null,Null,, \q잠깐만요. 먼저 왔던 사람들 말인데…\q,Null,Null,,Null,Null,,,,,R0292_P100
+Choice_Story_02921,Choice_Story_0292,1,Normal,Null,Null,, \q이렇게 끝이에요?\q,Null,Null,,Null,Null,,,,,R0294_P100
+Choice_Story_02941,Choice_Story_0294,1,Normal,Null,Null,, \q차는 못 마셨지만\c 고마웠어요.\q,Null,Null,,Null,Null,,,,,R0297_P100
+Choice_Story_02942,Choice_Story_0294,2,Normal,Null,Null,, \q두고 봐요. 제가 제일 먼저 집에 갈 테니까.\q,Null,Null,,Null,Null,,,,,R0298_P100
+Choice_Story_02971,Choice_Story_0297,1,Normal,Null,Null,, 이불 속에 두 발을 끌어들인다.,Null,Null,,Null,Null,,,,,R0300_P100
+Choice_Story_02981,Choice_Story_0298,1,Normal,Null,Null,, 이불을 머리끝까지 끌어 올린다.,Null,Null,,Null,Null,,,,,R0300_P100
+Choice_Story_03001,Choice_Story_0300,1,Normal,Null,Null,, 오늘은 빨간 모자부터 찾아보자.,Null,Null,,Null,Null,,,,,R0302_P100
 Choice_Story_03021,Choice_Story_0302,1,Normal,Null,Null,, 방문을 열고 나간다.,Null,Null,,Null,Null,,,,,R0304_P100
 Choice_Story_03041,Choice_Story_0304,1,Normal,Null,Null,, 가까이 간다.,Null,Null,,Null,Null,,,,,R0307_P100
 Choice_Story_03042,Choice_Story_0304,2,Normal,Null,Null,, 인사를 하고 지나친다.,Null,Null,,Null,Null,,,,,R0308_P100
@@ -222,10 +222,10 @@ Choice_Story_03491,Choice_Story_0349,1,Normal,Null,Null,, \q그게 제 매력이
 Choice_Story_03492,Choice_Story_0349,2,Normal,Null,Null,, \q다 아는 듯한 게 아니라 다 아는 거라고 생각해 주시죠?\q,Null,Null,,Null,Null,,,,,R0352_P100
 Choice_Story_03521,Choice_Story_0352,1,Normal,Null,Null,, \q뭐죠?\q,Null,Null,,Null,Null,,,,,R0354_P100
 Choice_Story_03522,Choice_Story_0352,2,Normal,Null,Null,, \q죄송한데 제가 지금은 좀 바빠서요.\q,Null,Null,,Null,Null,,,,,R0373_P100
-Choice_Story_03541,Choice_Story_0354,1,Normal,Null,Null,, \q웬 캠코더에요?\q,Null,Null,,Null,Null,,,,,R0356_P100
-Choice_Story_03561,Choice_Story_0356,1,Normal,Null,Null,,  비닐봉투를 받는다.,Null,Null,,Null,Null,,,,,R0360_P100
-Choice_Story_03562,Choice_Story_0356,2,Normal,Null,Null,, 비닐봉투를 다시 돌려준다.,Null,Null,,Null,Null,,,,,R0369_P100
-Choice_Story_03601,Choice_Story_0360,1,Normal,Null,Null,, \q근데 거짓이라고 어떻게 확신하시죠?\q,Null,Null,,Null,Null,,,,,R0362_P100
+Choice_Story_03541,Choice_Story_0354,1,Normal,Null,Null,, \q웬 캠코더예요?\q,Null,Null,,Null,Null,,,,,R0356_P100
+Choice_Story_03561,Choice_Story_0356,1,Normal,Null,Null,, 비닐봉투를 받는다.,Null,Null,,Null,Null,,,,,R0360_P100
+Choice_Story_03562,Choice_Story_0356,2,Normal,Null,Null,, 봉투를 내미는 손을 밀어낸다.,Null,Null,,Null,Null,,,,,R0369_P100
+Choice_Story_03601,Choice_Story_0360,1,Normal,Null,Null,, \q거짓말이라고 어떻게 그렇게 확신하세요?\q,Null,Null,,Null,Null,,,,,R0362_P100
 Choice_Story_03621,Choice_Story_0362,1,Normal,Null,Null,, \q왜 갑자기 이렇게 하시는 거죠?\q,Null,Null,,Null,Null,,,,,R0364_P100
 Choice_Story_03641,Choice_Story_0364,1,Normal,Null,Null,, \q뭘 받고 싶으신가요?\q,Null,Null,,Null,Null,,,,,R0366_P100
 Choice_Story_03661,Choice_Story_0366,1,Normal,Null,Null,, 고개를 끄덕인다.,Null,Null,,Null,Null,,,,,R0368_P100
@@ -451,9 +451,9 @@ Choice_Story_07011,Choice_Story_0701,1,Dimmed,Item_repeat1,Equal,1000, 종이와
 Choice_Story_07012,Choice_Story_0701,2,Dimmed,Item_repeat1,Equal,100, 캠코더.,Null,Null,,Null,Null,,,,,R0687_P100
 Choice_Story_07013,Choice_Story_0701,3,Dimmed,Item_repeat1,Equal,10, 칼.,Null,Null,,Null,Null,,,,,R0691_P100
 Choice_Story_07014,Choice_Story_0701,4,Dimmed,Item_repeat1,Equal,1, 사진.,Null,Null,,Null,Null,,,,,R0695_P100
-Choice_Story_07031,Choice_Story_0703,1,Dimmed,Item_repeat,Equal,1000, 4등분으로 접혀진 종이,Null,Null,,Null,Null,,,,,R0072_P100
-Choice_Story_07032,Choice_Story_0703,2,Dimmed,Item_repeat,Equal,100, 찰랑거리는 갈색 주머니,Null,Null,,Null,Null,,,,,R0084_P100
-Choice_Story_07033,Choice_Story_0703,3,Dimmed,Item_repeat,Equal,10, 둘둘 말려있는 종이,Null,Null,,Null,Null,,,,,R0086_P100
+Choice_Story_07031,Choice_Story_0703,1,Dimmed,Item_repeat,Equal,1000, 네 겹으로 접힌 종이를 편다.,Null,Null,,Null,Null,,,,,R0072_P100
+Choice_Story_07032,Choice_Story_0703,2,Dimmed,Item_repeat,Equal,100, 짤랑거리는 주머니를 연다.,Null,Null,,Null,Null,,,,,R0084_P100
+Choice_Story_07033,Choice_Story_0703,3,Dimmed,Item_repeat,Equal,10, 붉은 끈으로 묶은 두루마리를 푼다.,Null,Null,,Null,Null,,,,,R0086_P100
 Choice_Story_07061,Choice_Story_0706,1,Normal,Null,Null,, \q무슨 말이 하고 싶은 건데요.\q,Null,Null,,Null,Null,,,,,R0711_P100
 Choice_Story_07062,Choice_Story_0706,2,Normal,Null,Null,, \q그래서요?\q,Null,Null,,Null,Null,,,,,R0711_P100
 Choice_Story_07111,Choice_Story_0711,1,Normal,Null,Null,, 도대체 무슨 이야기가 하고 싶은 거야.,Null,Null,,Null,Null,,,,,R0713_P100
@@ -637,85 +637,85 @@ Choice_Story_09951,Choice_Story_0995,1,Normal,Null,Null,, 일단 내가 아는 �
 Choice_Story_09971,Choice_Story_0997,1,Normal,Null,Null,, 가던 길을 계속 간다.,Null,Null,,Null,Null,,,,,R1002_P100
 Choice_Story_10001,Choice_Story_1000,1,Normal,Null,Null,, 가던 길을 간다.,Null,Null,,Null,Null,,,,,R1002_P100
 Choice_Story_10021,Choice_Story_1002,1,Normal,Null,Null,, 주변을 둘러본다.,Null,Null,,Null,Null,,,,,R2100_P100
-Choice_Story_10041,Choice_Story_1004,1,Normal,Null,Null,, 들어간다.,Null,Null,,Null,Null,,,,,R1006_P100
-Choice_Story_10061,Choice_Story_1006,1,Normal,Null,Null,, 더 걸어간다.,Null,Null,,Null,Null,,,,,R1008_P100
-Choice_Story_10081,Choice_Story_1008,1,Hidden,Item_map,Equal,0, 왼쪽 길.,Null,Null,,Null,Null,,,,,R1010_P100
-Choice_Story_10082,Choice_Story_1008,2,Hidden,Item_map,Equal,0, 오른쪽 길. ,Null,Null,,Null,Null,,,,,R1041_P100
-Choice_Story_10083,Choice_Story_1008,3,Hidden,Item_map,Equal,1, 오른쪽 길. ,Null,Null,,Null,Null,,,,,R1041_P100
-Choice_Story_10101,Choice_Story_1010,1,Normal,Null,Null,, 부스럭.,Null,Null,,Null,Null,,,,,R1012_P100
-Choice_Story_10121,Choice_Story_1012,1,Normal,Null,Null,, \q잠깐...\q,Null,Null,,Null,Null,,,,,R1014_P100
-Choice_Story_10141,Choice_Story_1014,1,Normal,Null,Null,, 곰...?,Null,Null,,Null,Null,,,,,R1016_P100
-Choice_Story_10161,Choice_Story_1016,1,Normal,Null,Null,, 주저앉는다.,Null,Null,,Null,Null,,,,,R1020_P100
-Choice_Story_10162,Choice_Story_1016,2,Dimmed,Item_knife,Equal,1, 칼을 빼낸다.,Null,Null,,Null,Null,,,,,R1019_P100
-Choice_Story_10191,Choice_Story_1019,1,Normal,Null,Null,, 팔을 앞으로 쭉 뻗는다.,Null,Null,,Null,Null,,,,,R1029_P100
-Choice_Story_10201,Choice_Story_1020,1,Normal,Null,Null,, 죽은 척한다.,Null,Null,,Null,Null,,,,,R1023_P100
-Choice_Story_10202,Choice_Story_1020,2,Normal,Null,Null,, 돌을 멀리 던진다.,Null,Null,,Null,Null,,,,,R1026_P100
-Choice_Story_10231,Choice_Story_1023,1,Normal,Null,Null,, 가만히 있는다.,Null,Null,,Null,Null,,,,,E1695_P100
-Choice_Story_10261,Choice_Story_1026,1,Normal,Null,Null,, \q살려 주세요!\q,Null,Null,,Null,Null,,,,,E1696_P100
+Choice_Story_10041,Choice_Story_1004,1,Normal,Null,Null,, 팻말 아래로 난 오솔길에 들어선다.,Null,Null,,Null,Null,,,,,R1006_P100
+Choice_Story_10061,Choice_Story_1006,1,Normal,Null,Null,, 나무 사이로 난 길을 따라간다.,Null,Null,,Null,Null,,,,,R1008_P100
+Choice_Story_10081,Choice_Story_1008,1,Hidden,Item_map,Equal,0, 꽃잎이 떨어진 왼쪽으로 간다.,Null,Null,,Null,Null,,,,,R1010_P100
+Choice_Story_10082,Choice_Story_1008,2,Hidden,Item_map,Equal,0, 바람이 불어오는 오른쪽으로 간다.,Null,Null,,Null,Null,,,,,R1041_P100
+Choice_Story_10083,Choice_Story_1008,3,Hidden,Item_map,Equal,1, 지도를 따라 오른쪽으로 간다.,Null,Null,,Null,Null,,,,,R1041_P100
+Choice_Story_10101,Choice_Story_1010,1,Normal,Null,Null,, 꽃을 좀 더 가까이서 본다.,Null,Null,,Null,Null,,,,,R1012_P100
+Choice_Story_10121,Choice_Story_1012,1,Normal,Null,Null,, 발을 든 채로 귀를 기울인다.,Null,Null,,Null,Null,,,,,R1014_P100
+Choice_Story_10141,Choice_Story_1014,1,Normal,Null,Null,, 설마\c 곰이야?,Null,Null,,Null,Null,,,,,R1016_P100
+Choice_Story_10161,Choice_Story_1016,1,Normal,Null,Null,, 다리에 힘이 풀린다.,Null,Null,,Null,Null,,,,,R1020_P100
+Choice_Story_10162,Choice_Story_1016,2,Dimmed,Item_knife,Equal,1, 가방에서 칼을 꺼낸다.,Null,Null,,Null,Null,,,,,R1019_P100
+Choice_Story_10191,Choice_Story_1019,1,Normal,Null,Null,, 덜덜 떨리는 팔을 뻗는다.,Null,Null,,Null,Null,,,,,R1029_P100
+Choice_Story_10201,Choice_Story_1020,1,Normal,Null,Null,, 그대로 누워 죽은 척한다.,Null,Null,,Null,Null,,,,,R1023_P100
+Choice_Story_10202,Choice_Story_1020,2,Normal,Null,Null,, 돌을 멀리 던져 시선을 돌린다.,Null,Null,,Null,Null,,,,,R1026_P100
+Choice_Story_10231,Choice_Story_1023,1,Normal,Null,Null,, 끝까지 숨을 참는다.,Null,Null,,Null,Null,,,,,E1695_P100
+Choice_Story_10261,Choice_Story_1026,1,Normal,Null,Null,, \q누구 없어요? 살려 주세요!\q,Null,Null,,Null,Null,,,,,E1696_P100
 Choice_Story_10291,Choice_Story_1029,1,Normal,Null,Null,, 칼을 가슴 쪽으로 던진다.,Null,Null,,Null,Null,,,,,R1031_P100
 Choice_Story_10292,Choice_Story_1029,2,Normal,Null,Null,, 칼을 얼굴 쪽으로 던진다.,Null,Null,,Null,Null,,,,,R1034_P100
 Choice_Story_10293,Choice_Story_1029,3,Normal,Null,Null,, 칼을 다리 쪽으로 던진다.,Null,Null,,Null,Null,,,,,R1039_P100
-Choice_Story_10311,Choice_Story_1031,1,Normal,Null,Null,, 젠장.,Null,Null,,Null,Null,,,,,E1697_P100
-Choice_Story_10341,Choice_Story_1034,1,Normal,Null,Null,, 도망친다.,Null,Null,,Null,Null,,,,,R1036_P100
-Choice_Story_10361,Choice_Story_1036,1,Normal,Null,Null,,  천천히 걸어간다.,Null,Null,,Null,Null,,,,,R1041_P100
-Choice_Story_10391,Choice_Story_1039,1,Normal,Null,Null,, 젠장.,Null,Null,,Null,Null,,,,,E1698_P100
-Choice_Story_10411,Choice_Story_1041,1,Normal,Null,Null,, 뭐야?,Null,Null,,Null,Null,,,,,R1047_P100
-Choice_Story_10412,Choice_Story_1041,2,Normal,Null,Null,, 누가 또 있어?,Null,Null,,Null,Null,,,,,R1047_P100
-Choice_Story_10413,Choice_Story_1041,3,Normal,Null,Null,, 거리도 먼 것 같은데 목소리가 크네.,Null,Null,,Null,Null,,,,,R1047_P100
-Choice_Story_10471,Choice_Story_1047,1,Normal,Null,Null,, 창문으로 안을 살펴본다.,Null,Null,,Null,Null,,,,,R1049_P100
-Choice_Story_10491,Choice_Story_1049,1,Normal,Null,Null,, 멍청한 것들?,Null,Null,,Null,Null,,,,,R1052_P100
-Choice_Story_10492,Choice_Story_1049,2,Normal,Null,Null,, 이게 무슨.,Null,Null,,Null,Null,,,,,R1052_P100
-Choice_Story_10521,Choice_Story_1052,1,Hidden,Item_cam,Equal,0, 가만히 듣는다.,Null,Null,,Null,Null,,,,,R1054_P100
-Choice_Story_10522,Choice_Story_1052,2,Dimmed,Item_cam,More,0, 캠코더를 켜고 녹음한다.,Null,Null,,Null,Null,,,,,R1072_P100
-Choice_Story_10541,Choice_Story_1054,1,Normal,Null,Null,, 근데 미소가 예쁘지는 않네.,Null,Null,,Null,Null,,,,,R1057_P100
-Choice_Story_10542,Choice_Story_1054,2,Normal,Null,Null,, 저 미소로 누굴 또 이용했으려나.,Null,Null,,Null,Null,,,,,R1057_P100
-Choice_Story_10571,Choice_Story_1057,1,Normal,Null,Null,, 처음부터 속일 속셈이었네.,Null,Null,,Null,Null,,,,,R1060_P100
-Choice_Story_10572,Choice_Story_1057,2,Normal,Null,Null,, 진짜 약아빠졌네.,Null,Null,,Null,Null,,,,,R1060_P100
-Choice_Story_10601,Choice_Story_1060,1,Normal,Null,Null,, 저 미친...,Null,Null,,Null,Null,,,,,R1062_P100
-Choice_Story_10621,Choice_Story_1062,1,Normal,Null,Null,, 아니지\c 마녀보다 더한 존재일지도.,Null,Null,,Null,Null,,,,,R1065_P100
-Choice_Story_10622,Choice_Story_1062,2,Normal,Null,Null,, 근데 마녀에게 미안한데...?,Null,Null,,Null,Null,,,,,R1065_P100
-Choice_Story_10651,Choice_Story_1065,1,Normal,Null,Null,, 나 보는 눈이 좀 없네.,Null,Null,,Null,Null,,,,,R1067_P100
-Choice_Story_10652,Choice_Story_1065,2,Normal,Null,Null,, 어후\c 돌겠네.,Null,Null,,Null,Null,,,,,R1069_P100
-Choice_Story_10671,Choice_Story_1067,1,Normal,Null,Null,,  숨는다.,Null,Null,,Null,Null,,,,,R1089_P100
-Choice_Story_10691,Choice_Story_1069,1,Normal,Null,Null,,  숨는다.,Null,Null,,Null,Null,,,,,R1089_P100
-Choice_Story_10721,Choice_Story_1072,1,Normal,Null,Null,, 넌 뒤졌어.,Null,Null,,Null,Null,,,,,R1075_P100
-Choice_Story_10722,Choice_Story_1072,2,Normal,Null,Null,, 너는 내 손안에 있어.,Null,Null,,Null,Null,,,,,R1075_P100
-Choice_Story_10751,Choice_Story_1075,1,Normal,Null,Null,, 난 네 입으로 다 말해 줘서 고마워.,Null,Null,,Null,Null,,,,,R1078_P100
-Choice_Story_10752,Choice_Story_1075,2,Normal,Null,Null,, 변조기를 찾아봐야겠네.,Null,Null,,Null,Null,,,,,R1078_P100
-Choice_Story_10781,Choice_Story_1078,1,Normal,Null,Null,, 잘 녹화되고 있나?,Null,Null,,Null,Null,,,,,R1080_P100
-Choice_Story_10801,Choice_Story_1080,1,Normal,Null,Null,, 어후\c 빡쳐.,Null,Null,,Null,Null,,,,,R1083_P100
-Choice_Story_10802,Choice_Story_1080,2,Normal,Null,Null,, 어후\c 저 사기꾼.,Null,Null,,Null,Null,,,,,R1083_P100
-Choice_Story_10831,Choice_Story_1083,1,Normal,Null,Null,, 나 보는 눈이 좀 없네.,Null,Null,,Null,Null,,,,,R1086_P100
-Choice_Story_10832,Choice_Story_1083,2,Normal,Null,Null,, 아악\c 돌겠네.,Null,Null,,Null,Null,,,,,R1087_P100
-Choice_Story_10861,Choice_Story_1086,1,Normal,Null,Null,, 캠코더의 녹화 저장 버튼을 누른다.,Null,Null,,Null,Null,,,,,R1090_P100
-Choice_Story_10871,Choice_Story_1087,1,Normal,Null,Null,, 캠코더의 녹화 저장 버튼을 누른다.,Null,Null,,Null,Null,,,,,R1090_P100
-Choice_Story_10891,Choice_Story_1089,1,Normal,Null,Null,, 집 쪽으로 붙는다.,Null,Null,,Null,Null,,,,,R1093_P100
-Choice_Story_10892,Choice_Story_1089,2,Normal,Null,Null,, 숲으로 도망친다.,Null,Null,,Null,Null,,,,,R1093_P100
-Choice_Story_10901,Choice_Story_1090,1,Normal,Null,Null,, 집 쪽으로 붙는다.,Null,Null,,Null,Null,,,,,R1093_P100
-Choice_Story_10902,Choice_Story_1090,2,Normal,Null,Null,, 숲으로 도망친다.,Null,Null,,Null,Null,,,,,R1093_P100
-Choice_Story_10931,Choice_Story_1093,1,Normal,Null,Null,, 집 앞으로 간다.,Null,Null,,Null,Null,,,,,R1095_P100
-Choice_Story_10951,Choice_Story_1095,1,Normal,Null,Null,, 큰일났다.,Null,Null,,Null,Null,,,,,R1099_P100
-Choice_Story_10952,Choice_Story_1095,2,Normal,Null,Null,, 젠장.,Null,Null,,Null,Null,,,,,R1099_P100
-Choice_Story_10953,Choice_Story_1095,3,Normal,Null,Null,, 엿 됐네.,Null,Null,,Null,Null,,,,,R1099_P100
-Choice_Story_10991,Choice_Story_1099,1,Normal,Null,Null,, 콰당.,Null,Null,,Null,Null,,,,,R1101_P100
+Choice_Story_10311,Choice_Story_1031,1,Normal,Null,Null,, 떨어진 칼 쪽으로 손을 뻗는다.,Null,Null,,Null,Null,,,,,E1697_P100
+Choice_Story_10341,Choice_Story_1034,1,Normal,Null,Null,, 왔던 길로 달아난다.,Null,Null,,Null,Null,,,,,R1036_P100
+Choice_Story_10361,Choice_Story_1036,1,Normal,Null,Null,, 숨을 고르며 걷는다.,Null,Null,,Null,Null,,,,,R1041_P100
+Choice_Story_10391,Choice_Story_1039,1,Normal,Null,Null,, 갈림길을 향해 내달린다.,Null,Null,,Null,Null,,,,,E1698_P100
+Choice_Story_10411,Choice_Story_1041,1,Normal,Null,Null,, 웃음소리가 난 쪽을 본다.,Null,Null,,Null,Null,,,,,R1047_P100
+Choice_Story_10412,Choice_Story_1041,2,Normal,Null,Null,, 대답하는 사람이 있나 들어 본다.,Null,Null,,Null,Null,,,,,R1047_P100
+Choice_Story_10413,Choice_Story_1041,3,Normal,Null,Null,, 저 목소리\c 어디서 들었는데.,Null,Null,,Null,Null,,,,,R1047_P100
+Choice_Story_10471,Choice_Story_1047,1,Normal,Null,Null,, 창문 아래로 몸을 낮춘다.,Null,Null,,Null,Null,,,,,R1049_P100
+Choice_Story_10491,Choice_Story_1049,1,Normal,Null,Null,, 누구더러 멍청하다는 거지?,Null,Null,,Null,Null,,,,,R1052_P100
+Choice_Story_10492,Choice_Story_1049,2,Normal,Null,Null,, 저거 설마 전화기야?,Null,Null,,Null,Null,,,,,R1052_P100
+Choice_Story_10521,Choice_Story_1052,1,Hidden,Item_cam,Equal,0, 창가에 바짝 붙어 듣는다.,Null,Null,,Null,Null,,,,,R1054_P100
+Choice_Story_10522,Choice_Story_1052,2,Dimmed,Item_cam,More,0, 캠코더에 통화를 담는다.,Null,Null,,Null,Null,,,,,R1072_P100
+Choice_Story_10541,Choice_Story_1054,1,Normal,Null,Null,, 저런 얼굴로 영웅 행세를 했구나.,Null,Null,,Null,Null,,,,,R1057_P100
+Choice_Story_10542,Choice_Story_1054,2,Normal,Null,Null,, ‘걸렸다’는 게 마을 사람들 얘긴가?,Null,Null,,Null,Null,,,,,R1057_P100
+Choice_Story_10571,Choice_Story_1057,1,Normal,Null,Null,, 할머니 목소리를 저렇게 냈구나.,Null,Null,,Null,Null,,,,,R1060_P100
+Choice_Story_10572,Choice_Story_1057,2,Normal,Null,Null,, 그럼 구해 냈다는 사람은 대체 누구야?,Null,Null,,Null,Null,,,,,R1060_P100
+Choice_Story_10601,Choice_Story_1060,1,Normal,Null,Null,, 그럼 늑대는?,Null,Null,,Null,Null,,,,,R1062_P100
+Choice_Story_10621,Choice_Story_1062,1,Normal,Null,Null,, 오빠라는 사람도 한패구나.,Null,Null,,Null,Null,,,,,R1065_P100
+Choice_Story_10622,Choice_Story_1062,2,Normal,Null,Null,, 뭘 사 줬다는 거지?,Null,Null,,Null,Null,,,,,R1065_P100
+Choice_Story_10651,Choice_Story_1065,1,Normal,Null,Null,, 나도 깜빡 넘어갈 뻔했네.,Null,Null,,Null,Null,,,,,R1067_P100
+Choice_Story_10652,Choice_Story_1065,2,Normal,Null,Null,, 매일 저 애를 기다린 사람들은 어떡해.,Null,Null,,Null,Null,,,,,R1069_P100
+Choice_Story_10671,Choice_Story_1067,1,Normal,Null,Null,, 창문 아래로 숨는다.,Null,Null,,Null,Null,,,,,R1089_P100
+Choice_Story_10691,Choice_Story_1069,1,Normal,Null,Null,, 창문 아래로 숨는다.,Null,Null,,Null,Null,,,,,R1089_P100
+Choice_Story_10721,Choice_Story_1072,1,Normal,Null,Null,, 창틀에 팔꿈치를 받친다.,Null,Null,,Null,Null,,,,,R1075_P100
+Choice_Story_10722,Choice_Story_1072,2,Normal,Null,Null,, 화면에 얼굴이 제대로 잡히는지 본다.,Null,Null,,Null,Null,,,,,R1075_P100
+Choice_Story_10751,Choice_Story_1075,1,Normal,Null,Null,, 그래\c 계속 네 입으로 얘기해 줘.,Null,Null,,Null,Null,,,,,R1078_P100
+Choice_Story_10752,Choice_Story_1075,2,Normal,Null,Null,, 변조기도 이 집 어딘가에 있겠지?,Null,Null,,Null,Null,,,,,R1078_P100
+Choice_Story_10781,Choice_Story_1078,1,Normal,Null,Null,, 녹화 표시를 확인한다.,Null,Null,,Null,Null,,,,,R1080_P100
+Choice_Story_10801,Choice_Story_1080,1,Normal,Null,Null,, 방금 그 말\c 제대로 담겼다.,Null,Null,,Null,Null,,,,,R1083_P100
+Choice_Story_10802,Choice_Story_1080,2,Normal,Null,Null,, 오빠라는 사람 이름도 좀 불러 봐.,Null,Null,,Null,Null,,,,,R1083_P100
+Choice_Story_10831,Choice_Story_1083,1,Normal,Null,Null,, 나도 저 얼굴에 속을 뻔했지.,Null,Null,,Null,Null,,,,,R1086_P100
+Choice_Story_10832,Choice_Story_1083,2,Normal,Null,Null,, 이걸 마을 사람들이 보면 어떨까.,Null,Null,,Null,Null,,,,,R1087_P100
+Choice_Story_10861,Choice_Story_1086,1,Normal,Null,Null,, 녹화를 끝내고 저장한다.,Null,Null,,Null,Null,,,,,R1090_P100
+Choice_Story_10871,Choice_Story_1087,1,Normal,Null,Null,, 녹화를 끝내고 저장한다.,Null,Null,,Null,Null,,,,,R1090_P100
+Choice_Story_10891,Choice_Story_1089,1,Normal,Null,Null,, 벽에 바짝 붙는다.,Null,Null,,Null,Null,,,,,R1093_P100
+Choice_Story_10892,Choice_Story_1089,2,Normal,Null,Null,, 숲으로 뛸 틈을 엿본다.,Null,Null,,Null,Null,,,,,R1093_P100
+Choice_Story_10901,Choice_Story_1090,1,Normal,Null,Null,, 캠코더를 끌어안고 벽에 붙는다.,Null,Null,,Null,Null,,,,,R1093_P100
+Choice_Story_10902,Choice_Story_1090,2,Normal,Null,Null,, 숲까지 거리를 가늠한다.,Null,Null,,Null,Null,,,,,R1093_P100
+Choice_Story_10931,Choice_Story_1093,1,Normal,Null,Null,, 가방이 시야에서 사라지면 현관으로 간다.,Null,Null,,Null,Null,,,,,R1095_P100
+Choice_Story_10951,Choice_Story_1095,1,Normal,Null,Null,, 망토를 잡아당긴다.,Null,Null,,Null,Null,,,,,R1099_P100
+Choice_Story_10952,Choice_Story_1095,2,Normal,Null,Null,, 걸린 자락을 확 뿌리친다.,Null,Null,,Null,Null,,,,,R1099_P100
+Choice_Story_10953,Choice_Story_1095,3,Normal,Null,Null,, 이를 악물고 몸을 돌린다.,Null,Null,,Null,Null,,,,,R1099_P100
+Choice_Story_10991,Choice_Story_1099,1,Normal,Null,Null,, 얼마나 가까이 왔는지 돌아본다.,Null,Null,,Null,Null,,,,,R1101_P100
 Choice_Story_11011,Choice_Story_1101,1,Normal,Null,Null,, \q죄송해요!\q,Null,Null,,Null,Null,,,,,R1103_P100
-Choice_Story_11012,Choice_Story_1101,2,Normal,Null,Null,, \q아무것도 못 들었어요!\q,Null,Null,,Null,Null,,,,,R1123_P100
-Choice_Story_11031,Choice_Story_1103,1,Normal,Null,Null,, \q저는 빨간 모자님을 뵙고 싶어서....\q,Null,Null,,Null,Null,,,,,R1108_P100
-Choice_Story_11032,Choice_Story_1103,2,Normal,Null,Null,, \q만나 보고 싶어서 왔는데....\q,Null,Null,,Null,Null,,,,,R1108_P100
-Choice_Story_11033,Choice_Story_1103,3,Normal,Null,Null,, \q팬이에요!\q,Null,Null,,Null,Null,,,,,R1108_P100
-Choice_Story_11081,Choice_Story_1108,1,Normal,Null,Null,, \q방금요. 근데 딱 나오시더라구요...\q,Null,Null,,Null,Null,,,,,R1111_P100
-Choice_Story_11082,Choice_Story_1108,2,Normal,Null,Null,, \q조금 됐긴 한데....\q,Null,Null,,Null,Null,,,,,R1115_P100
-Choice_Story_11111,Choice_Story_1111,1,Normal,Null,Null,, 고개를 끄덕인다.,Null,Null,,Null,Null,,,,,R1113_P100
-Choice_Story_11131,Choice_Story_1113,1,Normal,Null,Null,, 빨간 모자 집으로 간다.,Null,Null,,Null,Null,,,,,R1128_P100
-Choice_Story_11151,Choice_Story_1115,1,Normal,Null,Null,, 모르는 척한 게 아니라 그냥 얘기를 안 한 거지.,Null,Null,,Null,Null,,,,,R1118_P100
-Choice_Story_11152,Choice_Story_1115,2,Normal,Null,Null,, 내 맘이다\c 이 가시나야.,Null,Null,,Null,Null,,,,,R1118_P100
-Choice_Story_11181,Choice_Story_1118,1,Normal,Null,Null,, 응?,Null,Null,,Null,Null,,,,,R1120_P100
-Choice_Story_11201,Choice_Story_1120,1,Normal,Null,Null,, 아악-.,Null,Null,,Null,Null,,,,,E1699_P100
-Choice_Story_11202,Choice_Story_1120,2,Normal,Null,Null,, 저 미친 것이-.,Null,Null,,Null,Null,,,,,E1699_P100
-Choice_Story_11231,Choice_Story_1123,1,Normal,Null,Null,, \q아니에요.\q,Null,Null,,Null,Null,,,,,R1126_P100
-Choice_Story_11232,Choice_Story_1123,2,Normal,Null,Null,, \q그게 아니라....\q,Null,Null,,Null,Null,,,,,R1126_P100
-Choice_Story_11261,Choice_Story_1126,1,Normal,Null,Null,, \q잠깐만....\q,Null,Null,,Null,Null,,,,,E1700_P100
-Choice_Story_11281,Choice_Story_1128,1,Normal,Null,Null,, 문을 연다.,Null,Null,,Null,Null,,,,,R1130_P100
+Choice_Story_11012,Choice_Story_1101,2,Normal,Null,Null,, \q저 아무것도 못 들었어요!\q,Null,Null,,Null,Null,,,,,R1123_P100
+Choice_Story_11031,Choice_Story_1103,1,Normal,Null,Null,, \q빨간 모자님이 여기 사신다고 해서요.\q,Null,Null,,Null,Null,,,,,R1108_P100
+Choice_Story_11032,Choice_Story_1103,2,Normal,Null,Null,, \q한 번만 가까이서 뵙고 싶었어요.\q,Null,Null,,Null,Null,,,,,R1108_P100
+Choice_Story_11033,Choice_Story_1103,3,Normal,Null,Null,, \q저\c 팬이에요!\q,Null,Null,,Null,Null,,,,,R1108_P100
+Choice_Story_11081,Choice_Story_1108,1,Normal,Null,Null,, \q방금요. 마침 문을 열고 나오시던데요.\q,Null,Null,,Null,Null,,,,,R1111_P100
+Choice_Story_11082,Choice_Story_1108,2,Normal,Null,Null,, \q조금 됐어요. 말을 걸까 말까 하다가…\q,Null,Null,,Null,Null,,,,,R1115_P100
+Choice_Story_11111,Choice_Story_1111,1,Normal,Null,Null,, 아쉬운 척 천천히 고개를 끄덕인다.,Null,Null,,Null,Null,,,,,R1113_P100
+Choice_Story_11131,Choice_Story_1113,1,Normal,Null,Null,, 다시 오두막으로 간다.,Null,Null,,Null,Null,,,,,R1128_P100
+Choice_Story_11151,Choice_Story_1115,1,Normal,Null,Null,, 아직 무슨 얘긴지 모르는 척하자.,Null,Null,,Null,Null,,,,,R1118_P100
+Choice_Story_11152,Choice_Story_1115,2,Normal,Null,Null,, 나도 모르게 주머니 쪽으로 눈이 간다.,Null,Null,,Null,Null,,,,,R1118_P100
+Choice_Story_11181,Choice_Story_1118,1,Normal,Null,Null,, 하나. 지금 날 세는 거야?,Null,Null,,Null,Null,,,,,R1120_P100
+Choice_Story_11201,Choice_Story_1120,1,Normal,Null,Null,, 전화기 쪽으로 외친다. \q여기요!\q,Null,Null,,Null,Null,,,,,E1699_P100
+Choice_Story_11202,Choice_Story_1120,2,Normal,Null,Null,, 소녀의 눈을 똑바로 본다.,Null,Null,,Null,Null,,,,,E1699_P100
+Choice_Story_11231,Choice_Story_1123,1,Normal,Null,Null,, \q아뇨\c 잘못 말했어요.\q,Null,Null,,Null,Null,,,,,R1126_P100
+Choice_Story_11232,Choice_Story_1123,2,Normal,Null,Null,, \q그게\c 무슨 소리가 나길래…\q,Null,Null,,Null,Null,,,,,R1126_P100
+Choice_Story_11261,Choice_Story_1126,1,Normal,Null,Null,, \q잠깐만요. 지금이라도…\q,Null,Null,,Null,Null,,,,,E1700_P100
+Choice_Story_11281,Choice_Story_1128,1,Normal,Null,Null,, 살며시 문을 연다.,Null,Null,,Null,Null,,,,,R1130_P100
 Choice_Story_11301,Choice_Story_1130,1,Normal,Null,Null,, 집이 아깝네.,Null,Null,,Null,Null,,,,,R1133_P100
 Choice_Story_11302,Choice_Story_1130,2,Normal,Null,Null,, 예쁘긴 하네.,Null,Null,,Null,Null,,,,,R1133_P100
 Choice_Story_11331,Choice_Story_1133,1,Normal,Null,Null,, 침대를 살펴본다.,Null,Null,,Null,Null,,,,,R1135_P100
@@ -1381,22 +1381,25 @@ Choice_Story_27232,Choice_Story_2723,2,Hidden,Item_cam,Equal,1, 캠코더를 창
 Choice_Story_27233,Choice_Story_2723,3,Normal,Null,Null,, 침대 밑으로 기어 들어간다.,Null,Null,,Null,Null,,,,,R2732_P100
 Choice_Story_27301,Choice_Story_2730,1,Normal,Null,Null,, 숨을 죽인다.,Null,Null,,Null,Null,,,,,R2735_P100
 Choice_Story_27311,Choice_Story_2731,1,Normal,Null,Null,, 숨을 죽인다.,Null,Null,,Null,Null,,,,,R2735_P100
-Choice_Story_27321,Choice_Story_2732,1,Normal,Null,Null,, 숨을 죽인다.,Null,Null,,Null,Null,,,,,R2735_P100
-Choice_Story_27351,Choice_Story_2735,1,Hidden,Item_modulator,Equal,1, 할머니 목소리로 부른다.,Null,Null,,Null,Null,,,,,R2740_P100
-Choice_Story_27352,Choice_Story_2735,2,Hidden,Item_cam,Equal,1, 손을 뻗어 녹화 버튼을 누른다.,Null,Null,,Null,Null,,,,,R2766_P100
+Choice_Story_27321,Choice_Story_2732,1,Normal,Null,Null,, 이불 자락 아래로 귀를 바짝 댄다.,Null,Null,,Null,Null,,,,,R2734_P100
+Choice_Story_27341,Choice_Story_2734,1,Normal,Null,Null,, 입을 틀어막고 기다린다.,Null,Null,,Null,Null,,,,,R2737_P100
+Choice_Story_27351,Choice_Story_2735,1,Hidden,Item_inBath,Equal,1, 화장실 문틈으로 할머니 목소리를 흘린다.,Null,Null,,Null,Null,,,,,R2740_P100
+Choice_Story_27352,Choice_Story_2735,2,Hidden,Item_camReady,Equal,1, 옷장에서 손을 뻗어 녹화 버튼을 누른다.,Null,Null,,Null,Null,,,,,R2766_P100
 Choice_Story_27353,Choice_Story_2735,3,Normal,Null,Null,, 끝까지 숨죽여 듣는다.,Null,Null,,Null,Null,,,,,R2737_P100
 Choice_Story_27371,Choice_Story_2737,1,Normal,Null,Null,, 숨을 참는다.,Null,Null,,Null,Null,,,,,R2738_P100
-Choice_Story_27372,Choice_Story_2737,2,Normal,Null,Null,, 스스로 걸어 나간다.,Null,Null,,Null,Null,,,,,R2760_P100
+Choice_Story_27372,Choice_Story_2737,2,Normal,Null,Null,, 들키기 전에 나가서 얼굴을 보인다.,Null,Null,,Null,Null,,,,,R2760_P100
 Choice_Story_27381,Choice_Story_2738,1,Normal,Null,Null,, 그녀를 따라 밖으로 나간다.,Null,Null,,Null,Null,,,,,R2760_P100
 Choice_Story_27401,Choice_Story_2740,1,Normal,Null,Null,, 문을 열고 나간다.,Null,Null,,Null,Null,,,,,R2741_P100
 Choice_Story_27411,Choice_Story_2741,1,Normal,Null,Null,, \q들은 사람이 없어도 상관없어.\q,Null,Null,,Null,Null,,,,,R2760_P100
 Choice_Story_27412,Choice_Story_2741,2,Normal,Null,Null,, 변조기를 그녀 앞에 내민다.,Null,Null,,Null,Null,,,,,R2742_P100
 Choice_Story_27421,Choice_Story_2742,1,Normal,Null,Null,, 그녀를 붙잡으러 달려든다.,Null,Null,,Null,Null,,,,,R2743_P100
 Choice_Story_27431,Choice_Story_2743,1,Normal,Null,Null,, \q아니에요\c 이건...\q,Null,Null,,Null,Null,,,,,E1709_P100
-Choice_Story_27661,Choice_Story_2766,1,Normal,Null,Null,, 숨죽여 끝까지 담는다.,Null,Null,,Null,Null,,,,,R2737_P100
+Choice_Story_27661,Choice_Story_2766,1,Normal,Null,Null,, 소리가 나지 않게 화면을 덮는다.,Null,Null,,Null,Null,,,,,R2737_P100
 Choice_Story_27601,Choice_Story_2760,1,Normal,Null,Null,, 그녀를 똑바로 본다.,Item_chief,Equal,1,Item_wolfstamp,Equal,1,R2770_P100,R2770_P100,R2750_P100,R2761_P100
 Choice_Story_27602,Choice_Story_2760,2,Hidden,Item_bookmark,Equal,1, 책갈피를 꽉 쥔다.,Null,Null,,Null,Null,,,,,R2765_P100
 Choice_Story_27603,Choice_Story_2760,3,Hidden,Item_knife,Equal,1, 칼을 꺼내 든다.,Null,Null,,Null,Null,,,,,R2768_P100
+Choice_Story_27604,Choice_Story_2760,4,Hidden,Item_wellTape,Equal,1, 방금 녹화한 우물 이야기를 들려준다.,Null,Null,,Null,Null,,,,,R2767_P100
+Choice_Story_27671,Choice_Story_2767,1,Normal,Null,Null,, 캠코더를 내려놓고 그 애가 말을 이을 때까지 기다린다.,Null,Null,,Null,Null,,,,,R2780_P100
 Choice_Story_27611,Choice_Story_2761,1,Normal,Null,Null,, 그녀의 손목을 향해 몸을 던진다.,Null,Null,,Null,Null,,,,,R2762_P50_R2763_P50
 Choice_Story_27621,Choice_Story_2762,1,Normal,Null,Null,, 온 힘으로 끌어올린다.,Null,Null,,Null,Null,,,,,R2780_P100
 Choice_Story_27631,Choice_Story_2763,1,Normal,Null,Null,, 하늘을 본다.,Null,Null,,Null,Null,,,,,E1708_P100

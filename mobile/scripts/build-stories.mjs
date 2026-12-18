@@ -80,7 +80,7 @@ writeFileSync(path.join(root, 'src/story/books.ts'), [
   remoteOnly ? 'export const localArt: Record<string, number> = {}, artworkRatio: Record<string, number> = {};'
     : "export { artwork as localArt, artworkRatio } from '../data/artwork';",
   'export type BookId = string;',
-  'export type Title = { name: string; description: string; color: string; cover: string; author?: { slug: string; display_name: string } };',
+  'export type Title = { name: string; description: string; color: string; cover: string; rank?: number; author?: { slug: string; display_name: string; bio?: string } };',
   'export const titles: Record<BookId, Title> = ' + literal(titles) + ';',
   'export const books: Record<BookId, Book> = {', ...registrations, '};',
   'export const bookIds = Object.keys(titles);',

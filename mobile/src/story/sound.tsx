@@ -1,5 +1,6 @@
+import { audioBase, interfaceAudio, subscribeAudio } from './interface-audio';
 import { type AudioPlayer, setAudioModeAsync, useAudioPlayer } from 'expo-audio';
-import { createContext, useRef, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useRef, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { startMusic } from './music-start';
 import { tracks, clips } from './media';
 import { useLibrary } from './library';
@@ -94,8 +95,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const musicPlayer = useChapterMusic(reading ?? preview, ready && prefs.music, prefs.musicLevel);
-  const choice = useAudioPlayer(require('../../assets/audio/choice.wav'));
-  const inventory = useAudioPlayer(require('../../assets/audio/inventory.mp3'));
+  const base = useSyncExternalStore(subscribeAudio, audioBase, audioBase);
+  const choice = useAudioPlayer(base ? { uri: base + interfaceAudio.choice.file } : null);
+  const inventory = useAudioPlayer(base ? { uri: base + interfaceAudio.inventory.file } : null);
   useEffect(() => {
     let active = true;
     void setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers',
@@ -109,12 +111,12 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     setVolume(inventory, level);
     setVolume(choice, level);
     if (!prefs.effects) { inventory.pause(); choice.pause(); }
-  }, [choice, inventory, prefs.effects, prefs.effectsLevel]);
+  }, [base, choice, inventory, prefs.effects, prefs.effectsLevel]);
   const play = useCallback<Sound['play']>((cue) => {
-    if (!prefs.effects || !prefs.effectsLevel) return;
+    if (!base || !prefs.effects || !prefs.effectsLevel) return;
     const player = cue === 'choice' ? choice : inventory;
     void player.seekTo(0).then(() => player.play()).catch(() => {});
-  }, [choice, inventory, prefs.effects, prefs.effectsLevel]);
+  }, [base, choice, inventory, prefs.effects, prefs.effectsLevel]);
   return <Audio.Provider value={{ musicPlayer, reading, setReading, setPreview, play }}>{children}</Audio.Provider>;
 }
 

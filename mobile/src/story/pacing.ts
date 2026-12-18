@@ -6,7 +6,7 @@ import type { Progress, Scene } from './engine';
 export function sentenceEnds(text: string) {
   const ends: number[] = [];
   // A pause inside dialogue ("... 잠깐만요", "그.. 그게") belongs to the next words.
-  const boundary = /[.!?。！？…·]+["'”’」』》)]*(?=\s|$)|["”’」』](?=[ \t]*\n)|\n{2,}/gu;
+  const boundary = /[。！？]+[」』》）”’]*|[.!?…·]+["'”’」』》)]*(?=\s|$)|["”’」』](?=[ \t]*\n)|\n{2,}/gu;
   let last = 0;
   for (const match of text.matchAll(boundary)) {
     const end = match.index + match[0].length;
@@ -36,10 +36,11 @@ export function quoteSegments(text: string, visible: number, whole = false) {
 export type Cue = [before: string, first: string, second: string];
 export const cues: Record<BookId, Record<string, Cue>> = bundledCues;
 
-export function splitScene(id: BookId, node: string, text: string) {
+export function splitScene(id: BookId, node: string, text: string, renderedAnchor?: string) {
   const cue = cues[id]?.[node.slice(6)];
   if (!cue || !node.startsWith('Story_')) return;
-  const [anchor, first, second] = cue;
+  const [original, first, second] = cue;
+  const anchor = renderedAnchor ?? original;
   const at = text.indexOf(anchor);
   if (at <= 0 || at !== text.lastIndexOf(anchor)) return;
   return {

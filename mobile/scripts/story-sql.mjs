@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { matchCard, validateCard, validatePack } from '../src/story/pack.ts';
 
-const read = file => JSON.parse(readFileSync('dist/db-release/' + file));
+const release = process.env.STORY_RELEASE === 'multilingual' ? 'dist/multilingual/' : 'dist/db-release/';
+const read = file => JSON.parse(readFileSync(release + file));
 const quote = value => "'" + value.replaceAll("'", "''") + "'";
 const json = value => quote(JSON.stringify(value)) + '::jsonb';
 const entry = read('public/catalog.json').find(p => p.id === process.argv[2]);

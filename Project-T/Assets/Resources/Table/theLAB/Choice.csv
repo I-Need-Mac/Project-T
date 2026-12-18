@@ -1,57 +1,57 @@
 choice_TID,choice_group_ID,result_Index,Choice_type,hidden_Choice_condition_type,hidden_Choice_condition_Standard,hidden_Choice_condition_value,choice_text_ID,condition1_type,condition1_standard,condition1_value,condition2_type,condition2_standard,condition2_value,And_result,Condition1_result,Condition2_result,fail_result
 수식,Choice_부가설명_00,수식,히든이냐 딤드냐,,,,,컨디션 1 판별 기준,,,컨디션2 판별 기준,,,컨디션1 2 모두 성공,컨디션1 성공,컨디션2 성공,컨디션1 2 모두 실패
 String,String,int,Enum,,,,string,string,Enum,int,string,Enum,int,string,string,string,string
-Choice_Story_00001,Choice_Story_0000,1,Normal,Null,Null,,(다가간다),Null,Null,,Null,Null,,,,,R0001_P100
-Choice_Story_00011,Choice_Story_0001,1,Normal,Null,Null,,저기... (말을 건다),Null,Null,,Null,Null,,,,,R0010_P100
-Choice_Story_00012,Choice_Story_0001,2,Normal,Null,Null,,(기척을 좀 더 낸다),Null,Null,,Null,Null,,,,,R0029_P100
-Choice_Story_00013,Choice_Story_0001,3,Normal,Null,Null,,('아이'가 들고있는 큐브를 빼앗는다),Null,Null,,Null,Null,,,,,R0006_P100
-Choice_Story_00061,Choice_Story_0006,1,Normal,Null,Null,,(큐브를 풀어본다) (30% 확률로 성공),Null,Null,,Null,Null,,,,,R0009_P30_R0008_P70
-Choice_Story_00062,Choice_Story_0006,2,Normal,Null,Null,,(순순히 돌려준다),Null,Null,,Null,Null,,,,,R0040_P100
+Choice_Story_00001,Choice_Story_0000,1,Normal,Null,Null,,다가간다,Null,Null,,Null,Null,,,,,R0001_P100
+Choice_Story_00011,Choice_Story_0001,1,Normal,Null,Null,,저기… (말을 건다),Null,Null,,Null,Null,,,,,R0010_P100
+Choice_Story_00012,Choice_Story_0001,2,Normal,Null,Null,,기척을 좀 더 낸다,Null,Null,,Null,Null,,,,,R0029_P100
+Choice_Story_00013,Choice_Story_0001,3,Normal,Null,Null,,큐브를 빼앗는다,Null,Null,,Null,Null,,,,,R0006_P100
+Choice_Story_00061,Choice_Story_0006,1,Normal,Null,Null,,큐브를 맞춰 본다 (성공 확률 30%),Null,Null,,Null,Null,,,,,R0009_P30_R0008_P70
+Choice_Story_00062,Choice_Story_0006,2,Normal,Null,Null,,순순히 돌려준다,Null,Null,,Null,Null,,,,,R0040_P100
 Choice_Story_00081,Choice_Story_0008,1,Hidden,Item_distress,Less,20,신이라고 말한다,Null,Null,,Null,Null,,,,,R0018_P100
 Choice_Story_00082,Choice_Story_0008,2,Hidden,Item_distress,More,19,신이라고 말한다,Null,Null,,Null,Null,,,,,R0019_P100
 Choice_Story_00083,Choice_Story_0008,3,Normal,Null,Null,,기억이 나지 않아,Null,Null,,Null,Null,,,,,R0020_P100
 Choice_Story_00091,Choice_Story_0009,1,Hidden,Item_distress,Less,20,신이라고 말한다,Null,Null,,Null,Null,,,,,R0018_P100
 Choice_Story_00092,Choice_Story_0009,2,Hidden,Item_distress,More,19,신이라고 말한다,Null,Null,,Null,Null,,,,,R0019_P100
 Choice_Story_00093,Choice_Story_0009,3,Normal,Null,Null,,기억이 나지 않아,Null,Null,,Null,Null,,,,,R0020_P100
-Choice_Story_00101,Choice_Story_0010,1,Normal,Null,Null,,아\c 응\c 왜?,Null,Null,,Null,Null,,,,,R0013_P100
-Choice_Story_00102,Choice_Story_0010,2,Normal,Null,Null,,어? 아\c 내 이름은 '저기'도 아니고 '누구'도 아닌데?,Null,Null,,Null,Null,,,,,R0014_P100
+Choice_Story_00101,Choice_Story_0010,1,Normal,Null,Null,,아\c 응. 왜?,Null,Null,,Null,Null,,,,,R0013_P100
+Choice_Story_00102,Choice_Story_0010,2,Normal,Null,Null,,내 이름은 ‘저기’도 ‘누구’도 아닌데.,Null,Null,,Null,Null,,,,,R0014_P100
 Choice_Story_00131,Choice_Story_0013,1,Hidden,Item_distress,Less,20,신이라고 말한다,Null,Null,,Null,Null,,,,,R0018_P100
 Choice_Story_00132,Choice_Story_0013,2,Hidden,Item_distress,More,19,신이라고 말한다,Null,Null,,Null,Null,,,,,R0019_P100
 Choice_Story_00133,Choice_Story_0013,3,Normal,Null,Null,,기억이 나지 않아,Null,Null,,Null,Null,,,,,R0020_P100
 Choice_Story_00141,Choice_Story_0014,1,Hidden,Item_distress,Less,20,신이라고 말한다,Null,Null,,Null,Null,,,,,R0018_P100
 Choice_Story_00142,Choice_Story_0014,2,Hidden,Item_distress,More,19,신이라고 말한다,Null,Null,,Null,Null,,,,,R0019_P100
 Choice_Story_00143,Choice_Story_0014,3,Normal,Null,Null,,기억이 나지 않아,Null,Null,,Null,Null,,,,,R0020_P100
-Choice_Story_00181,Choice_Story_0018,1,Dimmed,Item_c0c1,Equal,0,이곳은 뭐하는 곳인데?,Null,Null,,Null,Null,,,,,R0025_P100
-Choice_Story_00182,Choice_Story_0018,2,Dimmed,Item_c0c2,Equal,0,왜 너밖에 없어?,Null,Null,,Null,Null,,,,,R0026_P100
-Choice_Story_00183,Choice_Story_0018,3,Dimmed,Item_c0c3,Equal,0,쉘터?,Null,Null,,Null,Null,,,,,R0027_P100
+Choice_Story_00181,Choice_Story_0018,1,Dimmed,Item_c0c1,Equal,0,여긴 뭐 하는 곳이야?,Null,Null,,Null,Null,,,,,R0025_P100
+Choice_Story_00182,Choice_Story_0018,2,Dimmed,Item_c0c2,Equal,0,왜 너 혼자야?,Null,Null,,Null,Null,,,,,R0026_P100
+Choice_Story_00183,Choice_Story_0018,3,Dimmed,Item_c0c3,Equal,0,여길 뭐라고 불러?,Null,Null,,Null,Null,,,,,R0027_P100
 Choice_Story_00184,Choice_Story_0018,4,Normal,Null,Null,,왜 여기에 있어?,Null,Null,,Null,Null,,,,,R0028_P100
-Choice_Story_00191,Choice_Story_0019,1,Dimmed,Item_c0c1,Equal,0,이곳은 뭐하는 곳인데?,Null,Null,,Null,Null,,,,,R0025_P100
-Choice_Story_00192,Choice_Story_0019,2,Dimmed,Item_c0c2,Equal,0,왜 너밖에 없어?,Null,Null,,Null,Null,,,,,R0026_P100
-Choice_Story_00193,Choice_Story_0019,3,Dimmed,Item_c0c3,Equal,0,쉘터?,Null,Null,,Null,Null,,,,,R0027_P100
+Choice_Story_00191,Choice_Story_0019,1,Dimmed,Item_c0c1,Equal,0,여긴 뭐 하는 곳이야?,Null,Null,,Null,Null,,,,,R0025_P100
+Choice_Story_00192,Choice_Story_0019,2,Dimmed,Item_c0c2,Equal,0,왜 너 혼자야?,Null,Null,,Null,Null,,,,,R0026_P100
+Choice_Story_00193,Choice_Story_0019,3,Dimmed,Item_c0c3,Equal,0,여길 뭐라고 불러?,Null,Null,,Null,Null,,,,,R0027_P100
 Choice_Story_00194,Choice_Story_0019,4,Normal,Null,Null,,왜 여기에 있어?,Null,Null,,Null,Null,,,,,R0028_P100
-Choice_Story_00201,Choice_Story_0020,1,Dimmed,Item_c0c1,Equal,0,이곳은 뭐하는 곳인데?,Null,Null,,Null,Null,,,,,R0025_P100
-Choice_Story_00202,Choice_Story_0020,2,Dimmed,Item_c0c2,Equal,0,왜 너밖에 없어?,Null,Null,,Null,Null,,,,,R0026_P100
-Choice_Story_00203,Choice_Story_0020,3,Dimmed,Item_c0c3,Equal,0,쉘터?,Null,Null,,Null,Null,,,,,R0027_P100
+Choice_Story_00201,Choice_Story_0020,1,Dimmed,Item_c0c1,Equal,0,여긴 뭐 하는 곳이야?,Null,Null,,Null,Null,,,,,R0025_P100
+Choice_Story_00202,Choice_Story_0020,2,Dimmed,Item_c0c2,Equal,0,왜 너 혼자야?,Null,Null,,Null,Null,,,,,R0026_P100
+Choice_Story_00203,Choice_Story_0020,3,Dimmed,Item_c0c3,Equal,0,여길 뭐라고 불러?,Null,Null,,Null,Null,,,,,R0027_P100
 Choice_Story_00204,Choice_Story_0020,4,Normal,Null,Null,,왜 여기에 있어?,Null,Null,,Null,Null,,,,,R0028_P100
-Choice_Story_00251,Choice_Story_0025,1,Dimmed,Item_c0c1,Equal,0,이곳은 뭐하는 곳인데?,Null,Null,,Null,Null,,,,,R0025_P100
-Choice_Story_00252,Choice_Story_0025,2,Dimmed,Item_c0c2,Equal,0,왜 너밖에 없어?,Null,Null,,Null,Null,,,,,R0026_P100
-Choice_Story_00253,Choice_Story_0025,3,Dimmed,Item_c0c3,Equal,0,쉘터?,Null,Null,,Null,Null,,,,,R0027_P100
+Choice_Story_00251,Choice_Story_0025,1,Dimmed,Item_c0c1,Equal,0,여긴 뭐 하는 곳이야?,Null,Null,,Null,Null,,,,,R0025_P100
+Choice_Story_00252,Choice_Story_0025,2,Dimmed,Item_c0c2,Equal,0,왜 너 혼자야?,Null,Null,,Null,Null,,,,,R0026_P100
+Choice_Story_00253,Choice_Story_0025,3,Dimmed,Item_c0c3,Equal,0,여길 뭐라고 불러?,Null,Null,,Null,Null,,,,,R0027_P100
 Choice_Story_00254,Choice_Story_0025,4,Normal,Null,Null,,왜 여기에 있어?,Null,Null,,Null,Null,,,,,R0028_P100
-Choice_Story_00261,Choice_Story_0026,1,Dimmed,Item_c0c1,Equal,0,이곳은 뭐하는 곳인데?,Null,Null,,Null,Null,,,,,R0025_P100
-Choice_Story_00262,Choice_Story_0026,2,Dimmed,Item_c0c2,Equal,0,왜 너밖에 없어?,Null,Null,,Null,Null,,,,,R0026_P100
-Choice_Story_00263,Choice_Story_0026,3,Dimmed,Item_c0c3,Equal,0,쉘터?,Null,Null,,Null,Null,,,,,R0027_P100
+Choice_Story_00261,Choice_Story_0026,1,Dimmed,Item_c0c1,Equal,0,여긴 뭐 하는 곳이야?,Null,Null,,Null,Null,,,,,R0025_P100
+Choice_Story_00262,Choice_Story_0026,2,Dimmed,Item_c0c2,Equal,0,왜 너 혼자야?,Null,Null,,Null,Null,,,,,R0026_P100
+Choice_Story_00263,Choice_Story_0026,3,Dimmed,Item_c0c3,Equal,0,여길 뭐라고 불러?,Null,Null,,Null,Null,,,,,R0027_P100
 Choice_Story_00264,Choice_Story_0026,4,Normal,Null,Null,,왜 여기에 있어?,Null,Null,,Null,Null,,,,,R0028_P100
-Choice_Story_00271,Choice_Story_0027,1,Dimmed,Item_c0c1,Equal,0,이곳은 뭐하는 곳인데?,Null,Null,,Null,Null,,,,,R0025_P100
-Choice_Story_00272,Choice_Story_0027,2,Dimmed,Item_c0c2,Equal,0,왜 너밖에 없어?,Null,Null,,Null,Null,,,,,R0026_P100
-Choice_Story_00273,Choice_Story_0027,3,Dimmed,Item_c0c3,Equal,0,쉘터?,Null,Null,,Null,Null,,,,,R0027_P100
+Choice_Story_00271,Choice_Story_0027,1,Dimmed,Item_c0c1,Equal,0,여긴 뭐 하는 곳이야?,Null,Null,,Null,Null,,,,,R0025_P100
+Choice_Story_00272,Choice_Story_0027,2,Dimmed,Item_c0c2,Equal,0,왜 너 혼자야?,Null,Null,,Null,Null,,,,,R0026_P100
+Choice_Story_00273,Choice_Story_0027,3,Dimmed,Item_c0c3,Equal,0,여길 뭐라고 불러?,Null,Null,,Null,Null,,,,,R0027_P100
 Choice_Story_00274,Choice_Story_0027,4,Normal,Null,Null,,왜 여기에 있어?,Null,Null,,Null,Null,,,,,R0028_P100
 Choice_Story_00281,Choice_Story_0028,1,Normal,Null,Null,,방문을 열고 나간다,Null,Null,,Null,Null,,,,,R0042_P100
-Choice_Story_00291,Choice_Story_0029,1,Normal,Null,Null,,저기... (말을 건다),Null,Null,,Null,Null,,,,,R0032_P100
-Choice_Story_00292,Choice_Story_0029,2,Normal,Null,Null,,(기척을 열심히 낸다),Null,Null,,Null,Null,,,,,R0033_P100
-Choice_Story_00321,Choice_Story_0032,1,Normal,Null,Null,,아\c 응\c 왜?,Null,Null,,Null,Null,,,,,R0013_P100
-Choice_Story_00322,Choice_Story_0032,2,Normal,Null,Null,,어? 아\c 내 이름은 '저기'도 아니고 '누구'도 아닌데?,Null,Null,,Null,Null,,,,,R0014_P100
-Choice_Story_00331,Choice_Story_0033,1,Normal,Null,Null,,(펜을 받는다),Null,Null,,Null,Null,,,,,R0036_P100
-Choice_Story_00332,Choice_Story_0033,2,Normal,Null,Null,,(목소리를 낸다),Null,Null,,Null,Null,,,,,R0037_P100
+Choice_Story_00291,Choice_Story_0029,1,Normal,Null,Null,,저기… (말을 건다),Null,Null,,Null,Null,,,,,R0032_P100
+Choice_Story_00292,Choice_Story_0029,2,Normal,Null,Null,,팔다리를 크게 휘젓는다,Null,Null,,Null,Null,,,,,R0033_P100
+Choice_Story_00321,Choice_Story_0032,1,Normal,Null,Null,,아\c 응. 왜?,Null,Null,,Null,Null,,,,,R0013_P100
+Choice_Story_00322,Choice_Story_0032,2,Normal,Null,Null,,내 이름은 ‘저기’도 ‘누구’도 아닌데.,Null,Null,,Null,Null,,,,,R0014_P100
+Choice_Story_00331,Choice_Story_0033,1,Normal,Null,Null,,펜을 받는다,Null,Null,,Null,Null,,,,,R0036_P100
+Choice_Story_00332,Choice_Story_0033,2,Normal,Null,Null,,목소리를 낸다,Null,Null,,Null,Null,,,,,R0037_P100
 Choice_Story_00361,Choice_Story_0036,1,Hidden,Item_distress,Less,20,신이라고 말한다,Null,Null,,Null,Null,,,,,R0018_P100
 Choice_Story_00362,Choice_Story_0036,2,Hidden,Item_distress,More,19,신이라고 말한다,Null,Null,,Null,Null,,,,,R0019_P100
 Choice_Story_00363,Choice_Story_0036,3,Normal,Null,Null,,기억이 나지 않아,Null,Null,,Null,Null,,,,,R0020_P100
@@ -61,127 +61,134 @@ Choice_Story_00373,Choice_Story_0037,3,Normal,Null,Null,,기억이 나지 않아
 Choice_Story_00401,Choice_Story_0040,1,Hidden,Item_distress,Less,20,신이라고 말한다,Null,Null,,Null,Null,,,,,R0018_P100
 Choice_Story_00402,Choice_Story_0040,2,Hidden,Item_distress,More,19,신이라고 말한다,Null,Null,,Null,Null,,,,,R0019_P100
 Choice_Story_00403,Choice_Story_0040,3,Normal,Null,Null,,기억이 나지 않아,Null,Null,,Null,Null,,,,,R0020_P100
-Choice_Story_00421,Choice_Story_0042,1,Normal,Null,Null,,(깨운다),Null,Null,,Null,Null,,,,,R0048_P100
-Choice_Story_00422,Choice_Story_0042,2,Normal,Null,Null,,(깨우지 않고 깰때까지 기다린다),Null,Null,,Null,Null,,,,,R0047_P100
-Choice_Story_00423,Choice_Story_0042,3,Normal,Null,Null,,(기다리지 않고 다른 곳으로 이동한다),Null,Null,,Null,Null,,,,,R0046_P100
-Choice_Story_00461,Choice_Story_0046,1,Normal,Null,Null,,(주변의 사물),Null,Null,,Null,Null,,,,,R0060_P100
-Choice_Story_00462,Choice_Story_0046,2,Normal,Null,Null,,(가지고 있는 것),Null,Null,,Null,Null,,,,,R0059_P100
-Choice_Story_00463,Choice_Story_0046,3,Normal,Null,Null,,(무시),Null,Null,,Null,Null,,,,,R0058_P100
-Choice_Story_00471,Choice_Story_0047,1,Normal,Null,Null,,(주변의 사물),Null,Null,,Null,Null,,,,,R0055_P100
-Choice_Story_00472,Choice_Story_0047,2,Normal,Null,Null,,(가지고 있는 것),Null,Null,,Null,Null,,,,,R0056_P100
-Choice_Story_00473,Choice_Story_0047,3,Normal,Null,Null,,(무시),Null,Null,,Null,Null,,,,,R0057_P100
+Choice_Story_00421,Choice_Story_0042,1,Normal,Null,Null,,깨운다,Null,Null,,Null,Null,,,,,R0048_P100
+Choice_Story_00422,Choice_Story_0042,2,Normal,Null,Null,,깰 때까지 기다린다,Null,Null,,Null,Null,,,,,R0047_P100
+Choice_Story_00423,Choice_Story_0042,3,Normal,Null,Null,,깨우지 않고 지나간다,Null,Null,,Null,Null,,,,,R0046_P100
+Choice_Story_00461,Choice_Story_0046,1,Normal,Null,Null,,주변에서 덮어 줄 걸 찾는다,Null,Null,,Null,Null,,,,,R0060_P100
+Choice_Story_00462,Choice_Story_0046,2,Normal,Null,Null,,가진 것 중에서 찾아본다,Null,Null,,Null,Null,,,,,R0059_P100
+Choice_Story_00463,Choice_Story_0046,3,Normal,Null,Null,,못 들은 척한다,Null,Null,,Null,Null,,,,,R0058_P100
+Choice_Story_00471,Choice_Story_0047,1,Normal,Null,Null,,주변에서 덮어 줄 걸 찾는다,Null,Null,,Null,Null,,,,,R0055_P100
+Choice_Story_00472,Choice_Story_0047,2,Normal,Null,Null,,가진 것 중에서 찾아본다,Null,Null,,Null,Null,,,,,R0056_P100
+Choice_Story_00473,Choice_Story_0047,3,Normal,Null,Null,,못 들은 척한다,Null,Null,,Null,Null,,,,,R0057_P100
 Choice_Story_00481,Choice_Story_0048,1,Normal,Null,Null,,계속,Item_anger,More,14,Null,Null,,,R0062_P100,,R0061_P100
 Choice_Story_00551,Choice_Story_0055,1,Normal,Null,Null,,연구원을 바라본다,Null,Null,,Null,Null,,,,,R0066_P100
 Choice_Story_00561,Choice_Story_0056,1,Normal,Null,Null,,대답을 기다린다,Null,Null,,Null,Null,,,,,R0071_P100
 Choice_Story_00571,Choice_Story_0057,1,Normal,Null,Null,,대답을 기다린다,Null,Null,,Null,Null,,,,,R0071_P100
-Choice_Story_00581,Choice_Story_0058,1,Normal,Null,Null,,(복도),Null,Null,,Null,Null,,,,,R0200_P100
-Choice_Story_00591,Choice_Story_0059,1,Normal,Null,Null,,(복도),Null,Null,,Null,Null,,,,,R0200_P100
-Choice_Story_00601,Choice_Story_0060,1,Normal,Null,Null,,(복도),Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_00581,Choice_Story_0058,1,Normal,Null,Null,,복도로 간다,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_00591,Choice_Story_0059,1,Normal,Null,Null,,복도로 간다,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_00601,Choice_Story_0060,1,Normal,Null,Null,,복도로 간다,Null,Null,,Null,Null,,,,,R0200_P100
 Choice_Story_00611,Choice_Story_0061,1,Normal,Null,Null,,대답을 기다린다,Null,Null,,Null,Null,,,,,R0071_P100
 Choice_Story_00621,Choice_Story_0062,1,Normal,Null,Null,,연구원을 바라본다,Null,Null,,Null,Null,,,,,R0066_P100
-Choice_Story_00661,Choice_Story_0066,1,Normal,Null,Null,,(당당하게 행동하라고 한다),Null,Null,,Null,Null,,,,,R0077_P100
-Choice_Story_00662,Choice_Story_0066,2,Normal,Null,Null,,(상황을 좀더 지켜본다),Null,Null,,Null,Null,,,,,R0076_P100
-Choice_Story_00691,Choice_Story_0069,1,Normal,Null,Null,,(돌아가자),Null,Null,,Null,Null,,,,,R0108_P100
-Choice_Story_00701,Choice_Story_0070,1,Hidden,Item_waiting,More,0,(추워보여서),Null,Null,,Null,Null,,,,,R0081_P100
-Choice_Story_00702,Choice_Story_0070,2,Normal,Null,Null,,(물어볼 것이 있음),Item_waiting,More,0,Null,Null,,,R0083_P100,,R0082_P100
+Choice_Story_00661,Choice_Story_0066,1,Normal,Null,Null,,당당하게 말하라고 한다,Null,Null,,Null,Null,,,,,R0077_P100
+Choice_Story_00662,Choice_Story_0066,2,Normal,Null,Null,,조금 더 지켜본다,Null,Null,,Null,Null,,,,,R0076_P100
+Choice_Story_00663,Choice_Story_0066,3,Hidden,Item_blancket,More,0,덮어준 담요를 가리킨다,Null,Null,,Null,Null,,,,,R0075_P100
+Choice_Story_00691,Choice_Story_0069,1,Normal,Null,Null,,돌아가자,Null,Null,,Null,Null,,,,,R0108_P100
+Choice_Story_00701,Choice_Story_0070,1,Hidden,Item_waiting,More,0,추워 보이셔서요,Null,Null,,Null,Null,,,,,R0081_P100
+Choice_Story_00702,Choice_Story_0070,2,Normal,Null,Null,,여쭤볼 게 있어요,Item_waiting,More,0,Null,Null,,,R0083_P100,,R0082_P100
 Choice_Story_00711,Choice_Story_0071,1,Normal,Null,Null,,계속,Item_blancket,More,0,Item_scarf,More,0,R0075_P100,R0075_P100,R0074_P100,R0073_P100
 Choice_Story_00731,Choice_Story_0073,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0107_P100
-Choice_Story_00741,Choice_Story_0074,1,Normal,Null,Null,,(추워보여서),Null,Null,,Null,Null,,,,,R0086_P100
-Choice_Story_00742,Choice_Story_0074,2,Normal,Null,Null,,(물어볼 것이 있음),Null,Null,,Null,Null,,,,,R0087_P100
-Choice_Story_00751,Choice_Story_0075,1,Normal,Null,Null,,(추워보여서),Null,Null,,Null,Null,,,,,R0086_P100
-Choice_Story_00752,Choice_Story_0075,2,Normal,Null,Null,,(물어볼 것이 있음),Null,Null,,Null,Null,,,,,R0087_P100
-Choice_Story_00761,Choice_Story_0076,1,Normal,Null,Null,,(깨울 생각이 아니었다),Item_waiting,More,0,Null,Null,,,R0070_P100,,R0069_P100
-Choice_Story_00762,Choice_Story_0076,2,Hidden,Item_waiting,More,0,(추워보여서),Null,Null,,Null,Null,,,,,R0081_P100
-Choice_Story_00763,Choice_Story_0076,3,Normal,Null,Null,,(물어볼 것이 있음),Item_waiting,More,0,Null,Null,,,R0083_P100,,R0082_P100
-Choice_Story_00771,Choice_Story_0077,1,Normal,Null,Null,,(깨울 생각이 아니었다),Item_waiting,More,0,Null,Null,,,R0070_P100,,R0069_P100
-Choice_Story_00772,Choice_Story_0077,2,Hidden,Item_waiting,More,0,(추워보여서),Null,Null,,Null,Null,,,,,R0081_P100
-Choice_Story_00773,Choice_Story_0077,3,Normal,Null,Null,,(물어볼 것이 있음),Item_waiting,More,0,Null,Null,,,R0083_P100,,R0082_P100
-Choice_Story_00811,Choice_Story_0081,1,Normal,Null,Null,,(돌아가자),Null,Null,,Null,Null,,,,,R0108_P100
-Choice_Story_00812,Choice_Story_0081,2,Normal,Null,Null,,(물어볼 것이 있음),Null,Null,,Null,Null,,,,,R0090_P100
-Choice_Story_00821,Choice_Story_0082,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_00822,Choice_Story_0082,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_00823,Choice_Story_0082,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_00741,Choice_Story_0074,1,Normal,Null,Null,,추워 보이셔서요,Null,Null,,Null,Null,,,,,R0086_P100
+Choice_Story_00742,Choice_Story_0074,2,Normal,Null,Null,,여쭤볼 게 있어요,Null,Null,,Null,Null,,,,,R0087_P100
+Choice_Story_00751,Choice_Story_0075,1,Normal,Null,Null,,추워 보이셔서요,Null,Null,,Null,Null,,,,,R0086_P100
+Choice_Story_00752,Choice_Story_0075,2,Normal,Null,Null,,여쭤볼 게 있어요,Null,Null,,Null,Null,,,,,R0087_P100
+Choice_Story_00761,Choice_Story_0076,1,Normal,Null,Null,,깨울 생각은 없었어요,Item_waiting,More,0,Null,Null,,,R0070_P100,,R0069_P100
+Choice_Story_00762,Choice_Story_0076,2,Hidden,Item_waiting,More,0,추워 보이셔서요,Null,Null,,Null,Null,,,,,R0081_P100
+Choice_Story_00763,Choice_Story_0076,3,Normal,Null,Null,,여쭤볼 게 있어요,Item_waiting,More,0,Null,Null,,,R0083_P100,,R0082_P100
+Choice_Story_00771,Choice_Story_0077,1,Normal,Null,Null,,깨울 생각은 없었어요,Item_waiting,More,0,Null,Null,,,R0070_P100,,R0069_P100
+Choice_Story_00772,Choice_Story_0077,2,Hidden,Item_waiting,More,0,추워 보이셔서요,Null,Null,,Null,Null,,,,,R0081_P100
+Choice_Story_00773,Choice_Story_0077,3,Normal,Null,Null,,여쭤볼 게 있어요,Item_waiting,More,0,Null,Null,,,R0083_P100,,R0082_P100
+Choice_Story_00811,Choice_Story_0081,1,Normal,Null,Null,,돌아가자,Null,Null,,Null,Null,,,,,R0108_P100
+Choice_Story_00812,Choice_Story_0081,2,Normal,Null,Null,,여쭤볼 게 있어요,Null,Null,,Null,Null,,,,,R0090_P100
+Choice_Story_00821,Choice_Story_0082,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_00822,Choice_Story_0082,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_00823,Choice_Story_0082,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_00824,Choice_Story_0082,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_00831,Choice_Story_0083,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_00832,Choice_Story_0083,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_00833,Choice_Story_0083,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_00831,Choice_Story_0083,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_00832,Choice_Story_0083,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_00833,Choice_Story_0083,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_00834,Choice_Story_0083,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_00871,Choice_Story_0087,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_00872,Choice_Story_0087,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_00873,Choice_Story_0087,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_00861,Choice_Story_0086,1,Normal,Null,Null,,방으로 돌아간다,Null,Null,,Null,Null,,,,,R0112_P100
+Choice_Story_00871,Choice_Story_0087,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_00872,Choice_Story_0087,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_00873,Choice_Story_0087,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_00874,Choice_Story_0087,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_00901,Choice_Story_0090,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_00902,Choice_Story_0090,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_00903,Choice_Story_0090,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_00901,Choice_Story_0090,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_00902,Choice_Story_0090,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_00903,Choice_Story_0090,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_00904,Choice_Story_0090,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_00951,Choice_Story_0095,1,Normal,Null,Null,,(추궁한다),Null,Null,,Null,Null,,,,,R0099_P100
-Choice_Story_00952,Choice_Story_0095,2,Normal,Null,Null,,(다른 것을 물어본다),Null,Null,,Null,Null,,,,,R0098_P100
-Choice_Story_00981,Choice_Story_0098,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_00982,Choice_Story_0098,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_00983,Choice_Story_0098,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_00951,Choice_Story_0095,1,Normal,Null,Null,,추궁한다,Null,Null,,Null,Null,,,,,R0099_P100
+Choice_Story_00952,Choice_Story_0095,2,Normal,Null,Null,,다른 것을 물어본다,Null,Null,,Null,Null,,,,,R0098_P100
+Choice_Story_00981,Choice_Story_0098,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_00982,Choice_Story_0098,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_00983,Choice_Story_0098,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_00984,Choice_Story_0098,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_00991,Choice_Story_0099,1,Normal,Null,Null,,(추궁한다),Null,Null,,Null,Null,,,,,R0105_P100
-Choice_Story_00992,Choice_Story_0099,2,Normal,Null,Null,,(다른 것을 물어본다),Null,Null,,Null,Null,,,,,R0104_P100
-Choice_Story_01001,Choice_Story_0100,1,Normal,Null,Null,,(추궁한다),Null,Null,,Null,Null,,,,,R0118_P100
-Choice_Story_01002,Choice_Story_0100,2,Normal,Null,Null,,(다른 것을 물어본다),Null,Null,,Null,Null,,,,,R0119_P100
-Choice_Story_01011,Choice_Story_0101,1,Normal,Null,Null,,(추궁한다),Null,Null,,Null,Null,,,,,R0129_P100
-Choice_Story_01012,Choice_Story_0101,2,Normal,Null,Null,,(다른 것을 물어본다),Null,Null,,Null,Null,,,,,R0128_P100
-Choice_Story_01041,Choice_Story_0104,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01042,Choice_Story_0104,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01043,Choice_Story_0104,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_00991,Choice_Story_0099,1,Normal,Null,Null,,추궁한다,Null,Null,,Null,Null,,,,,R0105_P100
+Choice_Story_00992,Choice_Story_0099,2,Normal,Null,Null,,다른 것을 물어본다,Null,Null,,Null,Null,,,,,R0104_P100
+Choice_Story_01001,Choice_Story_0100,1,Normal,Null,Null,,추궁한다,Null,Null,,Null,Null,,,,,R0118_P100
+Choice_Story_01002,Choice_Story_0100,2,Normal,Null,Null,,다른 것을 물어본다,Null,Null,,Null,Null,,,,,R0119_P100
+Choice_Story_01011,Choice_Story_0101,1,Normal,Null,Null,,추궁한다,Null,Null,,Null,Null,,,,,R0129_P100
+Choice_Story_01012,Choice_Story_0101,2,Normal,Null,Null,,다른 것을 물어본다,Null,Null,,Null,Null,,,,,R0128_P100
+Choice_Story_01041,Choice_Story_0104,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01042,Choice_Story_0104,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01043,Choice_Story_0104,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01044,Choice_Story_0104,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01051,Choice_Story_0105,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01052,Choice_Story_0105,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01053,Choice_Story_0105,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01051,Choice_Story_0105,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01052,Choice_Story_0105,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01053,Choice_Story_0105,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01054,Choice_Story_0105,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01071,Choice_Story_0107,1,Normal,Null,Null,,(방으로 들어가자),Null,Null,,Null,Null,,,,,R0112_P100
-Choice_Story_01072,Choice_Story_0107,2,Normal,Null,Null,,(그래 나가자),Null,Null,,Null,Null,,,,,R0111_P100
-Choice_Story_01081,Choice_Story_0108,1,Normal,Null,Null,,(방으로 들어가자),Null,Null,,Null,Null,,,,,R0112_P100
-Choice_Story_01082,Choice_Story_0108,2,Normal,Null,Null,,(그래 나가자),Null,Null,,Null,Null,,,,,R0111_P100
-Choice_Story_01111,Choice_Story_0111,1,Normal,Null,Null,,(복도),Null,Null,,Null,Null,,,,,R0200_P100
-Choice_Story_01112,Choice_Story_0111,2,Normal,Null,Null,,(연구실 앞),Null,Null,,Null,Null,,,,,R0228_P100
+Choice_Story_01071,Choice_Story_0107,1,Normal,Null,Null,,방으로 들어가자,Null,Null,,Null,Null,,,,,R0112_P100
+Choice_Story_01072,Choice_Story_0107,2,Normal,Null,Null,,그래\c 조금 더 돌아보자,Null,Null,,Null,Null,,,,,R0111_P100
+Choice_Story_01081,Choice_Story_0108,1,Normal,Null,Null,,방으로 들어가자,Null,Null,,Null,Null,,,,,R0112_P100
+Choice_Story_01082,Choice_Story_0108,2,Normal,Null,Null,,그래\c 조금 더 돌아보자,Null,Null,,Null,Null,,,,,R0111_P100
+Choice_Story_01111,Choice_Story_0111,1,Normal,Null,Null,,복도로 간다,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_01112,Choice_Story_0111,2,Normal,Null,Null,,연구실 앞으로 간다,Null,Null,,Null,Null,,,,,R0228_P100
 Choice_Story_01121,Choice_Story_0112,1,Normal,Null,Null,,문을 연 사람을 바라본다,Item_scarf,More,0,Null,Null,,,R0133_P100,,R0134_P100
-Choice_Story_01151,Choice_Story_0115,1,Normal,Null,Null,,(방으로 들어가자),Null,Null,,Null,Null,,,,,R0112_P100
-Choice_Story_01152,Choice_Story_0115,2,Normal,Null,Null,,(그래 나가자),Null,Null,,Null,Null,,,,,R0111_P100
-Choice_Story_01181,Choice_Story_0118,1,Normal,Null,Null,,(추궁한다),Null,Null,,Null,Null,,,,,R0122_P100
-Choice_Story_01182,Choice_Story_0118,2,Normal,Null,Null,,(다른 것을 물어본다),Null,Null,,Null,Null,,,,,R0123_P100
-Choice_Story_01191,Choice_Story_0119,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01192,Choice_Story_0119,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01193,Choice_Story_0119,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01151,Choice_Story_0115,1,Normal,Null,Null,,방으로 들어가자,Null,Null,,Null,Null,,,,,R0112_P100
+Choice_Story_01152,Choice_Story_0115,2,Normal,Null,Null,,그래\c 조금 더 돌아보자,Null,Null,,Null,Null,,,,,R0111_P100
+Choice_Story_01181,Choice_Story_0118,1,Normal,Null,Null,,추궁한다,Null,Null,,Null,Null,,,,,R0122_P100
+Choice_Story_01182,Choice_Story_0118,2,Normal,Null,Null,,다른 것을 물어본다,Null,Null,,Null,Null,,,,,R0123_P100
+Choice_Story_01191,Choice_Story_0119,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01192,Choice_Story_0119,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01193,Choice_Story_0119,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01194,Choice_Story_0119,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01221,Choice_Story_0122,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01222,Choice_Story_0122,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01223,Choice_Story_0122,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01221,Choice_Story_0122,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01222,Choice_Story_0122,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01223,Choice_Story_0122,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01224,Choice_Story_0122,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01231,Choice_Story_0123,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01232,Choice_Story_0123,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01233,Choice_Story_0123,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01231,Choice_Story_0123,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01232,Choice_Story_0123,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01233,Choice_Story_0123,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01234,Choice_Story_0123,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01281,Choice_Story_0128,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01282,Choice_Story_0128,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01283,Choice_Story_0128,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01281,Choice_Story_0128,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01282,Choice_Story_0128,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01283,Choice_Story_0128,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01284,Choice_Story_0128,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01291,Choice_Story_0129,1,Normal,Null,Null,,(추궁한다),Null,Null,,Null,Null,,,,,R0131_P100
-Choice_Story_01292,Choice_Story_0129,2,Normal,Null,Null,,(다른 것을 물어본다),Null,Null,,Null,Null,,,,,R0130_P100
-Choice_Story_01301,Choice_Story_0130,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01302,Choice_Story_0130,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01303,Choice_Story_0130,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01291,Choice_Story_0129,1,Normal,Null,Null,,추궁한다,Null,Null,,Null,Null,,,,,R0131_P100
+Choice_Story_01292,Choice_Story_0129,2,Normal,Null,Null,,다른 것을 물어본다,Null,Null,,Null,Null,,,,,R0130_P100
+Choice_Story_01301,Choice_Story_0130,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01302,Choice_Story_0130,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01303,Choice_Story_0130,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01304,Choice_Story_0130,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01311,Choice_Story_0131,1,Dimmed,Item_c1c1,Equal,0,(여긴 어디),Null,Null,,Null,Null,,,,,R0095_P100
-Choice_Story_01312,Choice_Story_0131,2,Dimmed,Item_c1c2,Equal,0,(나는 누구),Null,Null,,Null,Null,,,,,R0100_P100
-Choice_Story_01313,Choice_Story_0131,3,Dimmed,Item_c1c3,Equal,0,(왜 나는 혼자),Null,Null,,Null,Null,,,,,R0101_P100
+Choice_Story_01311,Choice_Story_0131,1,Dimmed,Item_c1c1,Equal,0,여긴 뭐 하는 곳이에요?,Null,Null,,Null,Null,,,,,R0095_P100
+Choice_Story_01312,Choice_Story_0131,2,Dimmed,Item_c1c2,Equal,0,저는 누구예요?,Null,Null,,Null,Null,,,,,R0100_P100
+Choice_Story_01313,Choice_Story_0131,3,Dimmed,Item_c1c3,Equal,0,왜 제 또래는 없어요?,Null,Null,,Null,Null,,,,,R0101_P100
 Choice_Story_01314,Choice_Story_0131,4,Hidden,Item_c1,More,0,그만 물어본다,Null,Null,,Null,Null,,,,,R0115_P100
-Choice_Story_01341,Choice_Story_0134,1,Normal,Null,Null,,(지금이 기회다),Null,Null,,Null,Null,,,,,R0138_P100
-Choice_Story_01342,Choice_Story_0134,2,Normal,Null,Null,,(이동하면 안돼),Null,Null,,Null,Null,,,,,R0137_P100
+Choice_Story_01331,Choice_Story_0133,1,Normal,Null,Null,,틸의 제안을 듣는다,Null,Null,,Null,Null,,,,,R0223_P100
+Choice_Story_01341,Choice_Story_0134,1,Normal,Null,Null,,지금이 기회다,Null,Null,,Null,Null,,,,,R0138_P100
+Choice_Story_01342,Choice_Story_0134,2,Normal,Null,Null,,지금은 움직이면 안 돼,Null,Null,,Null,Null,,,,,R0137_P100
 Choice_Story_01371,Choice_Story_0137,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0143_P100
-Choice_Story_01381,Choice_Story_0138,1,Normal,Null,Null,,(도망친다),Null,Null,,Null,Null,,,,,R0141_P100
+Choice_Story_01381,Choice_Story_0138,1,Normal,Null,Null,,도망친다,Null,Null,,Null,Null,,,,,R0141_P100
 Choice_Story_01382,Choice_Story_0138,2,Normal,Null,Null,,도와달라고 한다,Item_green,More,0,Null,Null,,,R0154_P100,,R0155_P100
 Choice_Story_01411,Choice_Story_0141,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0143_P100
 Choice_Story_01431,Choice_Story_0143,1,Normal,Null,Null,,계속,Item_black,More,0,Null,Null,,,R0146_P100,,R0145_P100
 Choice_Story_01451,Choice_Story_0145,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0149_P100
-Choice_Story_01461,Choice_Story_0146,1,Normal,Null,Null,,(당연하지),Null,Null,,Null,Null,,,,,R0152_P100
-Choice_Story_01462,Choice_Story_0146,2,Normal,Null,Null,,(없겠지),Null,Null,,Null,Null,,,,,R0153_P100
-Choice_Story_02001,Choice_Story_0200,1,Normal,Null,Null,,들어가보자,Null,Null,,Null,Null,,,,,R0201_P100
+Choice_Story_01461,Choice_Story_0146,1,Normal,Null,Null,,당연하지,Null,Null,,Null,Null,,,,,R0152_P100
+Choice_Story_01462,Choice_Story_0146,2,Normal,Null,Null,,없겠지,Null,Null,,Null,Null,,,,,R0153_P100
+Choice_Story_01521,Choice_Story_0152,1,Normal,Null,Null,,복도로 나간다,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_01531,Choice_Story_0153,1,Normal,Null,Null,,복도로 나간다,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_01541,Choice_Story_0154,1,Normal,Null,Null,,함께 복도로 간다,Null,Null,,Null,Null,,,,,R0226_P100
+Choice_Story_01551,Choice_Story_0155,1,Normal,Null,Null,,복도로 나간다,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_02001,Choice_Story_0200,1,Normal,Null,Null,,들어가 보자,Null,Null,,Null,Null,,,,,R0201_P100
 Choice_Story_02002,Choice_Story_0200,2,Normal,Null,Null,,다른 곳으로 가자,Null,Null,,Null,Null,,,,,R0207_P100
 Choice_Story_02011,Choice_Story_0201,1,Normal,Null,Null,,좀 더 찾아본다,Null,Null,,Null,Null,,,,,R0202_P100
 Choice_Story_02012,Choice_Story_0201,2,Normal,Null,Null,,나간다,Null,Null,,Null,Null,,,,,R0207_P100
@@ -196,30 +203,29 @@ Choice_Story_02071,Choice_Story_0207,1,Normal,Null,Null,,어디서 본 거야?,N
 Choice_Story_02072,Choice_Story_0207,2,Normal,Null,Null,,계단으로 간다,Null,Null,,Null,Null,,,,,R0209_P100
 Choice_Story_02081,Choice_Story_0208,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0209_P100
 Choice_Story_02091,Choice_Story_0209,1,Normal,Null,Null,,손전등을 찾아본다,Null,Null,,Null,Null,,,,,R0210_P100
-Choice_Story_02092,Choice_Story_0209,2,Normal,Null,Null,,복도로 돌아간다,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_02092,Choice_Story_0209,2,Normal,Null,Null,,복도로 돌아가 놓친 것이 있는지 살핀다,Null,Null,,Null,Null,,,,,R0206_P100
+Choice_Story_02061,Choice_Story_0206,1,Normal,Null,Null,,계단 옆에서 불을 밝힐 것을 찾는다,Null,Null,,Null,Null,,,,,R0210_P100
+Choice_Story_02062,Choice_Story_0206,2,Hidden,Item_glasses,Equal,0,낡은 문 안쪽에 반짝이는 것을 가리킨다,Null,Null,,Null,Null,,,,,R0235_P100
+Choice_Story_02351,Choice_Story_0235,1,Normal,Null,Null,,계단으로 돌아가 불을 밝힐 것을 찾는다,Null,Null,,Null,Null,,,,,R0210_P100
 Choice_Story_02101,Choice_Story_0210,1,Normal,Null,Null,,손전등을 들고 계단으로 간다,Null,Null,,Null,Null,,,,,R0211_P100
 Choice_Story_02111,Choice_Story_0211,1,Normal,Null,Null,,손전등을 꺼내 보여준다,Null,Null,,Null,Null,,,,,R0212_P100
-Choice_Story_02112,Choice_Story_0211,2,Normal,Null,Null,,돌아가자,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_02112,Choice_Story_0211,2,Normal,Null,Null,,밝은 데서 잠깐 쉬자,Null,Null,,Null,Null,,,,,R0222_P100
 Choice_Story_02121,Choice_Story_0212,1,Normal,Null,Null,,안심시키며 들어간다,Null,Null,,Null,Null,,,,,R0213_P100
-Choice_Story_02122,Choice_Story_0212,2,Normal,Null,Null,,돌아가자,Null,Null,,Null,Null,,,,,R0200_P100
+Choice_Story_02122,Choice_Story_0212,2,Normal,Null,Null,,밝은 데서 잠깐 쉬자,Null,Null,,Null,Null,,,,,R0222_P100
+Choice_Story_02221,Choice_Story_0222,1,Normal,Null,Null,,왼발부터\c 천천히,Null,Null,,Null,Null,,,,,R0213_P100
 Choice_Story_02131,Choice_Story_0213,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0214_P100
 Choice_Story_02141,Choice_Story_0214,1,Normal,Null,Null,,받침대에 올라 책을 꺼낸다,Null,Null,,Null,Null,,,,,R0215_P100
 Choice_Story_02142,Choice_Story_0214,2,Normal,Null,Null,,책을 지나친다,Null,Null,,Null,Null,,,,,R0216_P100
 Choice_Story_02151,Choice_Story_0215,1,Normal,Null,Null,,단면도의 복도를 찾는다,Null,Null,,Null,Null,,,,,R0217_P100
-Choice_Story_02161,Choice_Story_0216,1,Normal,Null,Null,,서고를 다시 살핀다,Null,Null,,Null,Null,,,,,R0214_P100
+Choice_Story_02161,Choice_Story_0216,1,Normal,Null,Null,,고리를 묶어 둔 아이의 책을 펼친다,Null,Null,,Null,Null,,,,,R0215_P100
 Choice_Story_02171,Choice_Story_0217,1,Normal,Null,Null,,책장을 살펴본다,Null,Null,,Null,Null,,,,,R0218_P100
-Choice_Story_02172,Choice_Story_0217,2,Normal,Null,Null,,다른 곳을 둘러본다,Null,Null,,Null,Null,,,,,R0216_P100
+Choice_Story_02172,Choice_Story_0217,2,Normal,Null,Null,,바닥의 먼지를 비춰 본다,Null,Null,,Null,Null,,,,,R0236_P100
 Choice_Story_02173,Choice_Story_0217,3,Hidden,Item_glasses,More,0,벽의 균열을 조사한다,Null,Null,,Null,Null,,,,,R0233_P100
+Choice_Story_02361,Choice_Story_0236,1,Normal,Null,Null,,바퀴가 달린 책장을 밀어 본다,Null,Null,,Null,Null,,,,,R0218_P100
 Choice_Story_02181,Choice_Story_0218,1,Normal,Null,Null,,문 안으로 들어간다,Null,Null,,Null,Null,,,,,R0219_P100
 Choice_Story_02191,Choice_Story_0219,1,Normal,Null,Null,,도서관 안으로 걸어간다,Null,Null,,Null,Null,,,,,R0300_P100
 Choice_Story_02201,Choice_Story_0220,1,Normal,Null,Null,,문을 연 사람을 바라본다,Null,Null,,Null,Null,,,,,R0221_P100
 Choice_Story_02211,Choice_Story_0221,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0001_P100
-Choice_Story_00861,Choice_Story_0086,1,Normal,Null,Null,,방으로 돌아간다,Null,Null,,Null,Null,,,,,R0112_P100
-Choice_Story_01331,Choice_Story_0133,1,Normal,Null,Null,,틸의 제안을 듣는다,Null,Null,,Null,Null,,,,,R0223_P100
-Choice_Story_01521,Choice_Story_0152,1,Normal,Null,Null,,복도로 나간다,Null,Null,,Null,Null,,,,,R0200_P100
-Choice_Story_01531,Choice_Story_0153,1,Normal,Null,Null,,복도로 나간다,Null,Null,,Null,Null,,,,,R0200_P100
-Choice_Story_01541,Choice_Story_0154,1,Normal,Null,Null,,함께 복도로 간다,Null,Null,,Null,Null,,,,,R0226_P100
-Choice_Story_01551,Choice_Story_0155,1,Normal,Null,Null,,복도로 나간다,Null,Null,,Null,Null,,,,,R0200_P100
 Choice_Story_02231,Choice_Story_0223,1,Normal,Null,Null,,같이 나간다,Null,Null,,Null,Null,,,,,R0226_P100
 Choice_Story_02232,Choice_Story_0223,2,Normal,Null,Null,,스노우를 기다린다,Null,Null,,Null,Null,,,,,R0224_P100
 Choice_Story_02233,Choice_Story_0223,3,Normal,Null,Null,,대답하지 않는다,Null,Null,,Null,Null,,,,,R0225_P100
@@ -231,23 +237,24 @@ Choice_Story_02271,Choice_Story_0227,1,Normal,Null,Null,,복도로 돌아간다,
 Choice_Story_02281,Choice_Story_0228,1,Normal,Null,Null,,기다린다,Null,Null,,Null,Null,,,,,R0229_P100
 Choice_Story_02282,Choice_Story_0228,2,Normal,Null,Null,,들어간다,Null,Null,,Null,Null,,,,,R0232_P100
 Choice_Story_02291,Choice_Story_0229,1,Normal,Null,Null,,나오는 사람을 붙잡는다,Null,Null,,Null,Null,,,,,R0230_P100
-Choice_Story_02292,Choice_Story_0229,2,Normal,Null,Null,,코너에 숨는다,Null,Null,,Null,Null,,,,,R0231_P100
+Choice_Story_02292,Choice_Story_0229,2,Normal,Null,Null,,모퉁이에 숨는다,Null,Null,,Null,Null,,,,,R0231_P100
 Choice_Story_02301,Choice_Story_0230,1,Normal,Null,Null,,연구원을 따라간다,Null,Null,,Null,Null,,,,,R0226_P100
-Choice_Story_02311,Choice_Story_0231,1,Normal,Null,Null,,나간다,Null,Null,,Null,Null,,,,,R0230_P100
+Choice_Story_02311,Choice_Story_0231,1,Normal,Null,Null,,손짓을 따라 나간다,Null,Null,,Null,Null,,,,,R0226_P100
 Choice_Story_02312,Choice_Story_0231,2,Normal,Null,Null,,복도로 돌아간다,Null,Null,,Null,Null,,,,,R0200_P100
 Choice_Story_02321,Choice_Story_0232,1,Normal,Null,Null,,연구실을 나간다,Null,Null,,Null,Null,,,,,R0207_P100
 Choice_Story_02341,Choice_Story_0234,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0003_P100
-Choice_Story_00663,Choice_Story_0066,3,Hidden,Item_blancket,More,0,덮어준 담요를 가리킨다,Null,Null,,Null,Null,,,,,R0075_P100
 Choice_Story_01491,Choice_Story_0149,1,Normal,Null,Null,,대답하기 전에\c 숨을 고른다,Null,Null,,Null,Null,,,,,R0320_P100
 Choice_Story_03001,Choice_Story_0300,1,Normal,Null,Null,,그림책을 펼쳐보자고 한다,Null,Null,,Null,Null,,,,,R0301_P100
-Choice_Story_03002,Choice_Story_0300,2,Normal,Null,Null,,이곳을 빠져나갈 계단부터 찾자고 한다,Null,Null,,Null,Null,,,,,R0302_P100
+Choice_Story_03002,Choice_Story_0300,2,Normal,Null,Null,,이곳을 빠져나갈 계단부터 찾자고 한다,Null,Null,,Null,Null,,,,,R0304_P100
+Choice_Story_03041,Choice_Story_0304,1,Normal,Null,Null,,책장 사이로 가 본다,Null,Null,,Null,Null,,,,,R0302_P100
 Choice_Story_03011,Choice_Story_0301,1,Normal,Null,Null,,계단을 찾아 걷는다,Null,Null,,Null,Null,,,,,R0302_P100
 Choice_Story_03021,Choice_Story_0302,1,Normal,Null,Null,,틸을 따라 나간다,Null,Null,,Null,Null,,,,,R0303_P100
 Choice_Story_03031,Choice_Story_0303,1,Normal,Null,Null,,대답하기 전에\c 숨을 고른다,Null,Null,,Null,Null,,,,,R0320_P100
 Choice_Story_03201,Choice_Story_0320,1,Normal,Null,Null,,\q여기 있어.\q (대답한다),Null,Null,,Null,Null,,,,,R0321_P100
-Choice_Story_03202,Choice_Story_0320,2,Normal,Null,Null,,(탁자 위의 큐브를 띄워 보인다),Null,Null,,Null,Null,,,,,R0322_P100
+Choice_Story_03202,Choice_Story_0320,2,Normal,Null,Null,,(탁자 위의 큐브를 띄워 보인다),Item_cube_taken,More,0,Null,Null,,,R0319_P100,,R0322_P100
 Choice_Story_03203,Choice_Story_0320,3,Normal,Null,Null,,(아무 말 없이 곁에 앉는다),Null,Null,,Null,Null,,,,,R0323_P100
 Choice_Story_03211,Choice_Story_0321,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0324_P100
+Choice_Story_03191,Choice_Story_0319,1,Normal,Null,Null,,약속한 한 칸만 돌린다,Null,Null,,Null,Null,,,,,R0322_P100
 Choice_Story_03221,Choice_Story_0322,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0324_P100
 Choice_Story_03231,Choice_Story_0323,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0324_P100
 Choice_Story_03241,Choice_Story_0324,1,Normal,Null,Null,,이건 우리 둘만의 비밀로 하자고 한다,Null,Null,,Null,Null,,,,,R0325_P100
@@ -412,7 +419,7 @@ Choice_Story_05202,Choice_Story_0520,2,Normal,Null,Null,,아무 말 없이 지�
 Choice_Story_05211,Choice_Story_0521,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0523_P100
 Choice_Story_05221,Choice_Story_0522,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0523_P100
 Choice_Story_05231,Choice_Story_0523,1,Normal,Null,Null,,끝까지 혼자 연필을 쥐어본다,Null,Null,,Null,Null,,,,,R0524_P100
-Choice_Story_05232,Choice_Story_0523,2,Normal,Null,Null,,첫날처럼 '아이'의 손을 빌린다,Null,Null,,Null,Null,,,,,R0525_P100
+Choice_Story_05232,Choice_Story_0523,2,Normal,Null,Null,,'아이'에게 같이 쓰자고 한다,Null,Null,,Null,Null,,,,,R0525_P100
 Choice_Story_05241,Choice_Story_0524,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0526_P100
 Choice_Story_05251,Choice_Story_0525,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0526_P100
 Choice_Story_05261,Choice_Story_0526,1,Normal,Null,Null,,탁자 위의 조화에게 인사하게 한다,Null,Null,,Null,Null,,,,,R0527_P100
@@ -476,8 +483,8 @@ Choice_Story_06351,Choice_Story_0635,1,Normal,Null,Null,,엔딩 보기,Null,Null
 Choice_Story_06331,Choice_Story_0633,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0008_P100
 Choice_Story_06501,Choice_Story_0650,1,Normal,Null,Null,,벽을 살핀다,Null,Null,,Null,Null,,,,,R0233_P100
 Choice_Story_02331,Choice_Story_0233,1,Normal,Null,Null,,위험하니 돌아가자,Item_escape,More,0,Null,Null,,,R0651_P100,,R0218_P100
-Choice_Story_02332,Choice_Story_0233,2,Hidden,Item_hose,More,0,다른 출구를 찾는다,Null,Null,,Null,Null,,,,,R0657_P100
-Choice_Story_02333,Choice_Story_0233,3,Hidden,Item_escape,More,0,내려갈 것을 찾으러 간다,Item_hose,More,0,Null,Null,,,R0657_P100,,R0652_P100
+Choice_Story_02332,Choice_Story_0233,2,Hidden,Item_hose,More,0,창고에 숨겨 둔 호스를 가져온다,Null,Null,,Null,Null,,,,,R0657_P100
+Choice_Story_02333,Choice_Story_0233,3,Hidden,Item_escape,More,0,2층 소화전에 호스가 남아 있는지 살핀다,Null,Null,,Null,Null,,,,,R0652_P100
 Choice_Story_06571,Choice_Story_0657,1,Normal,Null,Null,,계속,Null,Null,,Null,Null,,,,,R0234_P100
 Choice_Story_06511,Choice_Story_0651,1,Normal,Null,Null,,엔딩 보기,Null,Null,,Null,Null,,,,,E0014_P100
 Choice_Story_06521,Choice_Story_0652,1,Normal,Null,Null,,계속,Item_name,More,0,Item_secret,More,0,R0656_P100,R0655_P100,R0654_P100,R0654_P100

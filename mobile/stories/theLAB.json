@@ -4,22 +4,22 @@
   "color": "#364748",
   "cover": "lab-cover",
   "pack": "theLAB",
-  "version": 3,
+  "version": 9,
   "itemDetails": {
     "Item_glasses": [
       {
         "type": "text",
-        "text": "“우앗, 세상이 반토막 났어요..”"
+        "text": "“우앗, 세상이 반 토막 났어요!”"
       },
       {
         "type": "text",
-        "text": "‘아이’가 안경을 벗습니다. 한쪽 알에는 금이 가 있고, 다른 한쪽은 멀쩡합니다."
+        "text": "아이가 얼른 안경을 벗습니다. 한쪽 알에는 금이 가 있고, 다른 한쪽은 멀쩡합니다."
       }
     ],
     "Item_map": [
       {
         "type": "text",
-        "text": "“엇, 여기에서 내려가는 계단이 없어요. 위치로 보면 여긴 2층인데..”"
+        "text": "“어? 여기서 내려가는 계단이 없어요. 여기가 2층인데….”"
       },
       {
         "type": "text",
@@ -34,11 +34,11 @@
     "Item_fragment": [
       {
         "type": "text",
-        "text": "“이 조각의 나머지 한 쪽을 찾아줘.”"
+        "text": "“이 조각의 나머지 한쪽을 찾아 줘.”"
       },
       {
         "type": "text",
-        "text": "손에 쥐여진 건 반달 모양의 금속 조각입니다. 까만 두건의 연구원은 어째서인지 목소리가 떨렸습니다."
+        "text": "손에 남은 건 반달 모양의 금속 조각입니다. 덤덤하던 연구원의 목소리가 그 말에만 떨렸습니다."
       }
     ],
     "Item_note": [
@@ -159,7 +159,7 @@
       "(아이가 입을 열 때까지 기다린다)"
     ],
     "0042": [
-      "아이'의 말에 가운을",
+      "가만히 들여다봅니다.",
       "(가운 끝을 본다)",
       "(귀를 기울인다)"
     ],
@@ -169,7 +169,7 @@
       "(곁에 있다고 속삭인다)"
     ],
     "0200": [
-      "당신은 이곳이 쉘터임을",
+      "쉘터라고 했으니",
       "(벽을 따라 시선을 옮긴다)",
       "(천장을 올려다본다)"
     ],
@@ -339,5 +339,40 @@
     "Story_0233": [
       "Story_0650"
     ]
+  },
+  "illustrationAfter": {
+    "Story_0521": "연필을 고쳐 쥐고 첫 글자를 씁니다.",
+    "Story_0406": "등불을 쥔 손에 힘이 들어갑니다.",
+    "Story_0322": "큐브는 어둠 속에서 천천히 떠올라 '아이'의 눈높이에서 멈춥니다."
+  },
+  "illustrations": {
+    "Ending_0001": "thelab_ending_0001.webp",
+    "Ending_0002": "thelab_ending_0002.webp",
+    "Ending_0003": "thelab_ending_0003.webp",
+    "Ending_0004": "thelab_ending_0004.webp",
+    "Ending_0005": "thelab_ending_0005.webp",
+    "Ending_0006": "thelab_ending_0006.webp",
+    "Ending_0007": "thelab_ending_0007.webp",
+    "Ending_0008": "thelab_ending_0008.webp",
+    "Ending_0009": "thelab_ending_0009.webp",
+    "Ending_0010": "thelab_ending_0010.webp",
+    "Ending_0011": "thelab_ending_0011.webp",
+    "Ending_0012": "thelab_ending_0012.webp",
+    "Ending_0013": "thelab_ending_0013.webp",
+    "Ending_0014": "thelab_ending_0014.webp",
+    "Ending_0015": "thelab_ending_0015.webp",
+    "Ending_0016": "thelab_ending_0016.webp",
+    "Ending_0017": "thelab_ending_0017.webp",
+    "Ending_0018": "thelab_ending_0018.webp",
+    "Ending_0019": "thelab_ending_0019.webp",
+    "Ending_0020": "thelab_ending_0020.webp",
+    "Ending_0021": "thelab_ending_0021.webp",
+    "Ending_0022": "thelab_ending_0022.webp",
+    "Ending_0023": "thelab_ending_0023.webp",
+    "Ending_0024": "thelab_ending_0024.webp",
+    "Story_0322": "thelab_story_0322.webp",
+    "Story_0406": "thelab_story_0406.webp",
+    "Story_0425": "thelab_story_0425.webp",
+    "Story_0521": "thelab_story_0521.webp"
   }
 }

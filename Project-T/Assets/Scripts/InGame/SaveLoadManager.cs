@@ -9,6 +9,9 @@ using BFM;
 public class SaveData
 {
     public string saveId;
+    [System.Runtime.Serialization.OptionalField] public List<string> variableIds;
+    [System.Runtime.Serialization.OptionalField] public List<string> variableValues;
+    [System.Runtime.Serialization.OptionalField] public bool inputConfirmed;
 
     // 인벤토리 세이브.
     public List<string> saveInvenItemid = new List<string>();
@@ -58,6 +61,9 @@ public class SaveLoadManager : SingleTon<SaveLoadManager>
     {
         if (StoryManager.Instance.curStoryId == null || !StoryManager.Instance.curStoryId.StartsWith("Story_")) return;
         saveData.saveId = StoryManager.Instance.curStoryId;
+        saveData.variableIds = new List<string>(StoryVariables.Values.Keys);
+        saveData.variableValues = new List<string>(StoryVariables.Values.Values);
+        saveData.inputConfirmed = StoryVariables.InputConfirmed;
 
         saveData.saveInvenItemid = new List<string>();
         saveData.saveInvenItemAmount = new List<int>();
@@ -87,6 +93,11 @@ public class SaveLoadManager : SingleTon<SaveLoadManager>
             else saveData = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
 
             StoryManager.Instance.curStoryId = saveData.saveId;
+            StoryVariables.Clear();
+            if (saveData.variableIds != null && saveData.variableValues != null)
+                for (int i = 0; i < System.Math.Min(saveData.variableIds.Count, saveData.variableValues.Count); i++)
+                    StoryVariables.Values[saveData.variableIds[i]] = saveData.variableValues[i];
+            StoryVariables.InputConfirmed = saveData.inputConfirmed;
 
 
             // 인벤토리 로드
@@ -114,7 +125,7 @@ public class SaveLoadManager : SingleTon<SaveLoadManager>
     public bool cheatData(string storyID)
     {
         if (!CSVReader.Read(StoryFolder + "/Story").ContainsKey(storyID)) return false;
-        saveData.saveId = storyID;
+        saveData = new SaveData { saveId = storyID };
 
         saveData.saveInvenItemid = new List<string>();
         saveData.saveInvenItemAmount = new List<int>();

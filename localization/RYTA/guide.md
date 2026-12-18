@@ -1,0 +1,18 @@
+# RYTA — adaptation bible
+
+Keep the printed book title RYTA. Inside its pages 리타 is Ryta / リタ. This is a library portal mystery with a dry first-person narrator. A fairy tale has become a local industry. Let the menace seep out of ordinary kindness and small, material details. Respect discoveries in their actual order. A future clue is never a fact the narrator already knows.
+
+## Voice
+- Narration in close first person, present for live action, past for memories. In English keep short beats, sparse dry wit, contractions, natural US dialogue in “…” and ‘…’ for written snippets. Japanese uses a contemporary gender-neutral 私, often omitted, plain verbs in narration, 「」 for speech and 『』 for written clues. No archaic fairy-tale diction. Keep line breaks for pacing. Choices are short actions in the narrator’s voice (e.g. “Hold my breath.” / 「息をひそめる。」 without quotation marks for actions). Preserve player agency, numbers, quantities, time, direction and relationship ambiguity.
+- 빨간 모자 is Red / 赤ずきん, first full introduction Little Red Riding Hood / 赤ずきん. Her physical 모자 is the red hood / 赤いずきん, 망토 is a cloak / マント. She is sugary and carefully polite in public, quick and cold offstage. 오빠 is “Big Bro” / 「お兄ちゃん」 even on the telephone. Do not establish kinship or reveal a name prematurely. 할머니 Granny / おばあちゃん. 김 사장 Mr. Kim / キムさん, runs the guesthouse / ペンション. His dimple, single pearl and “Ha ha.” / 「ははっ」 recur on Radio Aurora / ラジオ・オーロラ (short Aurora / オーロラ). Keep his breezy sales patter and nickname for the player “Room 201” / 「201号室さん」.
+- 오즈 Oz / オズ. 관리자 the Keeper / 管理人. 로도드 Rodod / ロドド, 로도드 숲 Rodod Woods / ロドドの森, 로 이장 Chief Ro / ロ村長 (a woman, name puns on village). 정 가이드 Jeong, the guide / ガイドのチョンさん, 목 사장 Mok / モクさん. 반장 the pack leader / 班長, 늑대 마을 Wolf Village / オオカミ村. 2번가 아가씨 the young woman from Second Street / 二番街の娘さん. 1번가 1 is 1 First Street / 一番街1番地. 2번가 27 is 27 Second Street / 二番街27番地. 마을회관 village hall / 村役場. 페이 pay (5 pay) / ペイ. 변조기 voice changer / ボイスチェンジャー, 털옷 wolf suit / オオカミの着ぐるみ, 관리자의 책갈피 the Keeper’s bookmark / 管理人のしおり. 안내판 noticeboard / 掲示板. 금화 gold coins / 金貨.
+
+## Clues must match verbatim
+- The shared bad spelling 마라요 vs 말아요 must survive. Use “Pleese” vs “Please”, 「くだちい」 vs 「ください」, deliberately wrong ONLY in writing and when discussing the error. ‘보고 싶다고 울지 마라요.’ = ‘Pleese don’t cry if you miss me.’ / 『会いたくても泣かないでくだちい。』 ‘다들 로도드 숲에 들어가지 마라요.’ = ‘Pleese stay out of Rodod Woods, everyone.’ / 『みんな、ロドドの森に入らないでくだちい。』 Never fix the error on the autograph, notices or testimony.
+- ‘다들 꼭 보세요!!!’ = ‘Everybody, Read This!!!’ / 『みんな、よく見てね！！！』. The handwritten ㅂ in 보세요 with the odd curled tail becomes the capital R in Read / 「見」の最後のはね. Keep the detail that two strokes have merged.
+- ‘넌 나에게 진심이었던 적이 있었을까.’ = ‘Did you ever mean a word you said to me?’ / 『一度でも、私に本当の気持ちを話してくれた？』 Carry this echo to the fountain confrontation.
+- ‘모자는 뺏는 게 아니다.’ = ‘The hood isn’t yours to take.’ / 『ずきんは奪うものじゃない。』 Don’t explain the solution. No extras, no padding, no overt moral.
+
+## Recurring keepsakes
+- 명빈도서관 Myeongbin Library / ミョンビン図書館. 오즈의 광고지 Oz’s flyer / オズのチラシ. In order: Little Red Riding Hood’s red hood, the Queen of Hearts’ crown, a fingernail from the owner of the gingerbread house, and a little fairy’s glittering dust / 赤ずきんの赤いずきん、ハートの女王の王冠、お菓子の家の主の爪、小さな妖精の光る粉. Ziford Woza / ジフォード・ウォザ.
+- 캠코더 camcorder / ビデオカメラ, 장부 ledger / 帳簿, 외상 tab / ツケ, 녹화본 recording / 録画映像, 반장의 도장 문서 sealed declaration / 班長の証文. 화장실 bathroom / 浴室, 옷장 wardrobe / 洋服だんす. 해바라기씨 sunflower seeds / ひまわりの種. 집주인 the man at 1 First Street / 一番街1番地の家の人 (established male, not necessarily a landlord).

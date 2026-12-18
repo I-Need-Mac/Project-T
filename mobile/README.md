@@ -15,26 +15,37 @@ npm start
 
 ## Supabase 연결
 
-기본 빌드는 [Supabase 프로젝트](https://supabase.com/dashboard/project/wjuchinjswbgafmnsraz)의 공개 목록을 불러옵니다. EXPO_PUBLIC_STORY_STORE_URL은 비워 둡니다. 미리보기와 본편 JSON은 각각 요청할 때 받아 기기에 저장합니다. 앱에는 삽화와 음원이 포함되므로 미디어를 추가하거나 교체할 때는 앱도 업데이트해야 합니다. 기기에 저장한 콘텐츠는 추출될 수 있습니다.
+기본 빌드는 [Supabase 프로젝트](https://supabase.com/dashboard/project/wjuchinjswbgafmnsraz)의 공개 목록을 불러옵니다. EXPO_PUBLIC_STORY_STORE_URL은 비워 둡니다. 서재는 목록과 표지만 읽습니다. 미리보기와 본편은 각각 작품별 JSON과 삽화, 음악, 효과음을 함께 내려받습니다. 모바일은 파일 크기와 MD5를 확인한 뒤 기기에 저장합니다. 웹은 해당 탭에서 읽는 동안만 보관합니다. 기기에 저장한 콘텐츠는 추출될 수 있습니다.
 
 - [DB 스키마](../supabase/story_catalog.sql)는 이미 적용했습니다. authors에 고유 slug와 display_name을 등록하고 stories.author_id에 해당 UUID를 연결합니다. 필명 변경 시 slug와 UUID를 유지하면 작가별 페이지 주소와 작품 목록이 유지됩니다. 작가 정보는 앱을 다시 열 때 갱신됩니다.
-- 원고를 수정할 때 version을 올리고 `npm run release:stories`를 실행합니다. `node --experimental-strip-types scripts/story-sql.mjs LastSignal` 출력을 검토한 뒤 Supabase MCP execute_sql로 실행합니다. 본편이 포함되므로 SQL 출력은 공개하거나 커밋하지 않습니다. 신규 작품은 즉시 공개되고 기존 작품은 공개 상태와 작가를 유지합니다. 반환 행이 없으면 버전과 SKU를 확인합니다.
+- 원고나 미디어를 수정할 때 version을 올리고 `npm run release:stories`를 실행합니다. 미디어 업로드를 먼저 완료하세요. `node --experimental-strip-types scripts/story-sql.mjs LastSignal` 출력을 검토한 뒤 Supabase MCP execute_sql로 실행합니다. 본편이 포함되므로 SQL 출력은 공개하거나 커밋하지 않습니다. 신규 작품은 즉시 공개되고 기존 작품은 공개 상태와 작가를 유지합니다. 반환 행이 없으면 버전과 SKU를 확인합니다.
 - `node --experimental-strip-types scripts/check-stories.mjs`로 배포된 무료 구간 일치 여부와 무증빙 접근 차단을 검사합니다.
-- [story-download](../supabase/functions/story-download/index.ts)는 스토어 증빙을 직접 검사합니다. Supabase Edge Function Secrets에 iOS용 APPLE_ROOT_CA_BASE64(Apple Root CA G3 DER의 base64), APPLE_APP_ID(숫자), APPLE_IAP_KEY, APPLE_KEY_ID, APPLE_ISSUER_ID와 Android용 PLAY_SERVICE_ACCOUNT_JSON을 설정합니다. 비밀값은 앱 환경변수에 넣지 않습니다. GET 응답은 키 설정 여부만 나타냅니다. 운영용 증빙만 허용하며 판매 전 별도 테스트 환경에서 구매, 복원, 환불을 확인합니다. 현재 계정 연동이 없으므로 유효한 구매 토큰을 가진 사람이 사용할 수 있습니다.
+- [story-download](../supabase/functions/story-download/index.ts)는 스토어 증빙을 직접 검사합니다. Supabase Edge Function Secrets에 iOS용 APPLE_ROOT_CA_BASE64(Apple Root CA G3 DER의 base64), APPLE_APP_ID(숫자), APPLE_IAP_KEY, APPLE_KEY_ID, APPLE_ISSUER_ID를 설정합니다. Android는 아래의 Workload Identity Federation 설정을 사용합니다. 비밀값은 앱 환경변수에 넣지 않습니다. GET 응답은 플랫폼별 설정 여부만 나타냅니다. 기본값은 운영 거래만 허용합니다. Apple 심사와 TestFlight에는 ALLOW_APPLE_SANDBOX=true, Google 라이선스 테스터에는 ALLOW_PLAY_LICENSE_TESTS=true를 별도로 설정합니다. 이 옵션을 켜면 스토어가 검증한 해당 테스트 구매에도 본편을 제공합니다. Apple은 같은 환경에서 수신한 서명과 서버 재조회 결과를 모두 검증합니다. Google은 구매 완료 및 미소비 상태를 검사합니다. 결제 서버의 GET 응답은 실제 키 유효성이나 결제 성공을 보장하지 않습니다. 현재 계정 연동이 없으므로 유효한 구매 토큰을 가진 사람이 사용할 수 있습니다.
+- Android 서버는 [play-auth.ts](../supabase/functions/story-download/play-auth.ts)에서 문장사이 전용 Supabase Auth 사용자의 서명된 JWT를 Google STS로 교환합니다. Google 서비스 계정 JSON 키는 사용하지 않습니다. 비밀번호 없이 만든 전용 계정에는 수신할 수 없는 `play-<uuid>@munjangsai.invalid` 주소와 관리자가 지정한 `app_metadata.workload=story-download`가 필요합니다. 서버가 생성한 일회용 링크는 메일로 보내지 않으며 인증 직후 해당 세션의 갱신 토큰을 폐기합니다.
+- `PLAY_WIF_SUBJECT`에는 위 계정의 UUID를 지정합니다. Google OIDC 제공자의 발급자는 해당 프로젝트의 /auth/v1, 대상은 authenticated, google.subject는 assertion.sub입니다. 제공자 조건에서 sub가 위 UUID이고 app_metadata.workload가 story-download이며 role이 authenticated인지 모두 검사합니다. 해당 subject 하나에만 전용 서비스 계정의 Workload Identity User 역할을 연결합니다. 일반 사용자와 풀 전체에 부여하지 마세요.
+- Google Play 조회 토큰은 10분 유효하며 같은 실행 환경에서만 최대 9분 재사용합니다. 구매 상태는 매번 Play에 조회합니다. 토큰 교환과 구매 API 권한을 확인한 뒤 `PLAY_WIF_ENABLED=true`로 활성화합니다. 장애 시 false로 바꾸면 Android 구매와 본편 재다운로드가 중지됩니다. 별도 실행 환경이 동시에 인증하면 일회용 링크 충돌이나 Supabase Auth 요청 한도에 걸릴 수 있으므로 출시 전 동시 다운로드 테스트를 진행하세요.
+
+### 작품 미디어 배포
+
+공개 버킷 story-preview에는 표지와 미리보기용 파일 및 공통 효과음만 둡니다. 비공개 버킷 story-media에는 본편의 전체 미디어를 둡니다. 경로는 작품ID/버전/파일명입니다. 본편은 구매 또는 테스트 코드를 확인한 뒤 DB에 등록된 경로만 1시간 동안 서명합니다. 같은 버전을 덮어쓰지 않습니다.
+
+1. mobile에서 `node --experimental-strip-types scripts/upload-media.mjs --prepare`를 실행합니다. 이번 배포에 허용할 경로, SHA-256, 30분 만료 시각이 들어간 `dist/story-upload/index.ts`가 생성됩니다. 프로젝트 루트 .local/credentials의 업로드 토큰 파일은 공개하지 않습니다.
+2. 생성된 index.ts를 Supabase MCP로 story-media-import에 한시 배포합니다. 자체 토큰을 검증하므로 이때만 verify_jwt를 false로 설정합니다. `node --experimental-strip-types scripts/upload-media.mjs`로 업로드합니다.
+3. 성공 여부에 관계없이 즉시 저장소의 [비활성 함수](../supabase/functions/story-media-import/index.ts)를 verify_jwt=true로 재배포합니다. 작품을 DB에 등록한 뒤 유효한 개발 코드로 `node --experimental-strip-types scripts/check-test-download.mjs --media`를 실행하면 세 작품의 파일을 대조합니다.
 
 ## 작품별 구매 설정
 
 앱 ID는 두 플랫폼 모두 `games.theblack.projectt`입니다. App Store Connect에서는 비소모성 상품으로, Google Play Console에서는 소비하지 않는 일회성 상품으로 아래 ID를 등록합니다. 가격과 판매 지역은 스토어에서 설정합니다.
 
-| 작품 | 양쪽 스토어에서 사용할 상품 ID | 무료 구간의 마지막 장면 |
-|---|---|---|
-| 두 번 울린 종 | `games.theblack.projectt.lastsignal` | 0005 |
-| RYTA | `games.theblack.projectt.ryta` | 0093 |
-| the LAB | `games.theblack.projectt.thelab` | 0055, 0062, 0071, 0200 중 한 곳 |
+| 작품 | 양쪽 스토어에서 사용할 상품 ID | 한국 정가 | 무료 구간의 마지막 장면 |
+|---|---|---|---|
+| 두 번 울린 종 | `games.theblack.projectt.lastsignal` | 5,500원 | 0005 |
+| RYTA | `games.theblack.projectt.ryta` | 4,400원 | 0093 |
+| the LAB | `games.theblack.projectt.thelab` | 4,400원 | 0055, 0062, 0071, 0200 중 한 곳 |
 
 앱은 스토어에서 받은 현지 가격을 표시합니다. 앱 시작과 포그라운드 복귀, 구매 완료, 구매 복원 시 활성 구매 내역을 확인합니다. 앱이 새로 시작되고 구매 내역을 확인할 수 없으면 본편은 잠기며 저장 기록은 유지됩니다. 두 스토어 간 소장권은 연동되지 않습니다. 내장 콘텐츠는 기기에서 권한을 확인합니다. 원격 작품은 기기 구매 확인 후 서버의 검증을 통과해야 본편을 내려받습니다.
 
-출시 전 Apple 샌드박스 및 Google Play 내부 테스트에서 두 작품을 각각 구매하고, 다른 작품이 잠겨 있는지 확인합니다. 취소, 승인 대기, 재설치 후 동일 계정의 복원, 환불 후 잠금과 진행 보존을 확인합니다. 가격 조회에 실패하면 다시 불러오기를 사용할 수 있습니다.
+출시 전 Apple 샌드박스 및 Google Play 라이선스 테스터의 테스트 결제 수단으로 세 작품을 각각 구매하고, 다른 작품이 잠겨 있는지 확인합니다. 취소, 승인 대기, 재설치 후 동일 계정의 복원, 환불 후 잠금과 진행 보존을 확인합니다. 가격 조회에 실패하면 다시 불러오기를 사용할 수 있습니다.
 
 ## 소지품 공개 여부
 
@@ -107,7 +118,7 @@ npm run packs
 - `book.items`의 kind 0은 보유, 1은 수량, 2는 재화, 3은 반복 기록입니다. 공개 물건에만 `visible: true`를 주며 재화는 별도로 표시합니다. 첫 번째 재화가 대표 재화입니다. `changes`는 [아이템 ID, 증감량]의 배열입니다.
 - 공개 소지품의 `details`는 선택 사항입니다. `{"type":"text","text":"쪽지 원문"}`, `{"type":"image","image":"letter","caption":"뒷면"}`, `{"type":"audio","sound":"rustle","label":"종이 소리"}`를 원하는 순서로 배열에 넣습니다. 이미지는 확대할 수 있고 caption은 선택 사항입니다. 소리는 효과음으로 등록한 파일을 사용합니다. 미리보기에서 획득할 수 있는 아이템의 상세 내용과 파일도 함께 공개됩니다.
 - 기존 두 작품은 `stories/<작품>.json`의 `itemDetails`에 아이템 ID별 배열을 작성하고 CSV 변환 시 반영합니다. 독립 배포 작품은 `story.json`의 `book.items.<ID>.details`에 직접 작성합니다. 예시는 `../story-kit/sample/story.json`에 있습니다.
-- 다시 선택할 수 있게 하려면 해당 선택지 객체에 `"important": true`를 넣습니다. 생략하거나 false이면 이전 저장 지점을 유지합니다. 분기 전체를 저장하려면 그 장면의 모든 선택지에 표시합니다. 리타와 더랩의 CSV 변환 시에는 `stories/<작품 ID>.json`의 `importantScenes` 목록이 이 역할을 합니다. 마지막으로 실행한 중요 선택 직전의 상태 하나만 보관하며, 돌아가면 그 지점을 비웁니다. 다시 고르면 새로 저장됩니다. 발견한 결말 기록은 유지됩니다.
+- 다시 선택할 수 있게 하려면 해당 선택지 객체에 `"important": true`를 넣습니다. 생략하거나 false이면 이전 저장 지점을 유지합니다. 분기 전체를 저장하려면 그 장면의 모든 선택지에 표시합니다. 리타와 더랩의 CSV 변환 시에는 `stories/<작품 ID>.json`의 `importantScenes` 목록이 이 역할을 합니다. 마지막으로 실행한 중요 선택 직전의 상태 하나만 보관하며, 돌아가면 그 지점을 비웁니다. 다시 고르면 새로 저장됩니다. 돌아가면 그 선택 이후 처음 발견한 결말의 기록만 사라집니다.
 - 선택지의 `kind`는 Normal, Hidden, Dimmed입니다. `gate`, `first`, `second`는 null 또는 [아이템 ID, 비교 연산, 숫자 문자열]입니다. More, Less, Equal을 사용합니다. `results`에는 기본, first만 참, second만 참, 둘 다 참 순으로 네 그룹을 선언합니다. 가능한 각 그룹의 [목적지 ID, 확률] 합계는 100이어야 합니다. `book.endings`에 결말 제목·본문·good을 둡니다.
 - 앱은 JSON과 지정된 형식의 리소스만 읽습니다. 기존 엔진에 없는 규칙이나 화면을 추가할 때는 앱 업데이트가 필요합니다.
 
@@ -138,3 +149,55 @@ npx eas-cli@latest build --profile tablet --platform all
 화면 회전과 접힘 전환은 기종명 대신 안전 영역을 뺀 창 크기를 사용합니다. 가용 폭 700 이상에서 서재와 복수 선택지를 두 열로 놓습니다. 작품 소개는 그림과 글을 나란히 놓고, 본문은 데이터에 지정된 삽화 순서를 유지합니다. 검증 시 커버 화면과 펼친 화면을 오가며 현재 장면, 선택지, 소지품 버튼을 확인합니다.
 
 Android SDK와 JDK 17이 준비된 로컬 환경에서는 `sh scripts/build-android-test.sh`로 두 테스트 APK를 만듭니다. 뒤에 `mobile` 또는 `tablet`을 붙이면 하나만 만듭니다. 빌드마다 JS 번들을 새로 만들어 프로필 변경이 Gradle 캐시에 가려지지 않게 합니다. 결과는 `dist/devices/<프로필>/`에 저장합니다. 로컬 APK는 개발용 키로 서명됩니다.
+
+## 개발용 본편 다운로드
+
+Expo 개발 모드와 내부 배포 mobile·tablet, 로컬 테스트 APK 및 personal-reader 빌드는 개발용 서재를 사용합니다. 기존 별도 파일 서버를 활성화하면 이 기능은 꺼집니다. 운영 빌드에서는 EXPO_PUBLIC_STORY_TEST와 EXPO_PUBLIC_PROJECT_T_PHONE_BUILD를 설정하지 않습니다.
+
+1. 개발용 서재에서 로컬 파일 `../.local/credentials/story-test-code.local`의 코드를 붙여넣고 작품별 다운로드 또는 **본편 전체 다운로드**를 누릅니다. 미설치 작품이나 새 버전의 JSON과 미디어를 함께 받습니다. 기존 JSON 전용 설치본은 미디어를 받기 위해 한 번 다시 설치해야 합니다.
+2. 모바일 기기는 내려받은 본편을 보관합니다. 웹은 새로고침하면 다시 받아야 합니다. 진행, 메모, 설치 경로는 운영용과 분리됩니다. 테스트 다운로드는 구매 기록을 만들지 않습니다.
+3. 테스트 코드는 소지자가 사용할 수 있어 비공개로 관리합니다. 새 코드 발급 시 기존 로컬 파일을 안전한 곳으로 옮긴 뒤 `node scripts/create-test-code.mjs`가 출력한 등록 SQL을 Supabase MCP로 실행합니다. 서버에는 해시만 저장하며 기본 유효 기간은 30일입니다. 해당 행의 revoked_at을 now()로 변경하면 신규 다운로드를 차단합니다. 이미 받은 파일은 유지됩니다.
+4. `npm run release:stories` 실행 후 `node --experimental-strip-types scripts/check-test-download.mjs`로 배포 데이터와 접근 제한을 검증합니다. 테스트 함수 story-test-download는 스토어 검증과 독립적으로 코드를 검사하며 공개된 세 작품의 현재 버전만 허용합니다.
+
+## 스토리 변수
+
+변수는 한 작품을 읽는 동안 여러 장면에서 공유합니다. 확인한 값은 진행 기록과 함께 기기에 저장됩니다. 이어 읽으면 복원되고, 새로 시작하면 초기화됩니다. 이전 장면은 그때의 값을 유지합니다. 중요한 선택으로 돌아가면 그 뒤에 설정한 값은 사라집니다.
+
+### 원고에서 값 받기
+
+장면 본문에서 독자가 입력할 위치에 `{input:ID|질문|기본값}`을 넣습니다. 기본값을 생략하면 빈칸으로 시작합니다. 앞부분을 다 읽으면 선택지 자리에 입력란이 뜹니다. 확인하면 같은 장면의 뒷부분이 이어지고, 원래 선택지가 나옵니다.
+
+```text
+기차가 멈추자 차장이 지도를 폅니다.
+
+{input:도시|어디로 갈까요?|서울}“그럼 {도시}까지 한 장 드릴게요.”
+```
+
+다음 장면에 `{도시}에 도착했습니다.`를 쓰면 입력한 도시가 표시됩니다. 같은 ID로 다시 입력을 받으면 이전 값이 미리 채워집니다. 입력창 없이 정하려면 장면의 맨 앞에 `{set:도시|부산}`을 넣습니다. 예를 들어 서로 다른 선택으로 진입하는 두 장면에서 각각 다른 도시를 설정하면 합류한 장면에서 `{도시}`로 읽을 수 있습니다.
+
+- 한 장면에 입력 또는 자동 설정 하나를 넣습니다. 중간 반응 선택지가 있는 장면은 입력 장면과 분리합니다. 명령 뒤에는 본문이 필요합니다.
+- ID는 글자 또는 밑줄로 시작하고 글자, 숫자, 밑줄, 하이픈을 쓸 수 있습니다. 아이템 ID와 예약된 수량·호칭 ID는 피합니다. 입력값은 최대 64자이며 줄바꿈, 중괄호, 꺾쇠괄호를 쓸 수 없습니다.
+- 같은 변수는 번역본에서도 같은 ID로 유지합니다. `이름`과 `name`은 같은 ID입니다. 번역본의 질문과 기본값은 언어에 맞게 작성합니다.
+- the LAB은 `../manuscript/theLAB/ch06.txt`의 `Story_0461`에서 아이가 도토리를 내민 뒤에 입력합니다. 원고의 `{input:이름|아이가 당신을 뭐라고 부르면 좋을까요?|도토리}`를 옮기면 입력 위치가 바뀝니다. 원고 편집 후 CSV와 앱용 데이터, 번역 팩을 다시 생성합니다. 발행된 7·8판은 앱에서 해당 위치를 보완합니다.
+
+| 원고에 넣는 표현 | 표시할 값 |
+| --- | --- |
+| `{호칭}` | the LAB에서 온실 제안을 수락하기 전이나 거절한 경우 ‘신님’, 수락한 뒤에는 ‘하늘님’처럼 표시. ‘님’을 따로 붙이지 않습니다. 일본어는 `{address_ja}`, 영어는 `{address_en}` 사용 |
+| `{이름}님` | 설정한 이름에 ‘님’을 붙인 호칭. 영어·일본어 원고에서는 `{name}`, `{name}さま` 사용 |
+| `{이름}(이)라는 이름` | 하늘이라는 이름 / 유나라는 이름 |
+| `{이름}(아/야)!` | 하늘아! / 유나야! |
+| `{수량}` | 현재 가방에 보이는 소지품의 수량 합계. 아이템 표시 문구에서는 해당 아이템의 보유 수량 |
+| `{Item_acorn}` 또는 `{수량:Item_acorn}` | 등록된 아이템 ID의 현재 보유 수량. 미보유 시 0 |
+
+본문, 선택지, 알림, 결말, 아이템 문구에서 사용합니다. 분기 조건, 선택지 ID, 미디어 경로는 치환하지 않습니다. 미등록 변수는 원문에 남고 치환한 값은 다시 해석하지 않습니다. 받침 처리는 한글 완성형의 마지막 음절 기준입니다.
+
+## iOS 테스터 전체 작품 권한
+
+배포 순서는 website 운영 사이트, Supabase의 story-download 함수, expo-iap이 포함된 iOS 스토어 빌드입니다. 운영실의 비공개 SQLite에 testers 테이블이 자동 생성됩니다. 기존 APPLE_ROOT_CA_BASE64와 APPLE_APP_ID를 사용하며 샌드박스는 ALLOW_APPLE_SANDBOX=true일 때만 허용합니다. 별도 개발용 서재와 Expo Go는 이 기능을 사용하지 않습니다.
+
+1. 서재 → 설정 → 화면 아래의 테스트 ID를 길게 눌러 복사합니다. P는 운영용, S는 샌드박스용으로 각각 등록합니다.
+2. 운영실 → 테스터 관리에서 ID와 선택 사항인 별칭을 입력하고 전체 작품 허용을 누릅니다.
+3. 앱 설정에서 권한 다시 확인을 누르거나 앱을 다시 열면 현재 공개된 모든 작품이 내 서재에 표시됩니다. 본편은 작품을 열 때 내려받습니다.
+4. 해제하면 다음 권한 확인 시 구매한 작품만 남습니다. 검증이 실패하거나 오프라인이면 테스트 권한을 적용하지 않습니다. 기존 파일과 진행 기록은 삭제하지 않습니다. 이미 발급한 미디어 서명 URL은 만료될 때까지 유효합니다.
+
+실기기 검증 시 미등록 → 등록 → 본편 다운로드 → 해제 → 구매한 작품 유지 및 미구매 본편 차단 순으로 확인합니다. 같은 App Store 계정으로 재설치한 경우와 다른 계정으로 받은 경우도 확인합니다. Apple이 서명한 AppTransaction은 서버가 검증하며 원문을 로그나 운영실에 기록하지 않습니다. 서명 원문이 유출되면 재사용될 수 있으므로 테스트 ID만 전달합니다.

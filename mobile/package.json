@@ -13,6 +13,7 @@
     "expo-iap": "^6.7.3",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.0",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -36,7 +37,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "stories": "node --experimental-strip-types scripts/build-stories.mjs",
-    "release:stories": "npm run stories && npm run packs -- dist/db-release --app-media --bundled ../LastSignal-v4/LastSignal",
+    "packs:localized": "npm run packs -- dist/multilingual --localized --bundled ../LastSignal-v4/LastSignal",
+    "release:stories": "npm run stories && npm run packs -- dist/db-release --bundled ../LastSignal-v4/LastSignal",
     "packs": "node --experimental-strip-types scripts/publish-packs.mjs",
     "catalog": "node --experimental-strip-types scripts/index-packs.mjs"
   },

@@ -3,9 +3,9 @@ import type { Card } from './pack';
 export const project = 'https://wjuchinjswbgafmnsraz.supabase.co';
 const apikey = 'sb_publishable_h5bTQ583nKSPvysi6c5RuQ_oI5WDXBA';
 
-async function request(path: string, body?: object) {
+async function request(path: string, body?: object, timeout = body ? 30000 : 8000) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), body ? 30000 : 8000);
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
     const response = await fetch(project + path, {
       signal: controller.signal, headers: { apikey, 'Content-Type': 'application/json' },
@@ -28,7 +28,7 @@ export async function preview(card: Card) {
   return rows[0]?.preview;
 }
 
-export const download = (body: object) => request('/functions/v1/story-download', body);
+export const download = (body: object) => request('/functions/v1/story-download', { ...body, media: true });
 
 export async function billingReady(platform: string) {
   if (process.env.EXPO_PUBLIC_STORY_STORE_URL) return true;
@@ -37,3 +37,11 @@ export async function billingReady(platform: string) {
     return status[platform] === true;
   } catch { return false; }
 }
+
+export const testDownload = (id: string, version: number, code: string) =>
+  request('/functions/v1/story-test-download', { id, version, code, media: true });
+
+export const publicMedia = project + '/storage/v1/object/public/story-preview';
+
+export const checkTester = (appTransaction: string) =>
+  request('/functions/v1/story-download', { platform: 'ios', action: 'tester', appTransaction }, 10000);

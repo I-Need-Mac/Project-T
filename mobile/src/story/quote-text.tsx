@@ -1,3 +1,5 @@
+import { settingsCopy } from './settings-copy';
+import { useLibrary } from './library';
 import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, type ComponentRef, type ReactNode } from 'react';
 import { Platform, Text, type StyleProp, type TextStyle } from 'react-native';
 import { quoteSegments } from './pacing';
@@ -11,8 +13,8 @@ export type QuoteTools = {
 export const QuoteContext = createContext<QuoteTools | null>(null);
 export const PassageContext = createContext('');
 
-const Sentence = memo(function Sentence({ value, anchor, tools, locate }: {
-  value: string; anchor: string; tools: QuoteTools; locate: Target['locate'];
+const Sentence = memo(function Sentence({ value, anchor, tools, locate, hint }: {
+  value: string; anchor: string; tools: QuoteTools; locate: Target['locate']; hint: string;
 }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const span = useRef<ComponentRef<typeof Text>>(null);
@@ -41,12 +43,13 @@ const Sentence = memo(function Sentence({ value, anchor, tools, locate }: {
   } : { onLongPress: open };
   const prefix = value.length - value.trimStart().length;
   return <>{value.slice(0, prefix)}<Text ref={span} {...gesture} style={{ backgroundColor: focused ? highlight('yellow', tools.dark) : color,
-    textDecorationLine: focused ? 'underline' : 'none' }} accessibilityHint="길게 눌러 메모에 인용">{quote}</Text>{value.slice(prefix + quote.length)}</>;
+    textDecorationLine: focused ? 'underline' : 'none' }} accessibilityHint={hint}>{quote}</Text>{value.slice(prefix + quote.length)}</>;
 });
 
 export function QuoteText({ text, visible = text.length, style, whole = false, part = 'body', base = 0 }: {
   text: string; visible?: number; style: StyleProp<TextStyle>; whole?: boolean; part?: string; base?: number;
 }) {
+  const hint = settingsCopy[useLibrary().prefs.language].quoteHint;
   const tools = useContext(QuoteContext);
   const passage = useContext(PassageContext);
   const root = useRef<ComponentRef<typeof Text>>(null);
@@ -68,7 +71,7 @@ export function QuoteText({ text, visible = text.length, style, whole = false, p
       if (start >= visible) return null;
       const shown = value.slice(0, visible - start);
       return shown.trim() && shown.trimEnd() === value.trimEnd()
-        ? <Sentence key={anchor} value={shown} anchor={anchor} tools={tools} locate={locate} /> : shown;
+        ? <Sentence key={anchor} hint={hint} value={shown} anchor={anchor} tools={tools} locate={locate} /> : shown;
     });
   }
   return <Text ref={root} style={style} selectable={!tools && visible === text.length}

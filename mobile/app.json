@@ -9,13 +9,26 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
+      "version": "1.0.1",
+      "buildNumber": "5",
+      "config": { "usesNonExemptEncryption": false },
       "bundleIdentifier": "games.theblack.projectt"
     },
     "android": {
+      "versionCode": 3,
       "package": "games.theblack.projectt"
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 208,
+          "android": { "imageWidth": 184 },
+          "backgroundColor": "#faf7f1"
+        }
+      ],
       "expo-iap",
       [
         "expo-audio",

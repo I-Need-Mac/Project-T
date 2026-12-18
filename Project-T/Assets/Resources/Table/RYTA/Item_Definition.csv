@@ -17,6 +17,9 @@ Item_sign,사인,빨간 모자의 사인이다.,0,True,Items/ryta_sign.png
 Item_wolfstamp,늑대마을 도장 문서,늑대마을 장에게 받은 도장 문서이다.,0,True,Items/ryta_wolfstamp.png
 Item_postit,포스트,우체통에 붙어 있던 포스트잇이다.,0,True,Items/ryta_postit.png
 Item_paper,소문의 종이,소문의 종이이다.,0,True,Items/ryta_paper.png
+Item_inBath,화장실 문틈,화장실에 숨어 변조기를 맞췄다.,0,False,
+Item_camReady,화분 뒤의 캠코더,옷장에서 손을 뻗어 녹화를 시작할 수 있다.,0,False,
+Item_wellTape,우물에 대한 자백,빨간 모자가 털옷을 가라앉혔다는 말을 녹화했다.,0,False,
 Item_bookmark,관리자의 책갈피,이야기가 끝나려는 순간 딱 한 번 책장을 붙잡아 준다는 검은 책갈피이다.,0,True,Items/ryta_bookmark.png
 Item_note,낡은 수첩,1번가 1의 문 앞에 남겨져 있던 이전 방문자의 수첩이다.,0,True,Items/ryta_note.png
 Item_receipt,외상 장부 한 장,소품 가게 장부에서 찢어 온 한 장. 빨간 물감과 회색 털옷 값이 '오로라' 앞으로 달려 있다.,0,True,Items/ryta_receipt.png

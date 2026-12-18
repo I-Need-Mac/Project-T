@@ -33,6 +33,8 @@ public class InventoryManager : SingletonBehaviour<InventoryManager>
                     value));
     }
 
+    public bool HasDefinition(string id) => itemTable.ContainsKey(id);
+
     public Dictionary<string, Item> GetItemList()
     {
         return itemList;

@@ -1,31 +1,67 @@
+import { metric } from './metrics';
+import { shopListings } from './shop-api';
+import { localized, translateProgress, type StoryLanguage } from './locale';
+import type { Progress } from './engine';
+import { progressKey, testReader, testIds } from './test-reader';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+import { useSyncExternalStore } from 'react';
 import * as fs from 'expo-file-system/legacy';
-import { restore } from './engine';
+import { openFull, restore, start } from './engine';
 import { catalog } from './access';
 import { books, bookIds, titles } from './books';
 import { cues } from './pacing';
 import { artwork, artworkRatio, clips, tracks, musicKeys, musicTitles } from './media';
-import { downloadFiles, matchCard, matchPurchase, resolvePack, validateCard, validatePack, type Card, type Pack } from './pack';
+import { matchCard, matchPurchase, openingMedia, resolvePack, transferMedia, validateCard, validatePack, type Asset, type Card, type Pack } from './pack';
 import * as db from './supabase';
-import { media } from '../data/story-media';
+import { interfaceAudio, mountAudio } from './interface-audio';
+const uiBase = db.publicMedia + '/ui/1/';
 const root = process.env.EXPO_PUBLIC_STORY_STORE_URL?.replace(/\/+$/, '') || undefined;
-const indexKey = 'project-t.catalog.v1.' + (root ?? db.project);
+const indexKey = (testReader ? 'project-t.test.catalog.v1.' : 'project-t.catalog.v1.') + (root ?? db.project);
 const cards = new Map<string, Card>();
 const previews = new Map<string, Pack>();
 const installed = new Map<string, number>();
+const mountedFull = new Set<string>();
 const bundled = new Set(bookIds);
 export const needsPack = (id: string) => cards.has(id) && installed.get(id) !== cards.get(id)?.version;
 export const hasInstalledPack = (id: string) => installed.has(id);
 export const isRemote = (id: string) => cards.has(id);
 const pointer = (id: string, demo = false) => indexKey + (demo ? '.preview.' : '.') + id;
 const path = (p: Card) => '/' + p.id + '/' + p.version + '/';
-const publicBase = (p: Card) => root + path(p);
-const folder = (p: Card, demo = false) => fs.documentDirectory + (demo ? 'story-previews' : 'story-packs') + path(p);
+const publicBase = (p: Card) => (root ?? db.publicMedia) + path(p);
+const folder = (p: Card, demo = false) => fs.documentDirectory + (testReader ? 'test-' : '') + (demo ? 'story-previews' : 'story-packs') + path(p);
 
-function mount(p: Pack, base: string) {
+let language: StoryLanguage = 'ko';
+const mounted = new Map<string, { pack: Pack; base: string; urls?: Record<string, string> }>();
+
+export function switchLanguage(next: StoryLanguage) {
+  language = next;
+  for (const card of cards.values()) {
+    const source = mounted.get(card.id);
+    if (source) mount(source.pack, source.base, source.urls);
+    else showListing(card);
+  }
+}
+
+export function adaptProgress(id: string, progress: Progress) {
+  const pack = mounted.get(id)?.pack;
+  return pack ? translateProgress(pack, language, progress) : progress;
+}
+
+function showListing(card: Card) {
+  const p = localized(card, language);
+  const key = (name: string) => p.id + ':' + p.version + ':' + name;
+  titles[p.id] = { ...p.title, cover: key(p.title.cover) };
+  catalog[p.id] = { ...p.store, image: key(p.store.image) };
+}
+
+function mount(pack: Pack, base: string, urls?: Record<string, string>) {
+  mounted.set(pack.id, { pack, base, urls });
+  const p = localized(pack, language);
+  mountAudio(!base || root ? uiBase : base);
   const { book, title, store, sources } = resolvePack(p, base);
   for (const { key, asset, source: remote } of sources) {
-    const source = root ? remote : media[asset.md5];
+    const source = urls ? { uri: urls[asset.file] } : remote;
     if (asset.ratio) {
       artwork[key] = source;
       artworkRatio[key] = asset.ratio;
@@ -36,7 +72,7 @@ function mount(p: Pack, base: string) {
     } else clips[key] = source;
   }
   books[p.id] = book;
-  titles[p.id] = { ...title, author: cards.get(p.id)?.title.author };
+  titles[p.id] = { ...title, author: cards.get(p.id)?.title.author, rank: cards.get(p.id)?.title.rank };
   catalog[p.id] = store;
   cues[p.id] = p.cues;
   if (!bookIds.includes(p.id)) bookIds.push(p.id);
@@ -62,17 +98,15 @@ async function cached(p: Card, demo = false) {
   const pack = validatePack(JSON.parse(await fs.readAsStringAsync(base + 'pack.json')), demo);
   if (pack.id !== p.id || pack.version !== v || pack.store.sku !== p.store.sku) return;
   if (v === p.version) matchCard(p, pack);
-  if (root) {
-    const files = new Set(await fs.readDirectoryAsync(base));
-    if (Object.values(pack.assets).some(a => !files.has(a.file))) return;
-  } else if (!available(pack)) return;
+  const files = new Set(await fs.readDirectoryAsync(base));
+  if (Object.values(pack.assets).some(a => !files.has(a.file))) return;
+  if (!root && Object.values(interfaceAudio).some(a => !files.has(a.file))) return;
   mount(pack, base);
   if (demo) previews.set(pack.id, pack);
-  else installed.set(pack.id, v);
-}
-
-function available(card: Card) {
-  return Object.values(card.assets).every(a => /^[a-f0-9]{32}$/.test(a.md5) && Object.hasOwn(media, a.md5));
+  else {
+    mountedFull.add(pack.id);
+    installed.set(pack.id, v);
+  }
 }
 
 function addIndex(entries: unknown) {
@@ -80,15 +114,13 @@ function addIndex(entries: unknown) {
   for (const entry of entries) {
     try {
       const p = validateCard(entry);
-      if (!root && !available(p)) continue;
       const prior = cards.get(p.id);
       if (bundled.has(p.id) || (prior && (prior.store.sku !== p.store.sku || prior.version >= p.version))
         || bookIds.some(id => id !== p.id && catalog[id].sku === p.store.sku)) continue;
       cards.set(p.id, p);
       const key = (name: string) => p.id + ':' + p.version + ':' + name;
-      for (const [name, asset] of Object.entries(p.assets)) artwork[key(name)] = root ? { uri: publicBase(p) + asset.file } : media[asset.md5];
-      titles[p.id] = { ...p.title, cover: key(p.title.cover) };
-      catalog[p.id] = { ...p.store, image: key(p.store.image) };
+      for (const [name, asset] of Object.entries(p.assets)) artwork[key(name)] = { uri: publicBase(p) + asset.file };
+      showListing(p);
       if (!bookIds.includes(p.id)) bookIds.push(p.id);
     } catch (error) { if (__DEV__) console.warn('Invalid story listing', error); }
   }
@@ -97,7 +129,7 @@ function addIndex(entries: unknown) {
 async function bootstrap() {
   if (!root) {
     try {
-      addIndex(await db.listings());
+      addIndex(await shopListings().catch(() => db.listings()));
       await AsyncStorage.setItem(indexKey, JSON.stringify([...cards.values()]));
     } catch (error) {
       if (__DEV__) console.warn('Using saved catalog', error);
@@ -127,66 +159,180 @@ async function loadExternalIndex(root: string) {
 let started: Promise<void> | undefined;
 export const prepareStories = () => started ??= bootstrap();
 
+type DownloadState = { status: 'loading' | 'error' | 'ready'; percent?: number; playable: boolean };
+type DownloadSnapshot = Readonly<Record<string, DownloadState | undefined>>;
+const downloadKey = (id: string, full: boolean) => (full ? 'full:' : 'demo:') + id;
+const listeners = new Set<() => void>();
+let snapshot: DownloadSnapshot = {};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+export const useDownloads = () => useSyncExternalStore(subscribe, () => snapshot);
+export const downloadState = (downloads: DownloadSnapshot, id: string, full: boolean) => downloads[downloadKey(id, full)];
+export const useStoryDownload = (id: string, full: boolean) => useSyncExternalStore(subscribe, () => downloadState(snapshot, id, full));
+
+function report(key: string, state: DownloadState) {
+  const prior = snapshot[key];
+  if (prior?.status === state.status && prior.percent === state.percent && prior.playable === state.playable) return;
+  snapshot = { ...snapshot, [key]: state };
+  listeners.forEach(listener => listener());
+}
+
+async function saveNative(url: string, asset: Asset, base: string, stage: string, progress: (bytes: number) => void) {
+  const dest = base + asset.file;
+  const existing = await fs.getInfoAsync(dest, { md5: true });
+  if (existing.exists && existing.size === asset.size && existing.md5 === asset.md5) return dest;
+  const partial = stage + asset.file;
+  const download = (sessionType: fs.FileSystemSessionType) => fs.createDownloadResumable(url, partial,
+    { md5: true, sessionType }, ({ totalBytesWritten }) => progress(totalBytesWritten)).downloadAsync();
+  const result = await download(fs.FileSystemSessionType.BACKGROUND).catch(async error => {
+    if (Platform.OS !== 'ios') throw error;
+    await fs.deleteAsync(partial, { idempotent: true });
+    return download(fs.FileSystemSessionType.FOREGROUND);
+  });
+  if (result?.status !== 200) throw new Error('Story media HTTP ' + result?.status);
+  const info = await fs.getInfoAsync(partial);
+  if (!info.exists || info.size !== asset.size || result.md5 !== asset.md5) {
+    throw new Error('Damaged media ' + asset.file);
+  }
+  if (existing.exists) await fs.deleteAsync(dest);
+  await fs.moveAsync({ from: partial, to: dest });
+  return dest;
+}
+
+// Keep verified web downloads for this session so they can outlive signed links.
+const browserFiles = new Map<string, string>();
+async function saveBrowser(url: string, asset: Asset, key: string, progress: (bytes: number) => void) {
+  const existing = browserFiles.get(key);
+  if (existing) return existing;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Media unavailable');
+  let bytes = 0;
+  const body = response.body?.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      bytes += chunk.byteLength;
+      progress(bytes);
+      controller.enqueue(chunk);
+    },
+  }));
+  const data = await (body ? new Response(body, { headers: response.headers }) : response).blob();
+  if (data.size !== asset.size) throw new Error('Incomplete media');
+  const uri = URL.createObjectURL(data);
+  browserFiles.set(key, uri);
+  return uri;
+}
+
 export type Proof = { platform: string; transactionId?: string | null; purchaseToken?: string | null };
-async function install(id: string, proof?: Proof) {
+type DownloadProof = Proof | { platform: 'ios'; appTransaction: string } | { testCode: string };
+async function install(id: string, proof: DownloadProof | undefined, update: (state: Partial<DownloadState>) => void) {
   const card = cards.get(id);
   const demo = !proof;
-  if (!card || (demo ? !!books[id] : !needsPack(id))) return;
-  let pack: Pack, urls: Record<string, string> = {};
-  if (!root) {
-    const payload = proof ? await db.download({ id, version: card.version, ...proof }) : await db.preview(card);
-    pack = matchCard(card, validatePack(payload, demo));
-    if (!available(pack)) throw new Error('This edition needs updated media');
-    if (!fs.documentDirectory) {
-      if (proof) throw new Error('Native file storage required');
-      mount(pack, '');
-      previews.set(id, pack);
-      return;
-    }
-  } else if (proof) {
-    if (!fs.documentDirectory) throw new Error('Native file storage required');
-    const response = await request('/download', { id, version: card.version, sku: card.store.sku, ...proof });
+  if (!card || (demo ? !!books[id] && snapshot[downloadKey(id, false)]?.status !== 'error' : !needsPack(id))) return;
+  if (proof) metric('start', id);
+  let pack: Pack, urls: Record<string, string>;
+  const test = proof && 'testCode' in proof;
+  if (test && (!testReader || root || !testIds.includes(id))) throw new Error('Test download unavailable');
+  if (proof) {
+    const response = test ? await db.testDownload(id, card.version, proof.testCode)
+      : root ? await request('/download', { id, version: card.version, sku: card.store.sku, ...proof })
+      : await db.download({ id, version: card.version, ...proof });
     ({ pack, urls } = matchPurchase(previews.get(id) ?? card, response));
   } else {
-    pack = matchCard(card, validatePack(await request(path(card) + 'preview.json'), true));
-    if (!fs.documentDirectory) {
-      mount(pack, publicBase(pack));
-      previews.set(id, pack);
-      return;
-    }
+    const payload = root ? await request(path(card) + 'preview.json') : await db.preview(card);
+    pack = matchCard(card, validatePack(payload, true));
     urls = Object.fromEntries(Object.values(pack.assets).map(a => [a.file, publicBase(pack) + a.file]));
   }
-  const base = folder(pack, demo);
-  const stage = base.slice(0, -1) + '.partial/';
-  await fs.deleteAsync(stage, { idempotent: true });
-  await fs.makeDirectoryAsync(stage, { intermediates: true });
-  try {
-    if (root) await downloadFiles(pack, urls, async (url, asset) => {
-      const dest = stage + asset.file;
-      const result = await fs.downloadAsync(url, dest, { md5: true });
-      if (result.status !== 200) throw new Error('Story media HTTP ' + result.status);
-      const info = await fs.getInfoAsync(dest);
-      if (!info.exists) throw new Error('Missing media');
-      return { size: info.size, md5: result.md5 };
-    });
-    const saved = await AsyncStorage.getItem('project-t.v1.' + id);
-    if (saved && !restore(pack.book, JSON.parse(saved))) throw new Error('Incompatible save');
-    await fs.writeAsStringAsync(stage + 'pack.json', JSON.stringify(pack));
-    await fs.deleteAsync(base, { idempotent: true });
-    await fs.moveAsync({ from: stage, to: base });
-    await AsyncStorage.setItem(pointer(id, demo), String(pack.version));
-    if (demo && installed.has(id)) return;
-    mount(pack, base);
+  const base = fs.documentDirectory ? folder(pack, demo) : '';
+  if (!base && proof && !test) throw new Error('Native file storage required');
+  const stage = base ? base + '.partial/' : '';
+  const assets = { ...pack.assets };
+  const sources = { ...urls };
+  if (base && !root) for (const asset of Object.values(interfaceAudio)) {
+    if (Object.hasOwn(urls, asset.file)) throw new Error('Reserved audio filename');
+    assets['ui:' + asset.file] = asset;
+    urls[asset.file] = uiBase + asset.file;
+  }
+
+  const saved = await AsyncStorage.getItem(progressKey(id));
+  const previous = saved ? restore(pack.book, JSON.parse(saved)) : undefined;
+  if (saved && !previous) throw new Error('Incompatible save');
+  const initial = demo ? previous ?? start(pack.book, [], pack.store.previewStart) : openFull(pack.book, previous ?? undefined);
+  const first = openingMedia(pack, initial.run.node, initial.run.history.at(-1)?.node);
+  const opening: Asset[] = [], remaining: Asset[] = [];
+  for (const [key, asset] of Object.entries(assets)) {
+    (first.has(key) || key.startsWith('ui:') ? opening : remaining).push(asset);
+  }
+
+  let downloaded = 0;
+  const total = Object.values(assets).reduce((sum, asset) => sum + asset.size, 0);
+  const mediaKeys = new Map(Object.entries(pack.assets).map(([name, asset]) => [asset.file, pack.id + ':' + pack.version + ':' + name]));
+  async function transfer(asset: Asset) {
+    let received = 0;
+    const progress = (bytes: number) => {
+      const next = Math.max(received, Math.min(asset.size, bytes));
+      downloaded += next - received;
+      received = next;
+      update({ percent: Math.min(99, Math.floor(100 * downloaded / total)) });
+    };
+    const uri = base ? await saveNative(urls[asset.file], asset, base, stage, progress)
+      : await saveBrowser(urls[asset.file], asset, (demo ? 'demo' : 'full') + path(pack) + asset.file, progress);
+    sources[asset.file] = uri;
+    const key = mediaKeys.get(asset.file);
+    if (key && mounted.get(id)?.urls === sources) {
+      const target = asset.ratio ? artwork : asset.song ? tracks : clips;
+      target[key] = { uri };
+    }
+    progress(asset.size);
+  }
+  function expose() {
+    if (demo && mountedFull.has(id)) return;
+    mount(pack, base, sources);
     if (demo) previews.set(id, pack);
-    else installed.set(id, pack.version);
+    else mountedFull.add(id);
+  }
+
+  if (base) {
+    await fs.deleteAsync(stage, { idempotent: true });
+    await fs.makeDirectoryAsync(stage, { intermediates: true });
+  }
+  try {
+    update({ percent: 0 });
+    await transferMedia(opening, transfer);
+    if (!test) {
+      expose();
+      update({ playable: true });
+    }
+    await transferMedia(remaining, transfer);
+    if (base) {
+      await fs.writeAsStringAsync(base + 'pack.json', JSON.stringify(pack));
+      await AsyncStorage.setItem(pointer(id, demo), String(pack.version));
+    }
+    if (test) expose();
+    if (!demo) installed.set(id, pack.version);
+    metric(demo ? 'sampleDownload' : 'complete', id);
   } finally {
-    await fs.deleteAsync(stage, { idempotent: true }).catch(() => {});
+    if (base) await fs.deleteAsync(stage, { idempotent: true }).catch(() => {});
   }
 }
+
 const pending = new Map<string, Promise<void>>();
-export function installStory(id: string, proof?: Proof) {
-  const key = (proof ? 'full:' : 'demo:') + id;
-  const job = pending.get(key) ?? install(id, proof).finally(() => pending.delete(key));
+export function installStory(id: string, proof?: DownloadProof) {
+  const key = downloadKey(id, !!proof);
+  const ongoing = pending.get(key);
+  if (ongoing) return ongoing;
+  let state: DownloadState = { status: 'loading', playable: snapshot[key]?.playable ?? false };
+  function update(patch: Partial<DownloadState>) {
+    state = { ...state, ...patch };
+    report(key, state);
+  }
+  const job = install(id, proof, update).then(() => update({ status: 'ready', percent: 100, playable: true }),
+    error => {
+      metric(proof ? 'error' : 'sampleError', id);
+      update({ status: 'error' });
+      throw error;
+    }).finally(() => pending.delete(key));
   pending.set(key, job);
+  report(key, state);
   return job;
 }

@@ -5,6 +5,15 @@ import { illustrationAt, sentenceEnds, splitScene, typingSteps } from '../src/st
 
 const artwork = readFileSync('src/data/artwork.ts', 'utf8');
 for (const id of ['RYTA', 'theLAB']) {
+  test(id + ' has distinct registered art for every ending', () => {
+    const { scenes, endings } = JSON.parse(readFileSync('src/data/' + id + '.json'));
+    const seen = new Set(Object.values(scenes).map(s => s.image));
+    for (const [node, { image }] of Object.entries(endings)) {
+      assert.ok(image && !seen.has(image), node);
+      assert.ok(artwork.includes('"' + image + '": require('), image);
+      seen.add(image);
+    }
+  });
   test(id + ' illustrations appear once at a sentence boundary across reaction breaks', () => {
     const { scenes } = JSON.parse(readFileSync('src/data/' + id + '.json'));
     const counts = { top: 0, middle: 0, bottom: 0 };
