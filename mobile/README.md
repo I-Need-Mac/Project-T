@@ -69,9 +69,21 @@ npm start
 | 앱 아이콘·시작 화면 | `artwork/app/`. 스토어 앱에 반영하려면 새 앱 빌드가 필요합니다. |
 | 웹사이트 배너·아이콘 | `artwork/website/`. 웹 배포 브랜치는 `codex/munjangsai-site`입니다. |
 
-저장소 루트에서 `python3 artwork/sync.py`를 실행하면 Unity, 모바일, LastSignal, 웹에서 사용하는 파일이 갱신됩니다. 교체한 `artwork/` 원본과 이 명령으로 바뀐 파일을 함께 커밋합니다. 장면 연결을 바꿨다면 해당 `Resource.csv`나 `mobile/stories/*.json`도 포함합니다. Unity에서 생성한 새 `.meta` 파일도 함께 커밋합니다.
+자동 배포가 연결되면 교체한 `artwork/` 원본을 `main`에 커밋·푸시하는 것만으로 운영 앱의 작품 이미지와 웹 이미지가 갱신됩니다. 로컬에서 확인하려면 저장소 루트에서 `python3 artwork/sync.py`를 실행합니다. 장면 연결을 바꿨다면 해당 `Resource.csv`나 `mobile/stories/*.json`도 포함합니다. Unity에서 생성한 새 `.meta` 파일도 함께 커밋합니다.
 
-서비스 중인 작품에 반영하려면 작품 버전을 올리고 위의 [작품 미디어 배포](#작품-미디어-배포) 절차로 발행합니다. 다국어 팩을 만들 때는 새 버전과 미디어 해시에 맞춰 `localization/<작품 ID>/source.json`도 갱신합니다. 웹 무료 미리보기에 들어가는 이미지라면 [웹 배포 절차](../website/README.md)에 따라 `website/public/previews/`도 재생성합니다.
+### 자동 배포 연결
+
+Vercel 운영 프로젝트의 서버 환경 변수로 배포 권한을 한 번 연결합니다. GitHub Actions에는 클라우드 키를 등록하지 않습니다.
+
+- `ARTWORK_PUBLISHERS`에 발행 권한을 가진 GitHub 계정의 숫자 ID를 쉼표로 구분해 넣습니다. 서버가 GitHub OIDC 공개키로 서명, 저장소, `main`, 워크플로, 실행 계정을 검증합니다.
+- `ARTWORK_TRUSTED_SHA`는 검토한 `main` 코드의 전체 커밋 SHA입니다. 서버는 이 기준 이후 기존 `artwork/` 이미지 수정만 자동 발행합니다. 배포 코드나 대상 파일 목록을 바꿀 때는 운영자가 새 기준 커밋을 검토한 뒤 이 값을 갱신합니다.
+- `ARTWORK_REQUIRE_VERIFIED_COMMIT=1`을 추가하면 `main`의 최신 커밋이 GitHub에서 서명을 검증했고 등록된 계정으로 연결된 경우에 발행합니다.
+- `ARTWORK_SUPABASE_TOKEN`은 문장사이 프로젝트의 **Database** 및 **Edge Functions**에 읽기·쓰기 접근을 허용하는 범위 제한 토큰입니다.
+- `ARTWORK_VERCEL_TOKEN`은 문장사이 운영 프로젝트를 배포할 수 있는 팀 범위 토큰입니다.
+
+[`Publish artwork`](../.github/workflows/artwork-release.yml)는 작품 원본·아이템·웹 이미지가 `main`에 푸시되면 실행됩니다. 앱용 다국어 팩을 운영본과 비교해 내용이 달라진 작품만 버전을 올리고, 파일 업로드와 검증이 끝난 뒤 앱 카탈로그를 갱신합니다. 그다음 웹 미리보기와 정적 이미지를 배포합니다. Actions 화면에서 `Run workflow`를 누르면 `publish`를 켜기 전까지 빌드와 테스트만 실행합니다.
+
+`artwork/app/`의 앱 아이콘과 시작 화면은 네이티브 빌드에 포함되므로 새 스토어 릴리스가 필요합니다.
 
 ## 원고 수정
 

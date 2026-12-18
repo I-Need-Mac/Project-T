@@ -18,7 +18,10 @@ for(const {id,version} of catalog){
     pending.push([id,file,bytes]);
   }
 }
-if(!url)writeFileSync('lib/original-hashes.json',JSON.stringify(hashes,null,2)+'\n');
+if(!url){
+  writeFileSync('lib/original-hashes.json',JSON.stringify(hashes,null,2)+'\n');
+  writeFileSync('lib/editor-versions.json',JSON.stringify(Object.fromEntries(catalog.map(({id,version})=>[id,version])),null,2)+'\n');
+}
 else {
   const key=readFileSync('../.local/credentials/admin-key.txt','utf8').trim();
   async function upload([id,file,bytes]){

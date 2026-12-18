@@ -6,7 +6,7 @@
 - 한국 시간 최근 7개 날짜를 합산하며 같은 작품·날짜·IP 조합은 한 번만 반영합니다. IP는 작품과 날짜를 포함한 HMAC으로만 저장합니다. 같은 네트워크의 여러 사람이 한 명으로 계산될 수 있습니다. 0회는 미집계, 동률은 공동 순위입니다.
 - 배포 카탈로그는 lib/catalog.json입니다. 새 스토리를 발행할 때 mobile/dist/multilingual/public/catalog.json과 웹 미리보기를 함께 갱신합니다. 유료 데이터와 미디어는 기존 Supabase 경로로 전달합니다.
 - 작가와 순위는 Vercel 함수의 임시 SQLite 복사본에서 처리합니다. 원본은 같은 프로젝트의 비공개 Blob store/v1.sqlite에 보관합니다. ETag 충돌 시 최신 상태로 다시 실행합니다. 고빈도 쓰기가 필요해지면 전체 파일 업로드 방식 대신 네트워크 DB로 이전하세요.
-- npm ci 후 npm test로 작가 연결, 권한 분리와 집계를 검사합니다. Vercel은 codex/munjangsai-site 브랜치의 website 폴더에서 배포합니다. public/previews에는 현재 공개 중인 무료 미리보기만 커밋합니다. 새 버전을 발행할 때는 앱 소스와 패키지가 있는 작업 폴더에서 prepare-previews.mjs를 실행한 뒤 생성 결과를 검토합니다.
+- npm ci 후 npm test로 작가 연결, 권한 분리와 집계를 검사합니다. `main`의 `artwork/`를 갱신하면 [이미지 자동 배포](../mobile/README.md#자동-배포-연결)가 Vercel 운영 사이트에 웹 이미지와 무료 미리보기를 배포합니다. 공개 웹 출력에는 무료 미리보기만 포함합니다.
 - 검수실은 Vercel의 STUDIO_PUBLISHABLE_KEY를 사용합니다. 브라우저에 전달되는 Supabase 공개용 키 전용입니다. 비밀 키나 관리자 키를 사용하지 마세요. 로컬 환경 파일과 .local 폴더는 커밋하지 않습니다.
 
 ## 운영 현황과 앱 배포
@@ -27,7 +27,7 @@
 
 버전별 비공개 Blob 경로는 originals/{id}/{version}/입니다. source.json과 원본 미디어는 덮어쓰지 않습니다. draft.json에는 장면별 변경분과 새 미디어 목록만 저장합니다. 독자용 Supabase 팩, 번역, 무료 미리보기에는 자동 반영되지 않습니다. 발행 시 해당 수정분과 파일을 제작 원고에 반영하고 번역 및 연출을 검수한 뒤 새 버전으로 빌드하세요.
 
-새 카탈로그는 website에서 node prepare-originals.mjs로 로컬 본편과 파일을 검증하고 lib/original-hashes.json을 함께 배포합니다. 이후 node prepare-originals.mjs https://munjangsai-reader.vercel.app 으로 등록합니다. 관리자 키는 기존 로컬 파일에서 읽습니다. 원본과 키를 Git 또는 public 폴더에 넣지 마세요.
+검수실이 사용하는 원고 판은 `lib/editor-versions.json`에 기록합니다. 검수실 원고도 새 판으로 바꿀 때는 `website/`에서 `node prepare-originals.mjs`로 로컬 팩을 대조하고 갱신된 `lib/editor-versions.json`과 `lib/original-hashes.json`을 함께 배포합니다. 이후 `node prepare-originals.mjs https://munjangsai-reader.vercel.app`으로 등록합니다. 관리자 키는 기존 로컬 파일에서 읽습니다. 원본과 키를 Git 또는 public 폴더에 넣지 마세요.
 
 
 ### 분기 편집과 공유 파일

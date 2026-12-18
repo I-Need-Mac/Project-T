@@ -6,7 +6,11 @@ import { project } from '../src/story/supabase.ts';
 const work = process.env.STORY_RELEASE === 'multilingual' ? 'dist/multilingual-upload/' : 'dist/story-upload/';
 const release = process.env.STORY_RELEASE === 'multilingual' ? 'dist/multilingual/' : 'dist/db-release/';
 const entries = new Map();
+const requested = process.env.STORY_IDS?.split(',');
+const importer = process.env.STORY_UPLOAD_FUNCTION ?? 'story-media-import';
+if (!/^story-(?:media-import|artwork-[0-9]+)$/.test(importer)) throw Error('Invalid media importer');
 for (const {id,version} of JSON.parse(readFileSync(release+'public/catalog.json'))) {
+  if (requested && !requested.includes(id)) continue;
   for (const [folder,bucket,manifest] of [['public','story-preview','preview'],['private','story-media','pack']]) {
     const path = id + '/' + version + '/';
     const base = release + folder + '/' + path;
@@ -14,7 +18,8 @@ for (const {id,version} of JSON.parse(readFileSync(release+'public/catalog.json'
     for (const {file} of Object.values(assets)) entries.set(bucket + '/' + path + file, base + file);
   }
 }
-for (const f of ['choice.wav','inventory.mp3']) entries.set('story-preview/ui/1/'+f, 'assets/audio/'+f);
+if (!requested) for (const f of ['choice.wav','inventory.mp3']) entries.set('story-preview/ui/1/'+f, 'assets/audio/'+f);
+if (!entries.size) throw Error('No media to upload');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const credential = credentialFile(process.env.STORY_RELEASE === 'multilingual'
   ? 'multilingual-upload.token' : 'story-upload.token');
@@ -35,7 +40,7 @@ const token = readFileSync(credential,'utf8');
 const queue = [...entries];
 let done = 0;
 async function send(path,body) {
-  const res = await fetch(project+'/functions/v1/story-media-import', {
+  const res = await fetch(project+'/functions/v1/'+importer, {
     method:'POST',headers:{'x-import-token':token,'x-object':path},body,signal:AbortSignal.timeout(60000),
   });
   if(!res.ok) throw new Error(path+' '+res.status+' '+(await res.text()).slice(0,180));

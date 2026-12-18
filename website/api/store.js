@@ -1,5 +1,6 @@
 import { testers, editTester, testerId } from '../lib/testers.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
+import editorVersions from '../lib/editor-versions.json' with {type:'json'};
 import { roleFor } from '../lib/admin-auth.js';
 import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
 import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl } from '../lib/metrics.js';
@@ -71,7 +72,8 @@ export default async function handler(req,res) {
           log(db,op==='login'?'editorLogin':'editorLogout','',now);
           return {write:true};
         });
-        return res.json({role,stories:op==='login'?catalog.map(({id,version,title})=>({id,version,title:{name:title.name}})):[]});
+        return res.json({role,stories:op==='login'?catalog.filter(({id})=>Object.hasOwn(editorVersions,id))
+          .map(({id,title})=>({id,version:editorVersions[id],title:{name:title.name}})):[]});
       }
       const result=await run(db=>{
         const status=op==='links'?configure(db,input,now):op==='author'?edit(db,input):

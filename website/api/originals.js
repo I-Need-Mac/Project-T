@@ -3,7 +3,7 @@ import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
 import {snapshot,versions,describe,restore} from '../lib/revisions.js';
 import {roleFor,editorRequest} from '../lib/admin-auth.js';
 import {fields,invalid,isPicture,mediaType,search,validate,routes,targets,inventory,overview,replaceShared} from '../lib/originals.js';
-import catalog from '../lib/catalog.json' with {type:'json'};
+import editorVersions from '../lib/editor-versions.json' with {type:'json'};
 import hashes from '../lib/original-hashes.json' with {type:'json'};
 
 const cache=new Map();
@@ -27,9 +27,9 @@ export default async function handler(req,res){
   if(!role)return fail(401);
   const params=new URL(req.url,'https://localhost').searchParams;
   if(role==='editor'&&!editorRequest(req,params))return fail(403);
-  const book=catalog.find(c=>c.id===params.get('id'));
-  if(!book)return fail(404);
-  const prefix='originals/'+book.id+'/'+book.version+'/';
+  const id=params.get('id');
+  if(!Object.hasOwn(editorVersions,id))return fail(404);
+  const prefix='originals/'+id+'/'+editorVersions[id]+'/';
   const post=req.method==='POST';
   if(!post&&req.method!=='GET')return fail(405);
   try{
@@ -37,7 +37,7 @@ export default async function handler(req,res){
     if(post&&seed){
       const bytes=Buffer.from(req.body.bytes,'base64');
       if(seed==='source.json'){
-        if(digest(bytes)!==hashes[book.id])invalid();
+        if(digest(bytes)!==hashes[id])invalid();
       }else{
         const source=await original(prefix);
         const asset=Object.values(source.assets).find(a=>a.file===seed);
