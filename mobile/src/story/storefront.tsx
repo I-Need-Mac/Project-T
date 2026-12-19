@@ -11,12 +11,12 @@ import { BuyButton } from './offer';
 import { useWindowLayout } from './use-window-layout';
 
 const labels = {
-  ko: { detail: '구매 상세', search: '제목, 작가, 장르 검색', clear: '검색어 지우기', popular: '주간 인기 순위', week: '최근 7일', browse: '스토리 둘러보기', pending: '주간 인기 순위 집계 중', all: '전체', stories: '전체 스토리', results: '검색 결과', empty: '조건에 맞는 스토리가 없어요.', reset: '전체 보기' },
-  en: { detail: 'View offer', search: 'Title, author or genre', clear: 'Clear search', popular: 'Weekly rankings', week: 'Last 7 days', browse: 'Discover', pending: 'Weekly rankings pending', all: 'All', stories: 'All stories', results: 'Results', empty: 'No matching stories.', reset: 'Show all' },
-  ja: { detail: '購入詳細', search: 'タイトル・作者・ジャンルで検索', clear: '検索をクリア', popular: '週間人気ランキング', week: '直近7日間', browse: '作品を探す', pending: '週間人気ランキング集計中', all: 'すべて', stories: 'すべての作品', results: '検索結果', empty: '該当する作品がありません。', reset: 'すべて表示' },
+  ko: { purchased: '구매함', detail: '구매 상세', search: '제목, 작가, 장르 검색', clear: '검색어 지우기', popular: '주간 인기 순위', week: '최근 7일', browse: '스토리 둘러보기', pending: '주간 인기 순위 집계 중', all: '전체', stories: '전체 스토리', results: '검색 결과', empty: '조건에 맞는 스토리가 없어요.', reset: '전체 보기' },
+  en: { purchased: 'Purchased', detail: 'View offer', search: 'Title, author or genre', clear: 'Clear search', popular: 'Weekly rankings', week: 'Last 7 days', browse: 'Discover', pending: 'Weekly rankings pending', all: 'All', stories: 'All stories', results: 'Results', empty: 'No matching stories.', reset: 'Show all' },
+  ja: { purchased: '購入済み', detail: '購入詳細', search: 'タイトル・作者・ジャンルで検索', clear: '検索をクリア', popular: '週間人気ランキング', week: '直近7日間', browse: '作品を探す', pending: '週間人気ランキング集計中', all: 'すべて', stories: 'すべての作品', results: '検索結果', empty: '該当する作品がありません。', reset: 'すべて表示' },
 };
 
-export function Storefront({ ids, open, disabled, focusSearch }: { focusSearch?: boolean; ids: string[]; open: (id: string) => void; disabled: boolean }) {
+export function Storefront({ ids, owned, open, disabled, focusSearch }: { focusSearch?: boolean; ids: string[]; owned: string[]; open: (id: string) => void; disabled: boolean }) {
   const { theme: t, prefs, shelf } = useLibrary();
   const layout = useWindowLayout();
   const l = labels[prefs.language], copy = shelfCopy[prefs.language];
@@ -47,7 +47,7 @@ export function Storefront({ ids, open, disabled, focusSearch }: { focusSearch?:
               {!!title.rank && <Text style={s.rank}>{title.rank}</Text>}
             </View>
             <Text numberOfLines={1} style={[s.name, ink]}>{title.name}</Text>
-            <Text numberOfLines={1} style={[s.meta, muted]}>{catalog[id].genre}</Text>
+            <Text numberOfLines={1} style={[s.meta, muted]}>{catalog[id].genre}{owned.includes(id) && ' · ' + l.purchased}</Text>
           </Pressable>;
         })}
       </ScrollView>
@@ -68,17 +68,18 @@ export function Storefront({ ids, open, disabled, focusSearch }: { focusSearch?:
     <View style={layout.columns && s.grid}>
       {results.map(id => {
         const title = titles[id];
+        const purchased = owned.includes(id);
         const progress = shelf[id];
         const preview = !progress ? copy.sample : access(id, progress, false) === 'preview' ? copy.resumePreview : copy.unlock;
         return <View key={id} style={[s.item, { borderColor: t.line }, layout.columns && { width: '48%' }]}>
-          <StorySummary id={id} label={title.name + ' ' + l.detail} disabled={disabled} onPress={() => open(id)} />
-          <View style={s.actions}>
+          <StorySummary id={id} label={title.name + ' ' + (purchased ? l.purchased : l.detail)} disabled={disabled} onPress={() => open(id)} />
+          {purchased ? <Text style={[s.meta, muted]}>{l.purchased}</Text> : <View style={s.actions}>
             <Pressable accessibilityRole="button" disabled={disabled} onPress={() => open(id)}
               style={[s.preview, { borderColor: t.line }]}>
               <Text style={[s.meta, ink]}>{preview}</Text>
             </Pressable>
             <BuyButton id={id} compact />
-          </View>
+          </View>}
         </View>;
       })}
     </View>

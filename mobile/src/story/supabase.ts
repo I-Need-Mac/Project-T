@@ -43,5 +43,5 @@ export const testDownload = (id: string, version: number, code: string) =>
 
 export const publicMedia = project + '/storage/v1/object/public/story-preview';
 
-export const checkTester = (appTransaction: string) =>
-  request('/functions/v1/story-download', { platform: 'ios', action: 'tester', appTransaction }, 10000);
+export const checkTester = (installationKey: string) =>
+  request('/functions/v1/story-download', { action: 'installation', installationKey }, 8000);

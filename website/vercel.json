@@ -24,6 +24,22 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/download",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*" }],
+      "missing": [{ "type": "query", "key": "choose" }],
+      "destination": "/api/store?action=go&platform=ios",
+      "permanent": false
+    },
+    {
+      "source": "/download",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*Android.*" }],
+      "missing": [{ "type": "query", "key": "choose" }],
+      "destination": "/api/store?action=go&platform=android",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/:desk([a-f0-9]{64})",

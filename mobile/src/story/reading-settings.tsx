@@ -1,4 +1,6 @@
-import { testerSupported, useStore } from './store';
+import Constants from 'expo-constants';
+import * as Clipboard from 'expo-clipboard';
+import { useStore } from './store';
 import { languages, type StoryLanguage } from './locale';
 import { settingsCopy } from './settings-copy';
 import { BackButton } from './reader-icons';
@@ -78,17 +80,29 @@ function MusicProgress({ player }: { player: AudioPlayer }) {
 
 const locales = Object.keys(languages) as StoryLanguage[];
 
-const testerLabels = {
-  ko: ['테스트 ID', '길게 눌러 복사한 뒤 관리자에게 전달하세요.', '전체 작품 이용 중', '권한 다시 확인', '확인 중…', '테스트 ID를 가져오지 못했어요. App Store 연결을 확인해 주세요.'],
-  ja: ['テストID', '長押しでコピーして管理者に送ってください。', '全作品を利用できます', '権限を再確認', '確認中…', 'テストIDを取得できません。App Storeへの接続を確認してください。'],
-  en: ['Test ID', 'Touch and hold to copy, then send it to the administrator.', 'All stories unlocked', 'Check access again', 'Checking…', 'Test ID unavailable. Check your App Store connection.'],
+const accountLabels = {
+  ko: { title: '계정번호', copy: '복사', copied: '복사됨' },
+  ja: { title: 'アカウント番号', copy: 'コピー', copied: 'コピー済み' },
+  en: { title: 'Account number', copy: 'Copy', copied: 'Copied' },
 };
 
 export function ReadingSettings({ main = false }: { main?: boolean }) {
   const { prefs: p, theme: t, configure, speed } = useLibrary();
   const ui = settingsCopy[p.language];
-  const { tester, checkingTester, refreshTester } = useStore();
-  const [testTitle, testHint, enabled, check, checking, unavailable] = testerLabels[p.language];
+  const { tester } = useStore();
+  const account = accountLabels[p.language];
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  async function copyNumber() {
+    if (!tester) return;
+    try {
+      if (await Clipboard.setStringAsync(tester.id)) setCopied(true);
+    } catch { /* The selectable text still works when clipboard access fails. */ }
+  }
   const { sample, tabs } = ui;
   const { play, setPreview, reading, musicPlayer } = useSound();
   const [song, setSong] = useState(0);
@@ -223,6 +237,24 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
         </View>
       </>}
       <Text style={[note, { textAlign: 'center' }]}>{ui.autosave}</Text>
+      {reset ? <View style={card}>
+        <Text style={ink}>{ui.confirmReset}</Text>
+        <View style={styles.row}>
+          {button(ui.cancel, () => setReset(false))}
+          {button(ui.reset, () => { configure({ ...defaults, legacyReaderName: p.legacyReaderName, language: p.language }); setReset(false); })}
+        </View>
+      </View> : button(ui.resetSettings, () => setReset(true))}
+      {main && tester && <View style={styles.accountRow}>
+        <Text selectable style={[styles.accountText, { color: t.muted }]}>
+          {account.title} {tester.id}
+        </Text>
+        <Pressable accessibilityRole="button" onPress={copyNumber} style={styles.copy}>
+          <Text style={[styles.accountText, { color: t.muted }]}>{copied ? account.copied : account.copy}</Text>
+        </Pressable>
+      </View>}
+      {main && Constants.expoConfig?.version && <Text selectable style={[styles.accountText, { color: t.muted, textAlign: 'center' }]}>
+        {ui.appVersion} {Constants.expoConfig.version}
+      </Text>}
       <View style={[styles.row, { flexWrap: 'wrap', justifyContent: 'center' }]}>
         {(['privacy', 'support'] as const).map(path => {
           const url = 'https://munjangsai-reader.vercel.app/' + path;
@@ -232,24 +264,14 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
           </Pressable>;
         })}
       </View>
-      {main && tab === 0 && testerSupported && <View style={card}>
-        <Text style={[styles.label, ink]}>{testTitle}</Text>
-        {tester && <Text selectable style={ink}>{tester.id}</Text>}
-        <Text style={note}>{checkingTester ? checking : !tester ? unavailable : tester.allowed ? enabled : testHint}</Text>
-        {button(check, refreshTester, checkingTester)}
-      </View>}
-      {reset ? <View style={card}>
-        <Text style={ink}>{ui.confirmReset}</Text>
-        <View style={styles.row}>
-          {button(ui.cancel, () => setReset(false))}
-          {button(ui.reset, () => { configure({ ...defaults, legacyReaderName: p.legacyReaderName, language: p.language }); setReset(false); })}
-        </View>
-      </View> : button(ui.resetSettings, () => setReset(true))}
     </ScrollView>
   </View>;
 }
 
 const styles = StyleSheet.create({
+  accountRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 8 },
+  accountText: { fontSize: 12, fontVariant: ['tabular-nums'], flexShrink: 1 },
+  copy: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   width: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   content: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
   card: { padding: 16, gap: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },

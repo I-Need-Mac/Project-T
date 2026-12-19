@@ -224,7 +224,7 @@ async function saveBrowser(url: string, asset: Asset, key: string, progress: (by
 }
 
 export type Proof = { platform: string; transactionId?: string | null; purchaseToken?: string | null };
-type DownloadProof = Proof | { platform: 'ios'; appTransaction: string } | { testCode: string };
+type DownloadProof = Proof | { platform: string; installationSecret: string } | { testCode: string };
 async function install(id: string, proof: DownloadProof | undefined, update: (state: Partial<DownloadState>) => void) {
   const card = cards.get(id);
   const demo = !proof;

@@ -1,3 +1,4 @@
+import { publishedStories } from '../lib/published.js';
 import { testers, editTester, testerId } from '../lib/testers.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
 import editorVersions from '../lib/editor-versions.json' with {type:'json'};
@@ -51,6 +52,7 @@ export default async function handler(req,res) {
     const dashboard=db=>({...readStore(db,day,true),testers:testers(db),links:links(db),metrics:summary(db,day,days,now)});
     if(req.method==='GET' && ['admin','catalog','rankings','author'].includes(action)) {
       const {data}=await run(db=>({data:admin?dashboard(db):readStore(db,day)}));
+      if(action==='catalog') data.stories=await publishedStories(data.stories);
       if(!admin) res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=30');
       if(action==='author'){
         const author=data.authors.find(a=>a.slug===query.get('id'));

@@ -56,11 +56,11 @@ export default function Shelf() {
     <ScrollView key={tab + (search || '')} keyboardShouldPersistTaps="handled" contentContainerStyle={[...page, { paddingBottom: 32 }]}>
       {issue ? <Text accessibilityRole="alert" style={s.error}>{issue}</Text> : null}
       {!ready ? <Text style={s.caption}>{copy.loading}</Text> : !ids.length ? <View style={s.empty}>
-        <Text style={s.emptyTitle}>{!bookIds.length ? copy.loadFailed : tab === 'mine' ? copy.emptyLibrary : copy.allOwned}</Text>
-        {!!bookIds.length && <Pressable accessibilityRole="button" onPress={() => setSelected(tab === 'mine' ? 'shop' : 'mine')} style={s.browse}>
-          <Text style={{ color: theme.page, fontWeight: '600' }}>{tab === 'mine' ? copy.browse : copy.readMine}</Text>
+        <Text style={s.emptyTitle}>{sections.shop.length ? copy.emptyLibrary : copy.loadFailed}</Text>
+        {!!sections.shop.length && <Pressable accessibilityRole="button" onPress={() => setSelected('shop')} style={s.browse}>
+          <Text style={{ color: theme.page, fontWeight: '600' }}>{copy.browse}</Text>
         </Pressable>}
-      </View> : tab === 'shop' ? <Storefront key={prefs.language} ids={ids} focusSearch={!!search} open={open} disabled={testReader && busy} /> :
+      </View> : tab === 'shop' ? <Storefront key={prefs.language} ids={ids} owned={owned} focusSearch={!!search} open={open} disabled={testReader && busy} /> :
       <View style={layout.columns && s.grid}>
       {ids.map(id => {
         const title = titles[id], progress = shelf[id];

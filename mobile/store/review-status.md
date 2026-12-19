@@ -109,3 +109,18 @@ Play Console 대시보드에서 앱 설정 11개 중 8개 완료를 확인했다
 - [iOS 1.0.1 (5) IPA](../dist/testflight/build-5/app.ipa) SHA-256은 `fb1f6c5046f5ed993360d96537ef7d3e0f980489915a1dedff4ce4db438fa635`이다. 모바일 린트, 타입 검사, 자동 테스트 91개와 웹 테스트 32개, 한국어·일본어 스토어 자료 검사를 통과했다.
 - 한국 App Store와 Google Play 상품 페이지에서 문장사이 제목과 HTTP 200 응답을 확인했다. 실제 기기에서 설치와 결제는 재검증하지 않았다.
 - 12:02경 iOS 빌드 5의 VALID 상태를 확인하고 [App Store Connect](https://appstoreconnect.apple.com/apps/6847048825/distribution/ios/version/inflight)에 제출했다. 제출 ID `56b336b6-81bf-4192-ab3f-7875f82e2775`, 상태 WAITING_FOR_REVIEW, 출시 방식 AFTER_APPROVAL. 이전 심사의 미리보기 영상은 이번 제출에 첨부하지 않았다.
+
+## 2026-12-18 1.0.1 업데이트
+
+- 운영 사이트 munjangsai-reader.vercel.app에 운영실의 테스터 관리와 해시 조회 API를 배포했다. Vercel 배포 ID는 dpl_HMs54cg2KG3Q9KGqUzmyAwsroNPo다. 임시 ID의 등록과 해제, 공개 목록에서 테스터 목록 제외를 확인했다.
+- Supabase story-download 버전 7을 배포했다. 기존 결제 준비 응답은 iOS와 Android 모두 true이며, 잘못된 AppTransaction은 HTTP 403으로 거절됐다. Apple 샌드박스가 활성화되어 있다. 실제 iPhone에서 Apple 서명으로 등록 및 해제하는 흐름은 아직 검증하지 않았다.
+- [Android 1.0.1 (4)](../dist/android-4/Munjangsai-1.0.1-4.aab) SHA-256은 c8c339b1f43519adaa8301fa5956b8577206746ab836b5cff49343a1338570c3이다. 업로드 인증서 일치, bundletool, 서명, 64비트 ELF 정렬 검사를 통과했다. [Google Play 게시 개요](https://play.google.com/console/u/0/developers/8525622207199624839/app/4974724561338460802/publishing)에서 기존 대상 국가 100% 전체 출시 1건을 전송했다. 관리형 게시가 꺼져 있으며 전송 직후 자동 사전 검사 중이었다. Apple 테스트 ID 기능은 iOS 전용이다.
+- [iOS 1.0.1 (6)](../dist/testflight/build-6/app.ipa) SHA-256은 62c44ad36946c272d312741510ddc4934bf91e44d63187ea305ad955e9e1c1d8이다. 서명과 버전, 식별자, JS 번들을 확인했다. Apple 업로드 ID는 4820e0f6-da0f-49f1-a10a-7a970e61ecfd다. 기존 빌드 5 심사를 개발자가 철회했고 15시 37분에 DEVELOPER_REJECTED 상태를 확인했다.
+- 16시 00분에 빌드 6이 VALID로 바뀌어 [App Store Connect](https://appstoreconnect.apple.com/apps/6847048825/distribution/ios/version/inflight)에 재제출했다. 제출 ID는 f78763da-3940-4c10-b096-14dace892356이며 연결된 빌드 6, WAITING_FOR_REVIEW, AFTER_APPROVAL을 확인했다. [TestFlight](https://appstoreconnect.apple.com/apps/6847048825/testflight/ios) 기존 내부 그룹에서 IN_BETA_TESTING을 확인했다. 외부 그룹에는 제출하지 않았다.
+- 16시 01분 Google Play 게시 개요에서 자동 검사 이후 4 (1.0.1) 전체 출시가 검토 중임을 확인했다. 두 스토어의 최종 승인과 공개 반영은 아직 확인되지 않았다.
+
+## 2026-12-19 1.0.2 업데이트
+
+- 운영 사이트에 계정번호 등록과 해제 기능을 배포했다. Vercel 배포 ID는 dpl_XuaKubMME8RKqaV5CjyKQLUnTBX6이다. 운영 story-download에서 임시 번호를 등록하고 iOS와 Android의 세 작품 다운로드를 확인했다. 번호나 해시만 보낸 요청, 다른 설치 키, 해제 후 요청은 거절됐다. 임시 등록은 삭제했다. 실기기 클립보드 동작은 미확인이다.
+- [Android 1.0.2 (5)](../dist/android-5/Munjangsai-1.0.2-5.aab) SHA-256은 b4bfebf296dbf1b8aa7d15d52c9bae88fbd53634bd4ab4bb34fd29a4e6603fa0이다. Google Play 기존 국가 100% 출시를 제출하고 검토 중인 변경사항에서 확인했다. 관리형 게시는 꺼져 있다.
+- [iOS 1.0.2 (7)](../dist/testflight/build-7/app.ipa) SHA-256은 7d5510de958ae6ad04414aae842f74cfcd9851e28c2768bfc7eab05885849894이다. TestFlight 기존 내부 그룹에서 IN_BETA_TESTING을 확인했다. App Store 제출 ID는 24deaaa1-5ad3-4721-9d61-947bb1b0df30이며 빌드 7, WAITING_FOR_REVIEW, AFTER_APPROVAL을 확인했다. 두 스토어 모두 최종 공개 전이다.

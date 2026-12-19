@@ -175,7 +175,7 @@ function renderTesters(rows){
     el('testerList').replaceChildren(node('p','등록된 테스터가 없습니다.','hint'));
     return;
   }
-  table('testerList',[['별칭','테스트 ID','등록일','권한'],...rows.map(r=>[r.label||'—',r.id,time(r.created),''])]);
+  table('testerList',[['별칭','계정번호','등록일','권한'],...rows.map(r=>[r.label||'—',r.id,time(r.created),''])]);
   rows.forEach(({id},i)=>{
     const remove=node('button','해제');
     remove.onclick=()=>{
@@ -187,8 +187,8 @@ function renderTesters(rows){
 el('testerForm').onsubmit=e=>{
   e.preventDefault();
   const id=el('testerId').value.trim().toUpperCase();
-  if(!/^[PS](-[A-F0-9]{4}){5}$/.test(id)){
-    statusText.textContent='앱에 표시된 테스트 ID를 그대로 붙여넣어 주세요.';
+  if(!/^\d{20}$/.test(id.replace(/[ -]/g,'')) && !/^[PS](-[A-F0-9]{4}){5}$/.test(id)){
+    statusText.textContent='설정에서 복사한 계정번호 20자리를 입력하세요.';
     return;
   }
   request({op:'testerAdd',id,label:el('testerLabel').value.trim()});

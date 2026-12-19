@@ -65,12 +65,12 @@
 <button class="button">저장하기</button> <a id="view" hidden>작가 페이지 보기 ↗</a></form>
 </section>
 <section id="testers" hidden>
-<form id="testerForm" class="panel editor"><h2>iOS 테스터 등록</h2>
-<p class="hint">서재 설정에서 테스트 ID를 길게 눌러 복사하세요. P는 App Store, S는 샌드박스용으로 서로 별개입니다.</p>
-<label>테스트 ID<input id="testerId" placeholder="P-1234-5678-9ABC-DEF0-1234" required maxlength="32" autocomplete="off"></label>
+<form id="testerForm" class="panel editor"><h2>테스터 등록</h2>
+<p class="hint">iPhone 또는 Android 앱의 설정 맨 아래에서 계정번호를 복사해 등록하세요. 앱을 삭제하고 다시 설치하면 새 번호를 등록해야 합니다.</p>
+<label>계정번호<input id="testerId" placeholder="1234-5678-9012-3456-7890" required maxlength="32" autocomplete="off"></label>
 <label>별칭 (선택)<input id="testerLabel" maxlength="50" autocomplete="off"></label>
 <button class="button">전체 작품 허용</button></form>
-<div class="panel"><h2>허용한 테스터</h2><p class="hint">앱을 다시 열거나 설정에서 권한을 확인하면 변경 사항이 반영됩니다. 해제해도 구매 내역과 진행 기록은 유지됩니다.</p>
+<div class="panel"><h2>허용한 테스터</h2><p class="hint">앱을 다시 열거나 설정에서 ‘권한 확인’을 누르면 변경 사항이 반영됩니다. 해제해도 구매 내역과 진행 기록은 유지됩니다.</p>
 <div class="scroll" id="testerList"></div></div></section>
 <section id="artworkKeys" hidden>
 <form id="artworkKeyForm" class="panel editor"><h2>작성자 키 발급</h2>

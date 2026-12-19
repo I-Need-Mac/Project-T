@@ -3,7 +3,7 @@ import type { Listing } from './access';
 
 export function splitShelf(ids: string[], owned: string[]) {
   const purchases = new Set(owned);
-  return { mine: ids.filter(id => purchases.has(id)), shop: ids.filter(id => !purchases.has(id)) };
+  return { mine: ids.filter(id => purchases.has(id)), shop: ids };
 }
 
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');

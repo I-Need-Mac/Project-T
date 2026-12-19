@@ -3,7 +3,7 @@ import type { StoryLanguage } from './locale';
 const ko = {
   back: '뒤로 가기', menu: '메뉴로 돌아가기', done: '완료', close: '닫기', cancel: '취소',
   sample: '딱. 새소리가 뚝 끊겼다. 커튼 자락도 그대로 멈춰 있다.',
-  privacy: '개인정보처리방침', support: '고객지원',
+  appVersion: '앱 버전', privacy: '개인정보처리방침', support: '고객센터',
   language: '언어', languageHint: '번역이 없는 작품은 한국어로 표시돼요.',
   tabs: ['화면', '읽기', '사운드'], textPreview: '본문 미리보기', replay: '다시 보기',
   background: '배경색', paper: ['백색', '미색', '세피아', '숲', '밤'], glyph: '가',
@@ -38,7 +38,7 @@ export const settingsCopy: Record<StoryLanguage, typeof ko> = {
   ja: {
     back: '戻る', menu: 'メニューに戻る', done: '完了', close: '閉じる', cancel: 'キャンセル',
     sample: 'カチッ。鳥の声がぷつりと途絶えた。カーテンの裾も、揺れかけたまま動かない。',
-    privacy: 'プライバシーポリシー', support: 'お問い合わせ',
+    appVersion: 'アプリバージョン', privacy: 'プライバシーポリシー', support: 'お問い合わせ',
     language: '言語', languageHint: '翻訳のない作品は韓国語で表示されます。',
     tabs: ['画面', '読書', 'サウンド'], textPreview: '本文のプレビュー', replay: 'もう一度',
     background: '背景色', paper: ['白', '生成り', 'セピア', '森', '夜'], glyph: 'あ',
@@ -70,7 +70,7 @@ export const settingsCopy: Record<StoryLanguage, typeof ko> = {
   en: {
     back: 'Back', menu: 'Back to menu', done: 'Done', close: 'Close', cancel: 'Cancel',
     sample: 'Click. The birds fell silent. Even the hem of the curtain hung still.',
-    privacy: 'Privacy policy', support: 'Support',
+    appVersion: 'App version', privacy: 'Privacy policy', support: 'Support',
     language: 'Language', languageHint: 'Stories without a translation are shown in Korean.',
     tabs: ['Display', 'Reading', 'Sound'], textPreview: 'Text preview', replay: 'Replay',
     background: 'Page color', paper: ['White', 'Ivory', 'Sepia', 'Forest', 'Night'], glyph: 'Aa',

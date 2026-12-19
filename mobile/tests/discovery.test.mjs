@@ -12,13 +12,13 @@ const catalog = { a: { genre: 'SF' }, b: { genre: '미스터리' }, c: { genre: 
 const ids = Object.keys(titles);
 const search = (query, genre = '') => discover(ids, titles, catalog, query, genre);
 
-test('a purchase moves the story out of the store and preserves global ranks', () => {
+test('purchases appear in the library and remain discoverable in the store', () => {
   const { mine, shop } = splitShelf(ids, ['b', 'unknown']);
   assert.deepEqual(mine, ['b']);
-  assert.deepEqual(shop, ['a', 'c', 'd']);
-  assert.deepEqual(discover(shop, titles, catalog, '', '').ranked, ['d', 'a']);
+  assert.deepEqual(shop, ids);
+  assert.deepEqual(discover(shop, titles, catalog, '', '').ranked, ['b', 'd', 'a']);
   assert.equal(titles.a.rank, 3);
-  assert.deepEqual(splitShelf(ids, ids).shop, []);
+  assert.deepEqual(splitShelf(ids, ids).shop, ids);
   assert.deepEqual(splitShelf(ids, []).mine, []);
 });
 

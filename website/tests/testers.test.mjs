@@ -30,3 +30,14 @@ test('public requests cannot register testers or use a displayed ID as lookup pr
     assert.equal(res.code,expected);
   }
 });
+
+test('20-digit account numbers preserve leading zeroes and accept pasted digits',()=>{
+  const db=open(':memory:');
+  const id='0001-0023-0004-0056-0789';
+  assert.equal(editTester(db,{op:'testerAdd',id:id.replaceAll('-','')},42),200);
+  assert.equal(testers(db)[0].id,id);
+  assert.equal(editTester(db,{op:'testerAdd',id},43),409);
+  assert.equal(editTester(db,{op:'testerAdd',id:id.slice(1)},43),400);
+  assert.equal(editTester(db,{op:'testerRemove',id},44),200);
+  db.close();
+});

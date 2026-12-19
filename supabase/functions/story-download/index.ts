@@ -1,4 +1,4 @@
-import { testerKey, testerStatus } from "./tester.ts";
+import { installationKey, testerKey, testerStatus } from "./tester.ts";
 import { activePlayPurchase, appleRoute } from "./purchase-policy.ts";
 import { withMedia } from "../_shared/story-media.ts";
 import {
@@ -121,11 +121,28 @@ Deno.serve(async (request) => {
       purchaseToken,
       media,
       appTransaction,
+      installationSecret,
+      installationKey: lookupKey,
       action,
     } = await request
       .json();
-    const tester = appTransaction !== undefined;
-    if (tester) {
+    // A status request can never return story data. Downloads require the
+    // original installation secret and a fresh allowlist check.
+    if (action === "installation") {
+      if (typeof lookupKey !== "string" || !/^D[a-f0-9]{64}$/.test(lookupKey)) {
+        return reply(403);
+      }
+      return reply(200, await testerStatus(lookupKey));
+    }
+    const tester = installationSecret !== undefined ||
+      appTransaction !== undefined;
+    if (installationSecret !== undefined) {
+      const key = installationKey(installationSecret);
+      if (
+        !key || appTransaction !== undefined ||
+        !(await testerStatus(key)).allowed
+      ) return reply(403);
+    } else if (appTransaction !== undefined) {
       if (
         platform !== "ios" || !env("APPLE_ROOT_CA_BASE64") ||
         !env("APPLE_APP_ID")

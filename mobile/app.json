@@ -3,19 +3,19 @@
     "name": "문장사이",
     "slug": "project-t-reader",
     "scheme": "projectt",
-    "version": "1.0.1",
+    "version": "1.0.4",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "version": "1.0.1",
-      "buildNumber": "6",
+      "version": "1.0.4",
+      "buildNumber": "9",
       "config": { "usesNonExemptEncryption": false },
       "bundleIdentifier": "games.theblack.projectt"
     },
     "android": {
-      "versionCode": 4,
+      "versionCode": 7,
       "package": "games.theblack.projectt"
     },
     "plugins": [
@@ -30,6 +30,7 @@
         }
       ],
       "expo-iap",
+      "expo-secure-store",
       [
         "expo-audio",
         {

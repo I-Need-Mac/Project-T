@@ -1,3 +1,4 @@
+import { localAccount } from './installation';
 import { resolveTester } from './tester';
 import { metric } from './metrics';
 import { loadPrices, storeErrorCode } from './store-prices';
@@ -13,11 +14,9 @@ import { bookIds, type BookId } from './books';
 import { catalog, entitled, reconcile } from './access';
 
 type Billing = typeof import('expo-iap');
-type Tester = { id: string; allowed: boolean };
+type Tester = { id: string; allowed: boolean | null };
 type Store = {
   tester: Tester | null;
-  checkingTester: boolean;
-  refreshTester: () => void;
   priceFailed: boolean;
   canBuy: boolean;
   downloadTests: (code: string, only?: BookId) => Promise<void>;
@@ -37,38 +36,36 @@ export const market = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
 const installedTests = () => testIds.filter(id => hasInstalledPack(id));
 export const supported = !testReader && (Platform.OS === 'ios' || Platform.OS === 'android') && !!requireOptionalNativeModule('ExpoIap');
 
-export const testerSupported = supported && Platform.OS === 'ios' && !process.env.EXPO_PUBLIC_STORY_STORE_URL;
+export const testerSupported = Platform.OS === 'ios' || Platform.OS === 'android';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [canBuy, setCanBuy] = useState(false);
   const [tester, setTester] = useState<Tester | null>(null);
   const [checkingTester, setCheckingTester] = useState(testerSupported);
   const testerToken = useRef<string | null>(null);
-  const refreshTester = useRef(() => {});
   useEffect(() => {
     if (!testerSupported) return;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const api: Billing = require('expo-iap');
     let generation = 0;
     const check = async () => {
       const current = ++generation;
       setCheckingTester(true);
       try {
-        // Never request an interactive App Store refresh.
-        const evidence = await api.verifyAppOwnership({});
-        const { status, token } = await resolveTester(evidence, checkTester);
+        const account = await localAccount();
         if (current !== generation) return;
-        testerToken.current = token;
-        setTester(status);
+        setTester(previous => previous?.id === account.id ? previous : { id: account.id, allowed: null });
+        const allowed = !testReader && !process.env.EXPO_PUBLIC_STORY_STORE_URL &&
+          await resolveTester(account, checkTester);
+        if (current !== generation) return;
+        testerToken.current = allowed ? account.secret : null;
+        setTester({ id: account.id, allowed });
       } catch {
         if (current !== generation) return;
         testerToken.current = null;
-        setTester(null);
+        setTester(previous => previous && { id: previous.id, allowed: null });
       } finally {
         if (current === generation) setCheckingTester(false);
       }
     };
-    refreshTester.current = check;
     void check();
     const listener = AppState.addEventListener('change', state => {
       if (state === 'active') void check();
@@ -80,7 +77,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const proofs = useRef(new Map<string, Proof>());
   const retry = useCallback((id: string) => {
     const token = testerToken.current;
-    const proof = proofs.current.get(id) ?? (token ? { platform: 'ios' as const, appTransaction: token } : null);
+    const proof = proofs.current.get(id) ?? (token ? { platform: Platform.OS, installationSecret: token } : null);
     if (!proof || !needsPack(id)) return;
     void installStory(id, proof).catch(error => {
       if (__DEV__) console.warn('Story download failed', id, error);
@@ -242,7 +239,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       void api.endConnection().catch(() => {});
     };
   }, [retry]);
-  return <Context.Provider value={{ tester, checkingTester, refreshTester: () => refreshTester.current(),
+  return <Context.Provider value={{ tester,
     priceFailed, canBuy, downloadTests, retry, owned, awaiting, prices, busy: busy || checkingTester, message,
     buy: id => { if (canBuy && prices[id] && !busy && !checkingTester && !owned.includes(id) && !awaiting.includes(id)) actions.current.buy(id); }, restore: () => actions.current.restore(), refresh: () => actions.current.refresh() }}>
     {children}
