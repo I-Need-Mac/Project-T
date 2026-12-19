@@ -366,5 +366,32 @@
     "Story_0406": "thelab_story_0406.jpg",
     "Story_0425": "thelab_story_0425.jpg",
     "Story_0521": "thelab_story_0521.jpg"
-  }
+  },
+  "secretChoices": [
+    "Choice_Story_01541",
+    "Choice_Story_02231",
+    "Choice_Story_02251",
+    "Choice_Story_02301",
+    "Choice_Story_02311",
+    "Choice_Story_02021",
+    "Choice_Story_02141",
+    "Choice_Story_02161",
+    "Choice_Story_02171",
+    "Choice_Story_02331",
+    "Choice_Story_02361",
+    "Choice_Story_03251",
+    "Choice_Story_03261",
+    "Choice_Story_04012",
+    "Choice_Story_04161",
+    "Choice_Story_04162",
+    "Choice_Story_04561",
+    "Choice_Story_04621",
+    "Choice_Story_04631",
+    "Choice_Story_05081",
+    "Choice_Story_05091",
+    "Choice_Story_05501",
+    "Choice_Story_02061",
+    "Choice_Story_02062",
+    "Choice_Story_02351"
+  ]
 }

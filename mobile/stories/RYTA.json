@@ -263,5 +263,27 @@
     "Story_2602": "ryta_story_2602.jpg",
     "Story_2500": "ryta_story_2500.jpg",
     "Story_2771": "ryta_story_2771.jpg"
-  }
+  },
+  "secretChoices": [
+    "Choice_Story_00702",
+    "Choice_Story_07032",
+    "Choice_Story_03561",
+    "Choice_Story_04061",
+    "Choice_Story_05301",
+    "Choice_Story_07381",
+    "Choice_Story_10392",
+    "Choice_Story_11691",
+    "Choice_Story_11692",
+    "Choice_Story_11693",
+    "Choice_Story_11971",
+    "Choice_Story_12011",
+    "Choice_Story_15911",
+    "Choice_Story_16091",
+    "Choice_Story_20201",
+    "Choice_Story_25251",
+    "Choice_Story_27201",
+    "Choice_Story_27221",
+    "Choice_Story_27801",
+    "Choice_Story_28521"
+  ]
 }

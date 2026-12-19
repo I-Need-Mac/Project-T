@@ -8,6 +8,8 @@ export type Inventory = Record<string, number>;
 export type Rule = [string, 'More' | 'Less' | 'Equal', string];
 export type Choice = {
   important?: boolean;
+  // Hides the item preview under the choice; the arrival notice still shows what changed.
+  secret?: boolean;
   id: string;
   text: string;
   kind: 'Normal' | 'Hidden' | 'Dimmed';
@@ -175,6 +177,7 @@ function outcomes(book: Book, run: Run, choice: Choice) {
 
 // Preview only changes shared by all possible rolls, without consuming randomness.
 export function choiceChanges(book: Book, run: Run, choice: Choice) {
+  if (choice.secret) return [];
   const results = outcomes(book, run, choice);
   const first = book.scenes[results[0]?.[0]]?.changes;
   if (!first?.length) return [];

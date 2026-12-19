@@ -42,6 +42,8 @@ import { parseSet, inputValue, validId, variableId,                             
 
 
 
+
+
 // The history already contains the scene and reaction. Store just one inventory snapshot.
 
 
@@ -175,6 +177,7 @@ function outcomes(book      , run     , choice        ) {
 
 // Preview only changes shared by all possible rolls, without consuming randomness.
 export function choiceChanges(book      , run     , choice        ) {
+  if (choice.secret) return [];
   const results = outcomes(book, run, choice);
   const first = book.scenes[results[0]?.[0]]?.changes;
   if (!first?.length) return [];

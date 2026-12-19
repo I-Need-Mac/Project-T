@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { start, choose, options, restore } from '../src/story/engine.ts';
+import { start, choose, options, restore, choiceChanges, acquisitionNotices } from '../src/story/engine.ts';
 
 for (const name of ['RYTA', 'theLAB']) {
   const book = JSON.parse(readFileSync(new URL('../src/data/' + name + '.json', import.meta.url)));
@@ -42,3 +42,14 @@ for (const name of ['RYTA', 'theLAB']) {
     assert.equal(restore(book, { ...initial, run: { ...initial.run, node: 'no-such-scene' } }), null);
   });
 }
+
+test('secret choices hide the item preview but still announce it on arrival', () => {
+  const book = JSON.parse(readFileSync(new URL('../src/data/theLAB.json', import.meta.url)));
+  const choice = book.scenes.Story_0202.choices.find(c => c.text === '좀 더 찾아본다');
+  assert.equal(choice.secret, true);
+  const progress = { important: null, endings: [], run: { node: 'Story_0202', inventory: {}, turns: 0, history: [] } };
+  assert.deepEqual(choiceChanges(book, progress.run, choice), []);
+  assert.deepEqual(choiceChanges(book, progress.run, { ...choice, secret: false }).map(c => c.id), ['Item_glasses']);
+  const next = choose(book, progress, choice.id, 0);
+  assert.deepEqual(acquisitionNotices(book, progress.run, next.run).map(c => c.id), ['Item_glasses']);
+});

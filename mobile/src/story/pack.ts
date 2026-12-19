@@ -134,6 +134,7 @@ export function validatePack(value: unknown, preview = false): Pack {
     const ids = new Set<string>();
     for (const c of scene.choices) {
       check(c.important === undefined || typeof c.important === 'boolean', id + ' important');
+      check(c.secret === undefined || typeof c.secret === 'boolean', id + ' secret');
       check(text(c.id) && !ids.has(c.id) && text(c.text) && ['Normal','Hidden','Dimmed'].includes(c.kind)
         && (c.kind === 'Normal' || c.gate) && Array.isArray(c.results) && c.results.length === 4, id);
       ids.add(c.id);

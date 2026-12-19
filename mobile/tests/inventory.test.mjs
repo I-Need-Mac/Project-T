@@ -82,7 +82,8 @@ test('purchase and exchange previews match the committed costs and gains', () =>
   ]) {
     const book = load(id);
     const run = { node, inventory, turns: 5, history: [] };
-    const choice = book.scenes[node].choices[0];
+    // Compare against the raw preview even when the story hides it from the reader.
+    const choice = { ...book.scenes[node].choices[0], secret: false };
     const changes = choiceChanges(book, run, choice);
     assert.deepEqual(changes.map(c => [c.id, c.delta]), expected);
     const next = choose(book, { run, endings: [] }, choice.id, 0).run;

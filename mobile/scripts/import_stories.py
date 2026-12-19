@@ -159,6 +159,14 @@ def export_book(book):
     for node in config.get("importantScenes", []):
         for choice in scenes[node]["choices"]:
             choice["important"] = True
+    secrets = set(config.get("secretChoices", []))
+    for scene in scenes.values():
+        for choice in scene["choices"]:
+            if choice["id"] in secrets:
+                choice["secret"] = True
+                secrets.discard(choice["id"])
+    if secrets:
+        raise ValueError(f"{book}: unknown secretChoices {sorted(secrets)}")
     payload = dict(scenes=scenes, endings=endings, items=items)
     if config.get("inheritMusic"):
         payload["inheritMusic"] = config["inheritMusic"]
