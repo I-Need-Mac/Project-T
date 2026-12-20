@@ -44,3 +44,22 @@ test('cohorts use exact dates, suppress partial days, deduplicate repeated opens
   assert.equal(analyze(db,40,30).previous,null);
   db.close();
 });
+
+test('paid conversion matches same work, orders events and separates daily from period buyers',()=>{
+  const db=open(':memory:');
+  const send=(visitor,kind,item,day,at)=>capture(db,{visitor,day,device:'app-ios',country:'KR'},kind,item,'app',day*86400000+at);
+  send('one','sampleEnd','a',39,1);
+  send('one','purchase','a',40,1);
+  send('one','sampleEnd','b',40,2);
+  send('one','purchase','b',40,3);
+  send('two','purchase','b',40,1);
+  send('two','sampleEnd','b',40,2);
+  send('three','sampleEnd','a',39,1);
+  send('three','purchase','b',40,1);
+  const paid=analyze(db,40,7).current.paid;
+  assert.deepEqual([paid.finished,paid.converted],[3,1]);
+  assert.deepEqual(paid.daily.slice(-2),[{day:39,finished:2,converted:0},{day:40,finished:2,converted:1}]);
+  assert.deepEqual(paid.works.map(w=>[w.item,w.finished,w.converted]),[['a',2,1],['b',2,1]]);
+  assert.equal(analyze(db,40,1,{story:'a'}).current.paid.finished,0);
+  db.close();
+});

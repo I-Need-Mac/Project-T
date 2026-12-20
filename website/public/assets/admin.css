@@ -131,3 +131,17 @@ body:has(.editorGuide[open]) #draftHead{position:static}
 #retention .heat4 {background:#24634f;color:white}
 #retention {max-height:420px}
 #retention th {position:sticky;top:0}
+
+.paid-grid{display:grid;grid-template-columns:minmax(265px,1fr) minmax(0,2fr);gap:16px;margin-top:22px}
+.paid-summary{text-align:center}
+#paidRing svg{width:164px;display:block;margin:auto}
+#paidBase{font-weight:650;margin:14px 0 3px}
+#paidDelta{margin:0}
+#paidChart{overflow-x:auto}
+#paidChart svg{display:block;min-width:100%;max-height:270px}
+.paid-key{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:.85rem;margin:12px 0 18px}
+.paid-key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:#b7ccc0;margin-right:6px}
+.paid-key span:nth-child(2):before{background:#227366}
+.paid-key span:last-child:before{background:#973f3d;border-radius:50%}
+#paidWorks progress{width:clamp(70px,11vw,156px);margin-right:14px;accent-color:#227366}
+@media(max-width:850px){.paid-grid{grid-template-columns:1fr;gap:0}}

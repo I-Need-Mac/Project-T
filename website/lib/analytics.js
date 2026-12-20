@@ -2,6 +2,43 @@
 const stages = ['preview', 'buy', 'purchase', 'full', 'ending'];
 const offsets = [1, 3, 7, 14];
 
+// A purchase qualifies only after the same identity reached that story's paywall.
+// Daily rows use the same calendar day. Period totals also include later days.
+function paidConversion(rows, start, end, story) {
+  const finishes = new Map();
+  const converted = new Set();
+  const finished = new Set();
+  const byStory = new Map();
+  const daily = Array.from({length:end-start+1}, (_, i) => ({
+    day:start+i, finished:new Set(), converted:new Set(),
+  }));
+  for (const {day, visitor, item, kind, first} of rows) {
+    if (day < start || day > end || (story && item !== story)) continue;
+    if (kind !== 'sampleEnd' && kind !== 'purchase') continue;
+    const key = visitor + ':' + item;
+    const point = daily[day-start];
+    if (kind === 'sampleEnd') {
+      if (!byStory.has(item)) byStory.set(item, {item, finished:new Set(), converted:new Set()});
+      finishes.set(key, {day, first});
+      byStory.get(item).finished.add(visitor);
+      finished.add(visitor);
+      point.finished.add(visitor);
+    } else {
+      const finish = finishes.get(key);
+      if (!finish || finish.first > first) continue;
+      converted.add(visitor);
+      byStory.get(item).converted.add(visitor);
+      if (finish.day === day) point.converted.add(visitor);
+    }
+  }
+  const counts = row => ({...row, finished:row.finished.size, converted:row.converted.size});
+  return {
+    ...counts({finished,converted}),
+    works:[...byStory.values()].map(counts),
+    daily:daily.map(counts),
+  };
+}
+
 function period(rows, start, end, story) {
   const active = new Set();
   const readers = new Set();
@@ -35,6 +72,7 @@ function period(rows, start, end, story) {
     reached[step].add(visitor);
   }
   return {
+    paid: paidConversion(rows,start,end,story),
     active: active.size, readers: readers.size, buyers: buyers.size,
     funnel: reached.map(set => set.size),
     daily: daily.map(p => ({day:p.day, active:p.active.size, readers:p.readers.size, buyers:p.buyers.size})),
@@ -46,7 +84,7 @@ export function analyze(db, day, days, { platform='', story='', identity='' } = 
   const rows = db.prepare(`select visitor,day,kind,item,first,device from events
     where day between ? and ? and device in ('app-ios','app-android')
       and (?='' or device=?) and (?='' or (visitor like 'id:%')=?)
-    order by first, case kind when 'preview' then 1 when 'buy' then 2 when 'purchase' then 3
+    order by first, case kind when 'sampleEnd' then 0 when 'preview' then 1 when 'buy' then 2 when 'purchase' then 3
       when 'full' then 4 when 'ending' then 5 else 6 end`)
     .all(day-29,day,platform,platform,identity,identity==='account'?1:0);
   const current = period(rows,start,day,story);

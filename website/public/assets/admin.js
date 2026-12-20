@@ -129,6 +129,73 @@ function updateShare(){
   share.textContent=url.href;
 }
 const segmentKeys=['platform','work','identity'];
+function svgElement(tag, attributes, text){
+  const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+  if(text!==undefined) element.textContent=text;
+  return element;
+}
+function renderPaid(paid,previous,selected){
+  const {finished,converted,daily}=paid;
+  const ring=svgElement('svg',{viewBox:'0 0 176 176',role:'img','aria-label':'유료 전환율 '+ratio(converted,finished)});
+  const circle={cx:88,cy:88,r:76,fill:'none','stroke-width':12};
+  ring.append(svgElement('circle',{...circle,stroke:'#ede6d9'}));
+  if(converted) ring.append(svgElement('circle',{...circle,stroke:'#227366',pathLength:100,
+    'stroke-dasharray':(converted/finished*100)+' 100',transform:'rotate(-90 88 88)'}));
+  ring.append(svgElement('text',{x:88,y:99,'text-anchor':'middle','font-size':32,'font-weight':650,fill:'currentColor'},ratio(converted,finished)));
+  el('paidRing').replaceChildren(ring);
+  el('paidBase').textContent='완독 '+fmt(finished)+'명 중 구매 '+fmt(converted)+'명';
+  const diff=finished && previous?.finished ? 100*(converted/finished-previous.converted/previous.finished) : null;
+  el('paidDelta').textContent=diff===null?'직전 기간 비교 자료 없음':'직전 기간 대비 '+(diff>0?'+':'')+diff.toFixed(1)+'%p';
+  const max=Math.max(1,...daily.map(row=>row.finished));
+  const step=Math.max(44,520/daily.length);
+  const width=step*daily.length+84;
+  const chart=svgElement('svg',{viewBox:'0 0 '+width+' 216',width,role:'img','aria-label':'일별 완독자 수, 당일 구매자 수와 전환율'});
+  const text=(x,y,label,anchor='middle')=>svgElement('text',{x,y,'font-size':12,'text-anchor':anchor,fill:'#665f56'},label);
+  for(const tick of [0,.5,1]){
+    const y=176-tick*146;
+    chart.append(svgElement('line',{x1:36,y1:y,x2:width-48,y2:y,stroke:'#e5dfd3'}));
+    if(Number.isInteger(max*tick)) chart.append(text(31,y+4,fmt(max*tick),'end'));
+    chart.append(text(width-42,y+4,100*tick+'%','start'));
+  }
+  let last;
+  daily.forEach((row,i)=>{
+    const x=36+(i+.5)*step;
+    const group=svgElement('g',{});
+    group.append(svgElement('title',{},date(row.day)+' · 완독 '+row.finished+'명 · 당일 구매 '+row.converted+'명 · '+ratio(row.converted,row.finished)));
+    for(const [value,offset,fill] of [[row.finished,-13,'#b7ccc0'],[row.converted,1,'#227366']]){
+      const height=value/max*146;
+      group.append(svgElement('rect',{x:x+offset,y:176-height,width:12,height,rx:2,fill}));
+    }
+    if(row.finished){
+      const y=176-row.converted/row.finished*146;
+      if(last) group.append(svgElement('line',{x1:last.x,y1:last.y,x2:x,y2:y,stroke:'#973f3d','stroke-width':2}));
+      group.append(svgElement('circle',{cx:x,cy:y,r:4,fill:'#973f3d',stroke:'#fffdf7','stroke-width':1}));
+      last={x,y};
+    }else last=null;
+    group.append(text(x,200,date(row.day).slice(5).replace('-','/')));
+    chart.append(group);
+  });
+  if(!finished) chart.append(text(width/2,93,'이 기간에 미리보기 완독 기록이 없습니다.'));
+  el('paidChart').replaceChildren(chart);
+  el('paidChart').scrollLeft=el('paidChart').scrollWidth;
+  table('paidDays',[['날짜','완독자','당일 구매자','당일 전환율'],...daily.map(r=>[date(r.day),r.finished,r.converted,ratio(r.converted,r.finished)])]);
+  const works=data.stories.filter(s=>!selected||selected===s.id).map(s=>{
+    const row=paid.works.find(r=>r.item===s.id);
+    return {name:s.title.name,finished:row?.finished??0,converted:row?.converted??0};
+  });
+  table('paidWorks',[['작품','완독자','완독 후 구매자','미구매자','유료 전환율'],
+    ...works.map(r=>[r.name,r.finished,r.converted,r.finished-r.converted,ratio(r.converted,r.finished)])]);
+  [...el('paidWorks').querySelectorAll('tr')].slice(1).forEach((tr,i)=>{
+    const r=works[i];
+    const bar=node('progress');
+    bar.max=r.finished||1;
+    bar.value=r.converted;
+    bar.setAttribute('aria-label',r.name+' 유료 전환율');
+    tr.cells[4].prepend(bar);
+  });
+}
+
 function renderAnalysis(){
   const report=data.analytics;
   if(!report) return;
@@ -137,6 +204,7 @@ function renderAnalysis(){
   const selected=work.value;
   work.replaceChildren(new Option('전체 작품',''),...data.stories.map(s=>new Option(s.title.name,s.id)));
   work.value=selected;
+  if(current.paid) renderPaid(current.paid,previous?.paid,selected);
   stats('appStats',[['활성 사용자',current.active],['독자',current.readers],['구매자',current.buyers],
     ['활성 → 구매',ratio(current.buyers,current.active)]]);
   const values=['active','readers','buyers'];
@@ -331,7 +399,7 @@ el('exit').onclick=()=>{
 el('csv').onclick=()=>{
   const rows=[['날짜','방문','조회'],...series().map(r=>[date(r.day),r.visitors,r.views]),[]];
   rows.push(['앱 분석',...segmentKeys.map(key=>el(key).selectedOptions[0].textContent)]);
-  for(const id of ['appDaily','pathTable','retention','rolling','access','conversion','progress','readerProgress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
+  for(const id of ['paidWorks','paidDays','appDaily','pathTable','retention','rolling','access','conversion','progress','readerProgress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
   rows.push([],['항목','대상','집계'],...data.metrics.totals.map(r=>[r.kind,r.item,r.n]));
   const content=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=node('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));
