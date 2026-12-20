@@ -113,3 +113,21 @@ body:has(.editorGuide[open]) #draftHead{position:static}
 .guideBar:first-child button{border:0;color:var(--muted);padding:4px 0 4px 12px}
 .guideBar:last-child button:last-child{background:var(--accent);color:white;border-color:var(--accent)}
 @media(max-height:520px){.guideCard{width:min(480px,100% - 20px);padding:8px 14px}.guideCard h2{margin:0;font-size:1rem}.guideCard p{margin:3px 0 8px;font-size:.85rem}.guideBar button{padding:5px 12px}}
+
+#segments {justify-content:flex-start;gap:18px}
+#segments select {margin-left:6px}
+#appStats small {display:block;margin-top:9px;opacity:.8}
+#appChart {display:flex;overflow:auto;gap:5px;margin:24px 0 16px;padding-bottom:10px}
+#appChart div {flex:1;min-width:40px;display:grid;justify-items:center;gap:8px;font-size:.8rem;font-variant-numeric:tabular-nums}
+#appChart progress {writing-mode:vertical-lr;transform:rotate(180deg);height:126px;width:16px;border:0;border-radius:3px;overflow:hidden}
+#appChart progress::-webkit-progress-bar {background:var(--rule)}
+#appChart progress::-webkit-progress-value {background:var(--accent)}
+#analytics summary {cursor:pointer;font-weight:600}
+#pathTable progress {display:block;max-width:210px;min-width:110px;margin-top:7px}
+#retention .heat0 {background:#f6f3eb}
+#retention .heat1 {background:#e1ebe3}
+#retention .heat2 {background:#badac9}
+#retention .heat3 {background:#83c1a6}
+#retention .heat4 {background:#24634f;color:white}
+#retention {max-height:420px}
+#retention th {position:sticky;top:0}

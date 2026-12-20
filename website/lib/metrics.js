@@ -45,6 +45,9 @@ export function downloadSource(query) {
 
 export const pages=['home','play','authors','support','market','studio','privacy','download','app'];
 export const storyEvents=['preview','full','sampleEnd','start','complete','error','buy','purchase','ending','sampleDownload','sampleError'];
+export function analyticsVisitor(id,secret) {
+  return 'id:'+createHmac('sha256',secret).update('app-analytics:'+id).digest('hex').slice(0,32);
+}
 export function visitorInfo(req, day, address, secret, client) {
   const ua=req.headers['user-agent'] || '';
   const device=client==='ios'||client==='android' ? 'app-'+client : /android/i.test(ua)?'Android':
@@ -136,14 +139,17 @@ export function summary(db,day,days,now=Date.now(),account='') {
       max(last) last
     from reader_progress where day between ? and ? and (?='' or account=?)
     group by reader,account,story order by last desc,account,story limit 201`,from,day,account,account);
-  const downloadSources=rows(`select item source,
-      count(distinct case when kind='downloadVisit' then visitor end) visitors,
+  const downloadSources=rows(`with visits as (
+    select visitor,item,min(case when kind='downloadVisit' then first end) entered,
+      max(case when kind in ('downloadIos','downloadAndroid') then last end) outbound,
       sum(case when kind='downloadVisit' then times else 0 end) visits,
       sum(case when kind='downloadIos' then times else 0 end) ios,
       sum(case when kind='downloadAndroid' then times else 0 end) android
-    from events where day between ? and ?
-      and kind in ('downloadVisit','downloadIos','downloadAndroid')
-    group by item order by visits desc, ios+android desc, item`,from,day);
+    from events where day between ? and ? and kind in ('downloadVisit','downloadIos','downloadAndroid')
+    group by visitor,item)
+    select item source,count(entered) visitors,sum(visits) visits,sum(ios) ios,sum(android) android,
+      count(case when outbound>=entered then 1 end) moved
+    from visits group by item order by visits desc, item`,from,day);
   return {day,days,now,readerProgress:readerProgress.slice(0,200),moreReaderProgress:readerProgress.length>200,downloadSources,totals,readers,daily,conversion,access,progress,recent,visitors:visitors(days),today:visitors(1),week:visitors(7),month:visitors(30),
     active:db.prepare('select count(distinct visitor) n from events where last>=?').get(now-300000).n,
     devices:breakdown('device'),countries:breakdown('country'),sources:breakdown('source'),

@@ -1,7 +1,8 @@
+import { analyze } from '../lib/analytics.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
 import { roleFor } from '../lib/admin-auth.js';
 import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
-import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl, downloadSource, accountPattern, captureReaderProgress } from '../lib/metrics.js';
+import { analyticsVisitor, configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl, downloadSource, accountPattern, captureReaderProgress } from '../lib/metrics.js';
 
 export default async function handler(req,res) {
   const query=new URL(req.url,'https://localhost').searchParams;
@@ -53,7 +54,15 @@ export default async function handler(req,res) {
     const account=query.get('reader')||'';
     if(admin && account && !accountPattern.test(account)) return fail(400);
     if(admin && ![1,7,30].includes(days)) return fail(400);
-    const dashboard=db=>({...readStore(db,day,true),links:links(db),metrics:summary(db,day,days,now,account)});
+    const platform=query.get('platform')||'';
+    const storyFilter=query.get('work')||'';
+    const identity=query.get('identity')||'';
+    if(admin && (!['','app-ios','app-android'].includes(platform) ||
+      !['','account','network'].includes(identity) || (storyFilter && !ids.has(storyFilter)))) return fail(400);
+    const dashboard=db=>({
+      ...readStore(db,day,true), links:links(db), metrics:summary(db,day,days,now,account),
+      analytics:analyze(db,day,days,{platform,story:storyFilter,identity}),
+    });
     if(req.method==='GET' && ['admin','catalog','rankings','author'].includes(action)) {
       const {data}=await run(db=>({data:admin?dashboard(db):readStore(db,day)}));
       if(!admin) res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=30');
@@ -100,6 +109,11 @@ export default async function handler(req,res) {
     if(page?!pages.includes(input.page):!storyEvents.includes(kind)||!ids.has(story)) return fail(400);
     const source=['direct','search','social','external','internal','app'].includes(input.source)?input.source:'direct';
     const who=visitorInfo(req,day,address,secret,client);
+    if(input.analyticsId!==undefined){
+      if(!['ios','android'].includes(client) || typeof input.analyticsId!=='string' ||
+        !/^[a-f0-9]{64}$/.test(input.analyticsId) || (reader && reader.key!==input.analyticsId)) return fail(400);
+      who.visitor=analyticsVisitor(input.analyticsId,secret);
+    }
     await run(db=>{
       const read=['preview','full'].includes(kind) && record(db,day,story,address,secret);
       const write=capture(db,who,kind,page?input.page:story,source,now,percent);

@@ -111,8 +111,8 @@ test('download attribution retains separate sources and deduplicates repeat visi
  assert.ok(capture(db,who,'downloadIos',source,'',now));
  assert.ok(capture(db,who,'downloadAndroid','newsletter','',now+1000));
  assert.deepEqual(summary(db,40,1).downloadSources.map(row=>({...row})),[
-   {source:'instagram',visitors:1,visits:2,ios:1,android:0},
-   {source:'newsletter',visitors:1,visits:1,ios:0,android:1},
+   {source:'instagram',visitors:1,visits:2,ios:1,android:0,moved:1},
+   {source:'newsletter',visitors:1,visits:1,ios:0,android:1,moved:1},
  ]);
  assert.deepEqual(summary(db,41,1).downloadSources,[]);
  db.close();

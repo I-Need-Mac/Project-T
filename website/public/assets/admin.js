@@ -128,6 +128,77 @@ function updateShare(){
   share.href=url.href;
   share.textContent=url.href;
 }
+const segmentKeys=['platform','work','identity'];
+function renderAnalysis(){
+  const report=data.analytics;
+  if(!report) return;
+  const {current,previous,rolling,accounts,cohorts}=report;
+  const work=el('work');
+  const selected=work.value;
+  work.replaceChildren(new Option('전체 작품',''),...data.stories.map(s=>new Option(s.title.name,s.id)));
+  work.value=selected;
+  stats('appStats',[['활성 사용자',current.active],['독자',current.readers],['구매자',current.buyers],
+    ['활성 → 구매',ratio(current.buyers,current.active)]]);
+  const values=['active','readers','buyers'];
+  [...el('appStats').children].forEach((card,i)=>{
+    const key=values[i];
+    let delta='—';
+    if(key && previous?.[key]){
+      const change=100*(current[key]/previous[key]-1);
+      delta=(change>0?'+':'')+change.toFixed(1)+'%';
+    }else if(!key && previous?.active && current.active){
+      const change=100*(current.buyers/current.active-previous.buyers/previous.active);
+      delta=(change>0?'+':'')+change.toFixed(1)+'%p';
+    }
+    card.append(node('small','직전 기간 대비 '+delta));
+  });
+  el('coverage').textContent='설치 ID '+fmt(accounts)+'명 · 네트워크 추정 '+fmt(current.active-accounts)+'명 · 오늘 집계 진행 중';
+  table('appDaily',[['날짜','활성 사용자','독자','구매자','구매율'],
+    ...current.daily.map(d=>[date(d.day),d.active,d.readers,d.buyers,ratio(d.buyers,d.active)])]);
+  drawActivity();
+  const labels=['미리보기','구매 시도','구매 확인','본편 읽기','결말 도달'];
+  const counts=current.funnel;
+  table('pathTable',[['단계','도달 인원','직전 단계 대비','이탈 인원','누적 전환율'],
+    ...counts.map((n,i)=>[labels[i],n,i?ratio(n,counts[i-1]):'—',i?counts[i-1]-n:'—',ratio(n,counts[0])])]);
+  [...el('pathTable').querySelectorAll('tr')].slice(1).forEach((tr,i)=>{
+    const bar=node('progress');
+    bar.max=counts[0]||1;
+    bar.value=counts[i];
+    bar.setAttribute('aria-label',labels[i]+' 도달');
+    tr.cells[0].append(bar);
+  });
+  table('retention',[['첫 관측일','인원','D1','D3','D7','D14'],
+    ...cohorts.map(c=>[date(c.day),c.size,...c.returns.map(n=>n===null?'—':ratio(n,c.size)+' ('+fmt(n)+')')])]);
+  if(!cohorts.length) el('retention').append(node('p','선택 기간에 처음 관측된 사용자가 없습니다.','hint'));
+  [...el('retention').querySelectorAll('tr')].slice(1).forEach((tr,i)=>{
+    cohorts[i].returns.forEach((n,j)=>{
+      if(n!==null) tr.cells[j+2].className='heat'+Math.ceil(n/cohorts[i].size*4);
+    });
+  });
+  const [d,w,m]=rolling;
+  table('rolling',[['DAU','WAU','MAU','DAU / WAU','DAU / MAU','WAU / MAU'],[d,w,m,ratio(d,w),ratio(d,m),ratio(w,m)]]);
+}
+function drawActivity(){
+  const rows=data.analytics.current.daily;
+  const key=el('seriesMetric').value;
+  const max=Math.max(1,...rows.map(row=>row[key]));
+  const chart=el('appChart');
+  chart.replaceChildren();
+  for(const row of rows){
+    const column=node('div');
+    column.title=date(row.day)+' · '+fmt(row[key]);
+    const bar=node('progress');
+    bar.max=max;
+    bar.value=row[key];
+    bar.setAttribute('aria-label',column.title);
+    column.append(node('strong',fmt(row[key])),bar,node('small',date(row.day).slice(5).replace('-','/')));
+    chart.append(column);
+  }
+  chart.scrollLeft=chart.scrollWidth;
+}
+el('seriesMetric').onchange=drawActivity;
+for(const key of segmentKeys) el(key).onchange=()=>request();
+
 function render(){
   if(data.role==='editor'){
     el('login').hidden=true;
@@ -148,6 +219,7 @@ function render(){
     el(key).value=data.links[key];
     el(key+'State').textContent=data.links[key]?'등록됨':'출시 준비 중';
   }
+  renderAnalysis();
   updateShare();
   el('login').hidden=true;
   el('exit').hidden=el('desk').hidden=false;
@@ -191,8 +263,8 @@ function render(){
   })]);
   table('transfers',[['작품','버전','미리보기 완료','미리보기 실패','본편 요청','본편 완료','본편 실패'],...data.stories.map(s=>[s.title.name,'v'+s.version,...['sampleDownload','sampleError','start','complete','error'].map(k=>count(k,s.id))])]);
   table('downloadSources',[
-    ['출처','방문자 추정','접속 수','스토어 이동','App Store','Google Play'],
-    ...m.downloadSources.map(r=>[r.source || '출처 미지정',r.visitors,r.visits,r.ios+r.android,r.ios,r.android]),
+    ['출처','방문자 추정','접속 수','이동 방문자','이동률','스토어 이동','App Store','Google Play'],
+    ...m.downloadSources.map(r=>[r.source || '출처 미지정',r.visitors,r.visits,r.moved,ratio(r.moved,r.visitors),r.ios+r.android,r.ios,r.android]),
   ]);
   stats('traffic',[['다운로드 링크 접속',count('downloadVisit')],['스토어 이동',count('out')],['App Store 이동',count('out','ios')],['Google Play 이동',count('out','android')]]);
   table('recent',[['한국 시간','활동','대상','기기','국가'],...m.recent.map(e=>[time(e.last),names[e.kind],e.kind.startsWith('download') ? e.item || '출처 미지정' : names[e.item]||title(e.item),names[e.device]||e.device,e.country])]);
@@ -213,11 +285,13 @@ el('clearReader').onclick=()=>{
 async function request(body){
   if(working) return;
   working=true;
+  for(const key of segmentKeys) el(key).disabled=true;
   statusText.textContent=body?'처리 중…':'불러오는 중…';
   const options={headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}};
   if(body){ options.method='POST';options.body=JSON.stringify(body); }
   try {
     const params=new URLSearchParams({action:'admin',days:el('period').value});
+    for(const key of segmentKeys) if(el(key).value) params.set(key,el(key).value);
     if(readerFilter) params.set('reader',readerFilter);
     const response=await fetch('/api/store?'+params,options);
     if(!response.ok){
@@ -228,7 +302,7 @@ async function request(body){
     render();
     if(body && body.op!=='login') statusText.textContent='저장했습니다.';
   } catch { statusText.textContent='연결을 확인한 후 다시 시도해 주세요.'; }
-  finally { working=false; }
+  finally { working=false; for(const key of segmentKeys) el(key).disabled=false; }
 }
 el('login').onsubmit=e=>{e.preventDefault();if(working)return;token=el('key').value.trim();el('key').value='';request({op:'login'});};
 el('links').onsubmit=e=>{e.preventDefault();request({op:'links',revision:data.revision,ios:el('ios').value,android:el('android').value});};
@@ -256,7 +330,8 @@ el('exit').onclick=()=>{
 };
 el('csv').onclick=()=>{
   const rows=[['날짜','방문','조회'],...series().map(r=>[date(r.day),r.visitors,r.views]),[]];
-  for(const id of ['access','conversion','progress','readerProgress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
+  rows.push(['앱 분석',...segmentKeys.map(key=>el(key).selectedOptions[0].textContent)]);
+  for(const id of ['appDaily','pathTable','retention','rolling','access','conversion','progress','readerProgress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
   rows.push([],['항목','대상','집계'],...data.metrics.totals.map(r=>[r.kind,r.item,r.n]));
   const content=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=node('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));
@@ -264,6 +339,6 @@ el('csv').onclick=()=>{
 };
 
 setInterval(()=>{
-  if(!data || !token || working || dirty || document.hidden || !['works','overview','logs','downloads'].includes(active)) return;
+  if(!data || !token || working || dirty || document.hidden || !['works','overview','logs','downloads','analytics'].includes(active)) return;
   request();
 },60000);
