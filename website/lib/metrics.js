@@ -7,6 +7,10 @@ export const schema = `
     day integer, visitor text, kind text, item text, device text, country text, source text,
     first integer, last integer, times integer, peak integer,
     primary key(day,visitor,kind,item)) without rowid;
+  create table if not exists reader_progress(
+    reader text, account text, story text, kind text, peak integer, day integer, last integer,
+    primary key(reader,story,kind)) without rowid;
+  create index if not exists reader_progress_day on reader_progress(day);
   create table if not exists audit(at integer, action text, item text);
 `;
 export function storeUrl(platform, raw) {
@@ -62,11 +66,30 @@ export function capture(db,who,kind,item='',source='',now=Date.now(),percent=nul
     where (excluded.peak is not null and excluded.peak>coalesce(peak,-1))
        or (excluded.peak is null and excluded.last-last>=? and times<200)`)
     .run(day,visitor,kind,item,device,country,source,now,now,reading?percent:null,gap).changes;
-  if(changed) db.prepare('delete from events where day<?').run(day-29);
+  if(changed) {
+    db.prepare('delete from events where day<?').run(day-29);
+    db.prepare('delete from reader_progress where day<?').run(day-29);
+  }
   return changed>0;
 }
 
-export function summary(db,day,days,now=Date.now()) {
+export const accountPattern=/^\d{4}(?:-\d{4}){4}$/;
+
+export function captureReaderProgress(db, input, secret, day, now) {
+  const { reader, story, kind, percent }=input;
+  const key=createHmac('sha256',secret).update('reader-progress:'+reader.key).digest('hex');
+  const changed=db.prepare(`insert into reader_progress values(?,?,?,?,?,?,?)
+    on conflict(reader,story,kind) do update set
+      peak=case when excluded.day>day+29 then excluded.peak else max(peak,excluded.peak) end,
+      day=max(day,excluded.day), last=max(last,excluded.last)
+    where account=excluded.account and
+      (excluded.peak>peak or excluded.day>day or excluded.last-last>=30000)`)
+    .run(key,reader.id,story,kind,percent,day,now).changes;
+  if(changed) db.prepare('delete from reader_progress where day<?').run(day-29);
+  return changed>0;
+}
+
+export function summary(db,day,days,now=Date.now(),account='') {
   const from=day-days+1;
   const rows=(sql,...params)=>db.prepare(sql).all(...params);
   const totals=rows(`select kind,item,sum(times) n from events where day between ? and ? group by kind,item`,from,day);
@@ -103,12 +126,16 @@ export function summary(db,day,days,now=Date.now()) {
       count(case when not app and visits>0 then 1 end) web,
       count(case when visits>1 then 1 end) returningVisitors,
       count(case when app and paid>=opened then 1 end) converted from sessions`,from,day)[0];
-  const progress=rows(`with readers as (
-    select item,kind,visitor,max(peak) pct from events where day between ? and ?
-      and kind in ('preview','full') and peak is not null group by item,kind,visitor)
-    select kind,item,count(*) readers,round(avg(pct),1) average,
-      sum(pct>=10) p10,sum(pct>=30) p30,sum(pct>=50) p50,sum(pct>=70) p70,
-      sum(pct>=90) p90,sum(pct=100) finished from readers group by kind,item`,from,day);
+  const progress=rows(`select kind,story item,count(*) readers,round(avg(peak),1) average,
+      sum(peak>=10) p10,sum(peak>=30) p30,sum(peak>=50) p50,sum(peak>=70) p70,
+      sum(peak>=90) p90,sum(peak=100) finished
+    from reader_progress where day between ? and ? group by kind,story`,from,day);
+  const readerProgress=rows(`select account,story,
+      max(case when kind='preview' then peak end) preview,
+      max(case when kind='full' then peak end) as "full",
+      max(last) last
+    from reader_progress where day between ? and ? and (?='' or account=?)
+    group by reader,account,story order by last desc,account,story limit 201`,from,day,account,account);
   const downloadSources=rows(`select item source,
       count(distinct case when kind='downloadVisit' then visitor end) visitors,
       sum(case when kind='downloadVisit' then times else 0 end) visits,
@@ -117,7 +144,7 @@ export function summary(db,day,days,now=Date.now()) {
     from events where day between ? and ?
       and kind in ('downloadVisit','downloadIos','downloadAndroid')
     group by item order by visits desc, ios+android desc, item`,from,day);
-  return {day,days,now,downloadSources,totals,readers,daily,conversion,access,progress,recent,visitors:visitors(days),today:visitors(1),week:visitors(7),month:visitors(30),
+  return {day,days,now,readerProgress:readerProgress.slice(0,200),moreReaderProgress:readerProgress.length>200,downloadSources,totals,readers,daily,conversion,access,progress,recent,visitors:visitors(days),today:visitors(1),week:visitors(7),month:visitors(30),
     active:db.prepare('select count(distinct visitor) n from events where last>=?').get(now-300000).n,
     devices:breakdown('device'),countries:breakdown('country'),sources:breakdown('source'),
     audit:rows('select * from audit where at>=? order by rowid desc limit 100',now-90*86400000)};

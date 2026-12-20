@@ -1,7 +1,7 @@
 import catalog from '../lib/catalog.json' with {type:'json'};
 import { roleFor } from '../lib/admin-auth.js';
 import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
-import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl, downloadSource } from '../lib/metrics.js';
+import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl, downloadSource, accountPattern, captureReaderProgress } from '../lib/metrics.js';
 
 export default async function handler(req,res) {
   const query=new URL(req.url,'https://localhost').searchParams;
@@ -50,8 +50,10 @@ export default async function handler(req,res) {
       return res.status(302).end();
     }
     const days=Number(query.get('days')||7);
+    const account=query.get('reader')||'';
+    if(admin && account && !accountPattern.test(account)) return fail(400);
     if(admin && ![1,7,30].includes(days)) return fail(400);
-    const dashboard=db=>({...readStore(db,day,true),links:links(db),metrics:summary(db,day,days,now)});
+    const dashboard=db=>({...readStore(db,day,true),links:links(db),metrics:summary(db,day,days,now,account)});
     if(req.method==='GET' && ['admin','catalog','rankings','author'].includes(action)) {
       const {data}=await run(db=>({data:admin?dashboard(db):readStore(db,day)}));
       if(!admin) res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=30');
@@ -86,10 +88,13 @@ export default async function handler(req,res) {
       return result.status===200?res.json(result.data):fail(result.status);
     }
     if(!address || !secret) return fail(400);
-    const {story,client,percent}=input;
+    const {story,client,percent,reader}=input;
     const kind=action==='read'?'preview':input.kind;
     if(percent!==undefined && (!['preview','full'].includes(kind) || !Number.isInteger(percent)
         || percent<0 || percent>100 || percent%10!==0)) return fail(400);
+    if(reader!==undefined && (action!=='event' || !['ios','android'].includes(client)
+      || percent===undefined || !reader || typeof reader.id!=='string' || !accountPattern.test(reader.id)
+      || typeof reader.key!=='string' || !/^[a-f0-9]{64}$/.test(reader.key))) return fail(400);
     const page=kind==='page';
     if(page?!pages.includes(input.page):!storyEvents.includes(kind)||!ids.has(story)) return fail(400);
     const source=['direct','search','social','external','internal','app'].includes(input.source)?input.source:'direct';
@@ -97,7 +102,8 @@ export default async function handler(req,res) {
     await run(db=>{
       const read=['preview','full'].includes(kind) && record(db,day,story,address,secret);
       const write=capture(db,who,kind,page?input.page:story,source,now,percent);
-      return {write:read||write};
+      const progress=reader && captureReaderProgress(db,{story,kind,percent,reader},secret,day,now);
+      return {write:read||write||progress};
     });
     return res.status(204).end();
   } catch(error) {

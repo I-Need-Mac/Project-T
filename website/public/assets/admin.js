@@ -172,6 +172,18 @@ function render(){
       return [s.title.name,kind==='full'?'본편':'미리보기',r?.readers??0,r?r.average+'%':'—',
         ...['p10','p30','p50','p70','p90','finished'].map(k=>r?.[k]??'—'),ratio(r?.finished,r?.readers)];
     }))]);
+  const reading=m.readerProgress ?? [];
+  el('readerCount').textContent=reading.length
+    ? (m.moreReaderProgress ? '최근 200건을 표시합니다. 계정번호로 더 좁혀 볼 수 있습니다.' : fmt(reading.length)+'건')
+    : '선택한 기간에 집계된 계정별 기록이 없습니다.';
+  const readerDate=new Intl.DateTimeFormat('ko-KR',{
+    timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'
+  });
+  table('readerProgress',[
+    ['계정번호','작품','미리보기 최고 진행률','본편 최고 진행률','최근 읽기'],
+    ...reading.map(row=>[row.account,title(row.story),row.preview===null?'—':row.preview+'%',
+      row.full===null?'—':row.full+'%',readerDate.format(row.last)]),
+  ]);
   stats('sales',[['미리보기 시작',count('preview')],['구매 시도',count('buy')],['구매 확인',count('purchase')],['앱 구매 전환율',ratio(total('converted'),total('samples'))]]);
   table('funnel',[['작품','주간 순위','주간 읽기','미리보기','미리보기 끝','본편 읽기','구매 시도','구매 확인','전환율','결말 도달'],...data.stories.map(s=>{
     const c=m.conversion.find(v=>v.item===s.id);
@@ -188,6 +200,16 @@ function render(){
   dirty=false;
   tab(active);
 }
+let readerFilter='';
+el('readerFilter').onsubmit=e=>{
+  e.preventDefault();
+  readerFilter=el('readerAccount').value.trim();
+  request();
+};
+el('clearReader').onclick=()=>{
+  readerFilter=el('readerAccount').value='';
+  request();
+};
 async function request(body){
   if(working) return;
   working=true;
@@ -195,7 +217,9 @@ async function request(body){
   const options={headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}};
   if(body){ options.method='POST';options.body=JSON.stringify(body); }
   try {
-    const response=await fetch('/api/store?action=admin&days='+el('period').value,options);
+    const params=new URLSearchParams({action:'admin',days:el('period').value});
+    if(readerFilter) params.set('reader',readerFilter);
+    const response=await fetch('/api/store?'+params,options);
     if(!response.ok){
       statusText.textContent=({401:'관리자 키 또는 편집 토큰을 확인해 주세요.',403:'이 작업에 필요한 권한이 없습니다.',409:'다른 수정이 먼저 저장됐습니다. 새로고침 후 확인해 주세요.',400:body?.op==='links'?'공식 앱 상세 페이지 주소인지 확인해 주세요.':'작품과 필명을 확인해 주세요.'})[response.status]||'서버에 연결할 수 없습니다.';
       return;
@@ -232,7 +256,7 @@ el('exit').onclick=()=>{
 };
 el('csv').onclick=()=>{
   const rows=[['날짜','방문','조회'],...series().map(r=>[date(r.day),r.visitors,r.views]),[]];
-  for(const id of ['access','conversion','progress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
+  for(const id of ['access','conversion','progress','readerProgress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
   rows.push([],['항목','대상','집계'],...data.metrics.totals.map(r=>[r.kind,r.item,r.n]));
   const content=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=node('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));

@@ -41,8 +41,16 @@
 <div id="sales" class="cards"></div>
 <div class="panel"><h2>앱 구매 전환</h2><div class="scroll" id="conversion"></div>
 <p class="hint">선택 기간에 같은 작품을 미리 보거나 구매를 시도한 뒤 구매가 확인된 방문자를 집계합니다. 전체 행에서는 여러 작품을 이용한 방문자를 한 번만 셉니다.</p></div>
-<div class="panel"><h2>독서 진행률</h2><div class="scroll" id="progress"></div>
-<p class="hint">방문자별 최고 진행률을 10% 단위로 기록합니다. 각 구간은 해당 지점 이상에 도달한 인원입니다. 진행률은 중복을 뺀 지난 장면 수와 가장 가까운 종료 지점까지의 예상 거리를 기준으로 계산합니다. 선택지 조건에 따라 실제 길이는 달라집니다. 미리보기 끝 또는 본편 결말에 도달하면 100%입니다. 기록이 없는 구간은 —로 표시합니다.</p></div>
+<div class="panel"><h2>작품별 독서 진행률</h2><div class="scroll" id="progress"></div>
+<p class="hint">선택 기간에 읽은 계정의 저장된 최고 진행률을 10% 단위로 집계합니다. 각 구간은 해당 지점 이상에 도달한 인원입니다. 진행률은 중복을 뺀 지난 장면 수와 가장 가까운 종료 지점까지의 예상 거리를 기준으로 계산합니다. 선택지 조건에 따라 실제 길이는 달라집니다. 미리보기 끝 또는 본편 결말에 도달하면 100%입니다. 기록이 없는 구간은 —로 표시합니다.</p></div>
+<div class="panel"><h2>계정별 독서 진행률</h2>
+<form id="readerFilter" class="share">
+<label>계정번호 <input id="readerAccount" type="search" maxlength="24" pattern="[0-9]{4}(-[0-9]{4}){4}" placeholder="0000-0000-0000-0000"></label>
+<button type="submit">조회</button><button type="button" id="clearReader">전체 보기</button>
+</form>
+<p id="readerCount" class="hint" role="status"></p><div id="readerProgress" class="scroll"></div>
+<p class="hint">앱 설정의 계정번호로 조회합니다. 최근 활동한 계정마다 한 작품을 한 행에 표시합니다. 로그인 기능이 없어 다른 기기나 재설치 후에는 별도 계정으로 집계됩니다.</p>
+</div>
 <div class="panel"><h2>작품별 읽기와 전환</h2><div class="scroll" id="funnel"></div>
 <p class="hint">인기 순위는 최근 7일 기준입니다. 나머지 항목은 선택 기간의 일별 중복 제거 합계입니다. 전환율은 앱 미리보기 후 같은 네트워크·기기 유형에서 구매가 확인된 비율입니다. 복원은 구매에서 제외합니다.</p></div>
 <div class="panel"><h2>작품별 다운로드</h2><div id="transfers" class="scroll"></div><p class="hint">완료는 작품과 미디어를 모두 받은 경우입니다. 구매·다운로드 수치는 앱에서 전송한 운영 참고용으로 스토어 정산 내역과 다를 수 있습니다.</p></div>

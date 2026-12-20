@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {open,edit,readStore} from '../lib/database.js';
-import {configure,links,capture,summary,storeUrl,visitorInfo,log,downloadSource} from '../lib/metrics.js';
+import {configure,links,capture,summary,storeUrl,visitorInfo,log,downloadSource,captureReaderProgress} from '../lib/metrics.js';
 
 test('official stores only, no open redirects, links and credits share revision control',()=>{
  const db=open(':memory:');
@@ -47,8 +47,13 @@ test('unique visits, window boundaries, deduplication, cohort and admin history'
 test('progress uses maximum per visitor and format, conversions require order and matching work',()=>{
  const db=open(':memory:');
  let now=40*86400000;
- const send=(visitor,kind,percent,item='RYTA',day=40,device='app-ios')=>
+ const send=(visitor,kind,percent,item='RYTA',day=40,device='app-ios')=>{
    capture(db,{visitor,day,device,country:'KR'},kind,item,'app',++now,percent);
+   if(percent!==undefined) captureReaderProgress(db,{
+     reader:{id:'0000-0000-0000-0000-000'+({a:1,b:2,c:3}[visitor]),key:visitor.repeat(64)},
+     story:item,kind,percent,
+   },'secret',day,now);
+ };
  send('a','page',undefined,'app',39);
  send('a','page',undefined,'app');
  send('a','preview',0);
@@ -74,7 +79,7 @@ test('progress uses maximum per visitor and format, conversions require order an
  const c=m.conversion.find(v=>v.item===null);
  assert.deepEqual([c.samples,c.converted,c.attempts,c.succeeded],[3,1,2,1]);
  assert.equal(m.totals.find(v=>v.kind==='preview'&&v.item==='RYTA').n,4);
- assert.equal(summary(db,40,1).progress.find(v=>v.kind==='preview'&&v.item==='RYTA').finished,0);
+ assert.equal(summary(db,40,1).progress.find(v=>v.kind==='preview'&&v.item==='RYTA').finished,1);
  db.close();
 });
 
@@ -110,5 +115,28 @@ test('download attribution retains separate sources and deduplicates repeat visi
    {source:'newsletter',visitors:1,visits:1,ios:0,android:1},
  ]);
  assert.deepEqual(summary(db,41,1).downloadSources,[]);
+ db.close();
+});
+
+test('account progress merges repeated reports and keeps each phase maximum',()=>{
+ const db=open(':memory:');
+ const reader={id:'1234-2345-3456-4567-5678',key:'a'.repeat(64)};
+ const send=(kind,percent,day,now,identity=reader)=>
+   captureReaderProgress(db,{reader:identity,story:'RYTA',kind,percent},'secret',day,now);
+ assert.ok(send('preview',70,41,30000));
+ assert.ok(!send('preview',70,41,30000));
+ assert.ok(!send('preview',20,40,10000));
+ assert.ok(send('preview',10,42,90000));
+ assert.ok(send('full',30,42,90001));
+ assert.ok(send('full',50,42,90002,{id:'1111-2222-3333-4444-5555',key:'b'.repeat(64)}));
+ assert.equal(db.prepare('select count(*) n from reader_progress').get().n,3);
+ const m=summary(db,42,7,90002,reader.id);
+ assert.deepEqual(m.readerProgress.map(row=>({...row})),[
+   {account:reader.id,story:'RYTA',preview:70,full:30,last:90001},
+ ]);
+ assert.equal(m.progress.find(r=>r.kind==='full').readers,2);
+ assert.ok(!JSON.stringify(m).includes(reader.key));
+ assert.ok(send('preview',20,73,200000));
+ assert.equal(summary(db,73,30,200000).readerProgress[0].preview,20);
  db.close();
 });
