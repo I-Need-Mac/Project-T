@@ -34,6 +34,11 @@ export function log(db, action, item='', now=Date.now()) {
   db.prepare('insert into audit values(?,?,?)').run(now,action,item);
   db.prepare('delete from audit where at<? or rowid not in (select rowid from audit order by rowid desc limit 500)').run(now-90*86400000);
 }
+export function downloadSource(query) {
+  const value = (query.get('src') ?? query.get('utm_source') ?? '').trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9_-]{0,39}$/.test(value) ? value : '';
+}
+
 export const pages=['home','play','authors','support','market','studio','privacy','download','app'];
 export const storyEvents=['preview','full','sampleEnd','start','complete','error','buy','purchase','ending','sampleDownload','sampleError'];
 export function visitorInfo(req, day, address, secret, client) {
@@ -48,7 +53,7 @@ export function visitorInfo(req, day, address, secret, client) {
 // Keep one row per network, platform, event, target and Korean calendar day.
 export function capture(db,who,kind,item='',source='',now=Date.now(),percent=null) {
   const {day,visitor,device,country}=who;
-  const gap=['page','out'].includes(kind)?30000:86400000;
+  const gap=['page','out','downloadVisit','downloadIos','downloadAndroid'].includes(kind)?30000:86400000;
   const reading=kind==='preview'||kind==='full';
   const changed=db.prepare(`insert into events values(?,?,?,?,?,?,?,?,?,1,?)
     on conflict(day,visitor,kind,item) do update set last=max(last,excluded.last),
@@ -104,7 +109,15 @@ export function summary(db,day,days,now=Date.now()) {
     select kind,item,count(*) readers,round(avg(pct),1) average,
       sum(pct>=10) p10,sum(pct>=30) p30,sum(pct>=50) p50,sum(pct>=70) p70,
       sum(pct>=90) p90,sum(pct=100) finished from readers group by kind,item`,from,day);
-  return {day,days,now,totals,readers,daily,conversion,access,progress,recent,visitors:visitors(days),today:visitors(1),week:visitors(7),month:visitors(30),
+  const downloadSources=rows(`select item source,
+      count(distinct case when kind='downloadVisit' then visitor end) visitors,
+      sum(case when kind='downloadVisit' then times else 0 end) visits,
+      sum(case when kind='downloadIos' then times else 0 end) ios,
+      sum(case when kind='downloadAndroid' then times else 0 end) android
+    from events where day between ? and ?
+      and kind in ('downloadVisit','downloadIos','downloadAndroid')
+    group by item order by visits desc, ios+android desc, item`,from,day);
+  return {day,days,now,downloadSources,totals,readers,daily,conversion,access,progress,recent,visitors:visitors(days),today:visitors(1),week:visitors(7),month:visitors(30),
     active:db.prepare('select count(distinct visitor) n from events where last>=?').get(now-300000).n,
     devices:breakdown('device'),countries:breakdown('country'),sources:breakdown('source'),
     audit:rows('select * from audit where at>=? order by rowid desc limit 100',now-90*86400000)};

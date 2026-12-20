@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {open,edit,readStore} from '../lib/database.js';
-import {configure,links,capture,summary,storeUrl,visitorInfo,log} from '../lib/metrics.js';
+import {configure,links,capture,summary,storeUrl,visitorInfo,log,downloadSource} from '../lib/metrics.js';
 
 test('official stores only, no open redirects, links and credits share revision control',()=>{
  const db=open(':memory:');
@@ -89,4 +89,26 @@ test('progress handles branches, cycles, unreachable nodes and distinct preview 
  assert.equal(meter(run('end','a','c')),100);
  assert.equal(meter(run('lost')),undefined);
  assert.equal(readingMeter(book,['c'])(run('c','a')),100);
+});
+
+test('download attribution retains separate sources and deduplicates repeat visits',()=>{
+ const db=open(':memory:');
+ const now=40*86400000;
+ const who={day:40,visitor:'example',device:'iOS',country:'KR'};
+ const source=downloadSource(new URLSearchParams('src=Instagram&utm_source=ignored'));
+ assert.equal(source,'instagram');
+ assert.equal(downloadSource(new URLSearchParams('utm_source=story-2')),'story-2');
+ assert.equal(downloadSource(new URLSearchParams('src=%3D1%2B1')),'');
+ assert.ok(capture(db,who,'downloadVisit',source,'',now));
+ assert.ok(!capture(db,who,'downloadVisit',source,'',now+1000));
+ assert.ok(capture(db,who,'downloadVisit','newsletter','',now+1000));
+ assert.ok(capture(db,who,'downloadVisit',source,'',now+31000));
+ assert.ok(capture(db,who,'downloadIos',source,'',now));
+ assert.ok(capture(db,who,'downloadAndroid','newsletter','',now+1000));
+ assert.deepEqual(summary(db,40,1).downloadSources.map(row=>({...row})),[
+   {source:'instagram',visitors:1,visits:2,ios:1,android:0},
+   {source:'newsletter',visitors:1,visits:1,ios:0,android:1},
+ ]);
+ assert.deepEqual(summary(db,41,1).downloadSources,[]);
+ db.close();
 });

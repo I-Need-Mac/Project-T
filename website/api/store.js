@@ -1,7 +1,7 @@
 import catalog from '../lib/catalog.json' with {type:'json'};
 import { roleFor } from '../lib/admin-auth.js';
 import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
-import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl } from '../lib/metrics.js';
+import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl, downloadSource } from '../lib/metrics.js';
 
 export default async function handler(req,res) {
   const query=new URL(req.url,'https://localhost').searchParams;
@@ -23,18 +23,30 @@ export default async function handler(req,res) {
   }
   try {
     if(req.method==='GET' && action==='links') {
-      const {data}=await run(db=>({data:links(db)}));
+      const {data}=await run(db=>{
+        const write=query.get('entry')==='download' && address && secret
+          ? capture(db,visitorInfo(req,day,address,secret),'downloadVisit',downloadSource(query),'',now)
+          : false;
+        return {data:links(db),write};
+      });
       return res.json({ios:!!data.ios,android:!!data.android});
     }
     if(req.method==='GET' && action==='go') {
       const platform=query.get('platform');
       if(!['ios','android'].includes(platform)) return fail(400);
+      const source=downloadSource(query);
       const {url}=await run(db=>{
         const url=storeUrl(platform,links(db)[platform]);
-        const write=!!(url && address && secret && capture(db,visitorInfo(req,day,address,secret),'out',platform));
-        return {url,write};
+        if(!address || !secret) return {url};
+        const who=visitorInfo(req,day,address,secret);
+        const visit=query.get('manual')!=='1' && capture(db,who,'downloadVisit',source,'',now);
+        const attributed=url && capture(db,who,platform==='ios'?'downloadIos':'downloadAndroid',source,'',now);
+        const outbound=url && capture(db,who,'out',platform,'',now);
+        return {url,write:visit || attributed || outbound};
       });
-      res.setHeader('Location',url||'/download?choose=1');
+      const fallback=new URLSearchParams({choose:'1'});
+      if(source) fallback.set('src',source);
+      res.setHeader('Location',url||'/download?'+fallback);
       return res.status(302).end();
     }
     const days=Number(query.get('days')||7);

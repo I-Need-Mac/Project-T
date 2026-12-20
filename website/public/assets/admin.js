@@ -24,7 +24,7 @@ const date=d=>new Date(d*86400000).toISOString().slice(0,10);
 const names={home:'홈',app:'앱 실행',play:'미리보기',download:'다운로드',authors:'작가',studio:'작업실',market:'마켓',privacy:'개인정보',support:'고객지원',
   direct:'직접 방문',internal:'내부 이동',external:'외부 사이트',search:'검색',social:'소셜','app-ios':'iOS 앱','app-android':'Android 앱',PC:'기타 웹',Android:'Android 웹',iOS:'iOS 웹',
   page:'페이지 조회',preview:'미리보기 시작',full:'본편 읽기',sampleEnd:'미리보기 끝',ending:'결말 도달',buy:'구매 시도',purchase:'구매 확인',
-  start:'본편 요청',complete:'본편 다운로드 완료',error:'본편 다운로드 실패',sampleDownload:'미리보기 다운로드',sampleError:'미리보기 실패',out:'스토어 이동',ios:'App Store',android:'Google Play',
+  start:'본편 요청',complete:'본편 다운로드 완료',error:'본편 다운로드 실패',sampleDownload:'미리보기 다운로드',sampleError:'미리보기 실패',out:'스토어 이동',downloadVisit:'다운로드 링크 접속',downloadIos:'App Store 이동',downloadAndroid:'Google Play 이동',ios:'App Store',android:'Google Play',
   editorLogin:'스토리 편집자 로그인',editorLogout:'스토리 편집자 로그아웃',login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
 const title=id=>data.stories.find(s=>s.id===id)?.title.name || '—';
 const tabs=[...document.querySelectorAll('[data-tab]')];
@@ -112,6 +112,22 @@ function trend(){
     el('trend').append(col);
   });
 }
+function updateShare(){
+  const input=el('downloadSource');
+  const source=input.value.trim().toLowerCase();
+  const valid=!source || /^[a-z0-9][a-z0-9_-]{0,39}$/.test(source);
+  input.setAttribute('aria-invalid',String(!valid));
+  el('copy').disabled=!valid;
+  el('downloadSourceHint').textContent=valid
+    ? '영문, 숫자, 하이픈, 밑줄로 출처를 정하세요. 빈칸이면 공통 주소를 복사합니다.'
+    : '영문 또는 숫자로 시작하고 영문, 숫자, 하이픈, 밑줄만 사용하세요.';
+  const url=new URL('/download',location.origin);
+  if(valid && source) url.searchParams.set('src',source);
+  const share=el('share');
+  share.hidden=!valid;
+  share.href=url.href;
+  share.textContent=url.href;
+}
 function render(){
   if(data.role==='editor'){
     el('login').hidden=true;
@@ -132,8 +148,7 @@ function render(){
     el(key).value=data.links[key];
     el(key+'State').textContent=data.links[key]?'등록됨':'출시 준비 중';
   }
-  el('share').textContent=location.origin+'/download';
-  el('share').href='/download';
+  updateShare();
   el('login').hidden=true;
   el('exit').hidden=el('desk').hidden=false;
   el('updated').textContent=date(m.day-m.days+1)+' — '+date(m.day)+'  ·  한국 시간  ·  '+time(m.now)+' 갱신';
@@ -163,8 +178,12 @@ function render(){
     return [s.title.name,s.rank?s.rank+'위':'—',s.reads,...['preview','sampleEnd','full','buy','purchase'].map(k=>count(k,s.id)),ratio(c?.converted,c?.samples),count('ending',s.id)];
   })]);
   table('transfers',[['작품','버전','미리보기 완료','미리보기 실패','본편 요청','본편 완료','본편 실패'],...data.stories.map(s=>[s.title.name,'v'+s.version,...['sampleDownload','sampleError','start','complete','error'].map(k=>count(k,s.id))])]);
-  stats('traffic',[['다운로드 페이지',count('page','download')],['스토어 이동',count('out')],['App Store 이동',count('out','ios')],['Google Play 이동',count('out','android')]]);
-  table('recent',[['한국 시간','활동','대상','기기','국가'],...m.recent.map(e=>[time(e.last),names[e.kind],names[e.item]||title(e.item),names[e.device]||e.device,e.country])]);
+  table('downloadSources',[
+    ['출처','방문자 추정','접속 수','스토어 이동','App Store','Google Play'],
+    ...m.downloadSources.map(r=>[r.source || '출처 미지정',r.visitors,r.visits,r.ios+r.android,r.ios,r.android]),
+  ]);
+  stats('traffic',[['다운로드 링크 접속',count('downloadVisit')],['스토어 이동',count('out')],['App Store 이동',count('out','ios')],['Google Play 이동',count('out','android')]]);
+  table('recent',[['한국 시간','활동','대상','기기','국가'],...m.recent.map(e=>[time(e.last),names[e.kind],e.kind.startsWith('download') ? e.item || '출처 미지정' : names[e.item]||title(e.item),names[e.device]||e.device,e.country])]);
   table('history',[['한국 시간','작업','작품'],...m.audit.map(a=>[time(a.at),names[a.action],title(a.item)])]);
   dirty=false;
   tab(active);
@@ -195,6 +214,7 @@ el('edit').onsubmit=e=>{
     {id:author.value==='new'?null:author.value,name:el('name').value,bio:el('bio').value}:null});
 };
 story.onchange=select;author.onchange=profile;
+el('downloadSource').oninput=updateShare;
 el('copy').onclick=async()=>{
   try {await navigator.clipboard.writeText(el('share').textContent);statusText.textContent='공유 주소를 복사했습니다.';}
   catch{statusText.textContent=el('share').textContent;}
@@ -212,7 +232,7 @@ el('exit').onclick=()=>{
 };
 el('csv').onclick=()=>{
   const rows=[['날짜','방문','조회'],...series().map(r=>[date(r.day),r.visitors,r.views]),[]];
-  for(const id of ['access','conversion','progress','funnel','transfers'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
+  for(const id of ['access','conversion','progress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
   rows.push([],['항목','대상','집계'],...data.metrics.totals.map(r=>[r.kind,r.item,r.n]));
   const content=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=node('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));
@@ -220,6 +240,6 @@ el('csv').onclick=()=>{
 };
 
 setInterval(()=>{
-  if(!data || !token || working || dirty || document.hidden || !['works','overview','logs'].includes(active)) return;
+  if(!data || !token || working || dirty || document.hidden || !['works','overview','logs','downloads'].includes(active)) return;
   request();
 },60000);
