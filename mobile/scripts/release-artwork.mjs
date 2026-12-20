@@ -181,7 +181,7 @@ async function deployWeb() {
     const { state } = await release('web-status', deploy);
     if (['ERROR','CANCELED','DELETED'].includes(state)) throw Error(`Vercel deployment ${state}`);
     if (state === 'READY') {
-      const verify = ['previews/index.json', ...readdirSync('../artwork/website').map(name => `assets/${name}`)];
+      const verify = readdirSync('../artwork/website').map(name => `assets/${name}`);
       const current = await Promise.all(verify.map(async path => {
         const response = await fetch(`${site}/${path}?release=${deploy.id}`, { signal: AbortSignal.timeout(20_000) });
         return response.ok && Buffer.from(await response.arrayBuffer()).equals(readFileSync(`../website/public/${path}`));

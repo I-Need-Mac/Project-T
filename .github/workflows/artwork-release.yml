@@ -63,11 +63,10 @@ jobs:
           fi
           env -u ARTWORK_SIGNING_KEY npm test
           env -u ARTWORK_SIGNING_KEY node scripts/verify-locales.mjs
-      - name: Build and test web previews
+      - name: Test website
         working-directory: website
         run: |
           npm ci --ignore-scripts
-          node prepare-previews.mjs
           npm test
       - name: Publish app packs
         if: env.PUBLISH == 'true'

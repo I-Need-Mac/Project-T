@@ -62,7 +62,7 @@ export default async function handler(req,res) {
       if(action==='rankings') return res.json({days:7,stories:data.stories.map(({id,rank,reads})=>({id,rank,reads}))});
       return res.json(data);
     }
-    if(req.method!=='POST'||!['admin','read','event'].includes(action)) return fail(405);
+    if(req.method!=='POST'||!['admin','event'].includes(action)) return fail(405);
     if(!req.headers['content-type']?.startsWith('application/json')||Number(req.headers['content-length'])>8192) return fail(400);
     const input=req.body;
     if(!input || typeof input!=='object') return fail(400);
@@ -88,7 +88,8 @@ export default async function handler(req,res) {
     }
     if(!address || !secret) return fail(400);
     const {story,client,percent}=input;
-    const kind=action==='read'?'preview':input.kind;
+    const kind=input.kind;
+    if((['preview','sampleEnd'].includes(kind) && input.page!=='app') || (kind==='page' && input.page==='play')) return fail(410);
     if(percent!==undefined && (!['preview','full'].includes(kind) || !Number.isInteger(percent)
         || percent<0 || percent>100 || percent%10!==0)) return fail(400);
     const page=kind==='page';
