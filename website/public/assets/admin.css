@@ -145,3 +145,9 @@ body:has(.editorGuide[open]) #draftHead{position:static}
 .paid-key span:last-child:before{background:#973f3d;border-radius:50%}
 #paidWorks progress{width:clamp(70px,11vw,156px);margin-right:14px;accent-color:#227366}
 @media(max-width:850px){.paid-grid{grid-template-columns:1fr;gap:0}}
+
+#platformBars {display:grid;gap:14px;margin:20px 0 26px}
+.platformRate {display:grid;grid-template-columns:100px minmax(0,1fr) 68px;align-items:center;gap:12px;font-size:.92rem}
+.platformRate b {text-align:right;font-variant-numeric:tabular-nums}
+.platformRate progress {height:16px;accent-color:#227366}
+.platformRate[data-device="app-ios"] progress {accent-color:#435e92}

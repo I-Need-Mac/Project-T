@@ -63,3 +63,25 @@ test('paid conversion matches same work, orders events and separates daily from 
   assert.equal(analyze(db,40,1,{story:'a'}).current.paid.finished,0);
   db.close();
 });
+
+test('platform breakdown splits preview conversions by device and honors filters',()=>{
+  const db=open(':memory:');
+  const send=(device,visitor,kind,item,at)=>capture(db,{visitor,day:40,device,country:'KR'},kind,item,'app',at);
+  send('app-ios','id:a','sampleEnd','a',1);
+  send('app-ios','id:a','purchase','a',2);
+  send('app-android','b','sampleEnd','a',1);
+  send('app-android','b','purchase','b',2);
+  send('app-ios','id:c','sampleEnd','a',1);
+  send('app-android','id:c','purchase','a',2);
+  const {platforms,current}=analyze(db,40,7);
+  assert.equal(current.paid.converted,1);
+  assert.deepEqual(platforms.map(p=>[p.device,p.finished,p.converted,p.buyers]),[
+    ['app-ios',2,1,1],['app-android',1,0,2],
+  ]);
+  assert.equal(platforms[0].works[0].converted,1);
+  const filtered=analyze(db,40,7,{identity:'account',story:'a',platform:'app-android'});
+  assert.equal(filtered.platforms.length,1);
+  assert.equal(filtered.platforms[0].finished,0);
+  assert.equal(filtered.platforms[0].buyers,1);
+  db.close();
+});

@@ -135,7 +135,30 @@ function svgElement(tag, attributes, text){
   if(text!==undefined) element.textContent=text;
   return element;
 }
-function renderPaid(paid,previous,selected){
+function renderPlatforms(platforms){
+  el('platformPanel').hidden=!platforms?.length;
+  if(!platforms?.length) return;
+  const bars=el('platformBars');
+  bars.replaceChildren();
+  for(const row of platforms){
+    const label=names[row.device];
+    const group=node('div',null,'platformRate');
+    const progress=node('progress');
+    progress.max=row.finished || 1;
+    progress.value=row.converted;
+    progress.setAttribute('aria-label',label+' 완독 후 구매율');
+    group.dataset.device=row.device;
+    group.append(node('strong',label),progress,node('b',ratio(row.converted,row.finished)));
+    bars.append(group);
+  }
+  table('platformTable',[
+    ['플랫폼','활성 사용자','독자','전체 구매자','미리보기 완독자','완독 후 구매자','완독 후 구매율'],
+    ...platforms.map(row=>[names[row.device],row.active,row.readers,row.buyers,row.finished,row.converted,
+      ratio(row.converted,row.finished)]),
+  ]);
+}
+
+function renderPaid(paid,previous,selected,platforms){
   const {finished,converted,daily}=paid;
   const ring=svgElement('svg',{viewBox:'0 0 176 176',role:'img','aria-label':'유료 전환율 '+ratio(converted,finished)});
   const circle={cx:88,cy:88,r:76,fill:'none','stroke-width':12};
@@ -182,10 +205,15 @@ function renderPaid(paid,previous,selected){
   table('paidDays',[['날짜','완독자','당일 구매자','당일 전환율'],...daily.map(r=>[date(r.day),r.finished,r.converted,ratio(r.converted,r.finished)])]);
   const works=data.stories.filter(s=>!selected||selected===s.id).map(s=>{
     const row=paid.works.find(r=>r.item===s.id);
-    return {name:s.title.name,finished:row?.finished??0,converted:row?.converted??0};
+    return {id:s.id,name:s.title.name,finished:row?.finished??0,converted:row?.converted??0};
   });
-  table('paidWorks',[['작품','완독자','완독 후 구매자','미구매자','유료 전환율'],
-    ...works.map(r=>[r.name,r.finished,r.converted,r.finished-r.converted,ratio(r.converted,r.finished)])]);
+  const split=platforms?.length===2 ? platforms : [];
+  table('paidWorks',[['작품','완독자','완독 후 구매자','미구매자','유료 전환율',...split.map(p=>names[p.device]+' 구매율 (구매/완독)')],
+    ...works.map(r=>[r.name,r.finished,r.converted,r.finished-r.converted,ratio(r.converted,r.finished),
+      ...split.map(p=>{
+        const work=p.works.find(w=>w.item===r.id);
+        return work?.finished ? ratio(work.converted,work.finished)+' ('+work.converted+'/'+work.finished+')' : '—';
+      })])]);
   [...el('paidWorks').querySelectorAll('tr')].slice(1).forEach((tr,i)=>{
     const r=works[i];
     const bar=node('progress');
@@ -204,7 +232,8 @@ function renderAnalysis(){
   const selected=work.value;
   work.replaceChildren(new Option('전체 작품',''),...data.stories.map(s=>new Option(s.title.name,s.id)));
   work.value=selected;
-  if(current.paid) renderPaid(current.paid,previous?.paid,selected);
+  renderPlatforms(report.platforms);
+  if(current.paid) renderPaid(current.paid,previous?.paid,selected,report.platforms);
   stats('appStats',[['활성 사용자',current.active],['독자',current.readers],['구매자',current.buyers],
     ['활성 → 구매',ratio(current.buyers,current.active)]]);
   const values=['active','readers','buyers'];
@@ -399,7 +428,7 @@ el('exit').onclick=()=>{
 el('csv').onclick=()=>{
   const rows=[['날짜','방문','조회'],...series().map(r=>[date(r.day),r.visitors,r.views]),[]];
   rows.push(['앱 분석',...segmentKeys.map(key=>el(key).selectedOptions[0].textContent)]);
-  for(const id of ['paidWorks','paidDays','appDaily','pathTable','retention','rolling','access','conversion','progress','readerProgress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
+  for(const id of ['platformTable','paidWorks','paidDays','appDaily','pathTable','retention','rolling','access','conversion','progress','readerProgress','funnel','transfers','downloadSources'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
   rows.push([],['항목','대상','집계'],...data.metrics.totals.map(r=>[r.kind,r.item,r.n]));
   const content=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=node('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));

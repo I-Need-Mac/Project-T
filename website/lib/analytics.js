@@ -12,10 +12,10 @@ function paidConversion(rows, start, end, story) {
   const daily = Array.from({length:end-start+1}, (_, i) => ({
     day:start+i, finished:new Set(), converted:new Set(),
   }));
-  for (const {day, visitor, item, kind, first} of rows) {
+  for (const {day, visitor, item, kind, first, device} of rows) {
     if (day < start || day > end || (story && item !== story)) continue;
     if (kind !== 'sampleEnd' && kind !== 'purchase') continue;
-    const key = visitor + ':' + item;
+    const key = device + ':' + visitor + ':' + item;
     const point = daily[day-start];
     if (kind === 'sampleEnd') {
       if (!byStory.has(item)) byStory.set(item, {item, finished:new Set(), converted:new Set()});
@@ -49,7 +49,7 @@ function period(rows, start, end, story) {
     day: start + i, active: new Set(), readers: new Set(), buyers: new Set(),
   }));
   for (const event of rows) {
-    const { day, visitor, kind, item, first } = event;
+    const { day, visitor, kind, item, first, device } = event;
     if (day < start || day > end || (story && item !== story)) continue;
     const point = daily[day - start];
     active.add(visitor);
@@ -64,7 +64,7 @@ function period(rows, start, end, story) {
     }
     const step = stages.indexOf(kind);
     if (step < 0) continue;
-    const key = visitor + ':' + item;
+    const key = device + ':' + visitor + ':' + item;
     const path = byWork.get(key) ?? [];
     if (path.length !== step || (step && first < path[step - 1])) continue;
     path.push(first);
@@ -88,6 +88,11 @@ export function analyze(db, day, days, { platform='', story='', identity='' } = 
       when 'full' then 4 when 'ending' then 5 else 6 end`)
     .all(day-29,day,platform,platform,identity,identity==='account'?1:0);
   const current = period(rows,start,day,story);
+  const platforms = (platform ? [platform] : ['app-ios','app-android']).map(device => {
+    const report = platform ? current : period(rows.filter(row => row.device === device),start,day,story);
+    const {active,readers,buyers,paid} = report;
+    return {device,active,readers,buyers,finished:paid.finished,converted:paid.converted,works:paid.works};
+  });
   const previous = days <= 15 && rows.some(r=>r.day<=start-days)
     ? period(rows,start-days,start-1,story) : null;
   const visits = new Map();
@@ -116,5 +121,5 @@ export function analyze(db, day, days, { platform='', story='', identity='' } = 
       if(cohort.returns[i]!==null && dates.has(first+n)) cohort.returns[i]++;
     });
   }
-  return {current,previous,rolling,accounts:accounts.size,cohorts:[...cohorts.values()].sort((a,b)=>b.day-a.day)};
+  return {current,platforms,previous,rolling,accounts:accounts.size,cohorts:[...cohorts.values()].sort((a,b)=>b.day-a.day)};
 }
