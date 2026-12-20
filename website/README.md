@@ -2,11 +2,11 @@
 
 - 운영실 주소는 프로젝트 루트의 비공개 파일 `.local/credentials/admin-url.md`에서 확인합니다. 키는 브라우저 메모리에서만 사용합니다. 로그아웃하면 화면을 다시 불러옵니다. 서버는 STORE_ADMIN_HASH에 등록한 43자 난수 키의 SHA-256 해시와 대조합니다. 프로젝트 루트의 .local/credentials/admin-key.txt에서 키를 확인합니다. Git과 배포 파일에 포함하지 않습니다. 검수실은 별도 운영자 계정을 사용합니다.
 - 작품을 선택한 뒤 새 작가를 등록하거나 기존 작가를 연결합니다. 작가의 필명과 소개를 변경하면 해당 작가의 모든 작품에 반영됩니다. ‘미정’은 작품의 작가 연결만 해제합니다. 작품이 하나도 없는 작가는 공개 목록에서 제외됩니다.
-- GET /api/store는 상점 목록을 반환합니다. action=rankings는 순위, action=author&id=작가UUID는 프로필과 작품을 제공합니다. POST action=read는 실제 읽기 시작 시 story 한 필드를 받습니다. 테스트 빌드에서는 기록하지 않습니다.
+- GET /api/store는 상점 목록을 반환합니다. action=rankings는 순위, action=author&id=작가UUID는 프로필과 작품을 제공합니다. 테스트 빌드에서는 기록하지 않습니다.
 - 한국 시간 최근 7개 날짜를 합산하며 같은 작품·날짜·IP 조합은 한 번만 반영합니다. IP는 작품과 날짜를 포함한 HMAC으로만 저장합니다. 같은 네트워크의 여러 사람이 한 명으로 계산될 수 있습니다. 0회는 미집계, 동률은 공동 순위입니다.
 - 배포 카탈로그는 lib/catalog.json입니다. 새 스토리를 발행할 때 mobile/dist/multilingual/public/catalog.json과 웹 미리보기를 함께 갱신합니다. 유료 데이터와 미디어는 기존 Supabase 경로로 전달합니다.
 - 작가와 순위는 Vercel 함수의 임시 SQLite 복사본에서 처리합니다. 원본은 같은 프로젝트의 비공개 Blob store/v1.sqlite에 보관합니다. ETag 충돌 시 최신 상태로 다시 실행합니다. 고빈도 쓰기가 필요해지면 전체 파일 업로드 방식 대신 네트워크 DB로 이전하세요.
-- npm ci 후 npm test로 작가 연결, 권한 분리와 집계를 검사합니다. Vercel은 codex/munjangsai-site 브랜치의 website 폴더에서 배포합니다. public/previews에는 현재 공개 중인 무료 미리보기만 커밋합니다. 새 버전을 발행할 때는 앱 소스와 패키지가 있는 작업 폴더에서 prepare-previews.mjs를 실행한 뒤 생성 결과를 검토합니다.
+- npm ci 후 npm test로 작가 연결, 권한 분리와 집계를 검사합니다. Vercel은 codex/munjangsai-site 브랜치의 website 폴더에서 배포합니다.
 - 검수실은 Vercel의 STUDIO_PUBLISHABLE_KEY를 사용합니다. 브라우저에 전달되는 Supabase 공개용 키 전용입니다. 비밀 키나 관리자 키를 사용하지 마세요. 로컬 환경 파일과 .local 폴더는 커밋하지 않습니다.
 
 ## 운영 현황과 앱 배포

@@ -21,6 +21,6 @@ fetch(id?'/api/store?action=author&id='+encodeURIComponent(id):'/api/store').the
     document.querySelector('#heading').textContent=author.display_name;
     document.title=author.display_name+' · 문장사이';
     intro.textContent=author.bio || '작품 '+stories.length+'편';
-    for (const s of stories) row(s.title.name,'/play?story='+encodeURIComponent(s.id),s.store.genre);
+    for (const s of stories) row(s.title.name,'/#work-'+encodeURIComponent(s.id),s.store.genre);
   }
 }).catch(()=>{intro.textContent='작가 정보를 찾을 수 없습니다.';});

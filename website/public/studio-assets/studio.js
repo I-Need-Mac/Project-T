@@ -2,7 +2,7 @@ import {branchMap} from '../assets/branch.js'
 import {mergeAssets,assetUses,assignFile,create,node,choice,validate,book,code,uid,end,snapshot} from './model.js'
 import {attachImage} from '../assets/image-detail.js'
 import {saveVersion,changes,loadVersion,db,rpc,request,workbook,backup,read} from './io.js'
-import {start,choose,options} from '../previews/engine.js'
+import {start,choose,options} from './engine.js'
 const $=s=>document.querySelector(s),main=$('main'),dialog=$('dialog')
 const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))
 const btn=(label,action,v='',cl='')=>`<button class="${cl}" data-act="${action}" data-v="${esc(v)}">${esc(label)}</button>`

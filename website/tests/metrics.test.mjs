@@ -84,7 +84,7 @@ test('progress uses maximum per visitor and format, conversions require order an
 });
 
 test('progress handles branches, cycles, unreachable nodes and distinct preview stops',async()=>{
- const {readingMeter}=await import('../public/previews/engine.js');
+ const {readingMeter}=await import('../public/studio-assets/engine.js');
  const scene=(...ids)=>({choices:[{results:[ids.map(id=>[id,1])]}]});
  const book={scenes:{a:scene('b','c'),b:scene('a','c'),c:scene('end'),lost:scene('lost')},endings:{end:{}}};
  const meter=readingMeter(book);
