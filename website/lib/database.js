@@ -19,6 +19,7 @@ export function open(file) {
     create table if not exists credits(story text primary key, author text references authors(id));
     create table if not exists hits(day integer, story text, visitor text, primary key(day,story,visitor)) without rowid;
     create table if not exists settings(id integer primary key, revision integer not null);
+    create table if not exists testers(id text primary key, label text not null, created integer not null);
     insert or ignore into settings values(1,0);
   `);
   db.exec(schema);

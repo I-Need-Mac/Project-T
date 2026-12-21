@@ -25,7 +25,7 @@ const names={home:'홈',app:'앱 실행',play:'미리보기',download:'다운로
   direct:'직접 방문',internal:'내부 이동',external:'외부 사이트',search:'검색',social:'소셜','app-ios':'iOS 앱','app-android':'Android 앱',PC:'기타 웹',Android:'Android 웹',iOS:'iOS 웹',
   page:'페이지 조회',preview:'미리보기 시작',full:'본편 읽기',sampleEnd:'미리보기 끝',ending:'결말 도달',buy:'구매 시도',purchase:'구매 확인',
   start:'본편 요청',complete:'본편 다운로드 완료',error:'본편 다운로드 실패',sampleDownload:'미리보기 다운로드',sampleError:'미리보기 실패',out:'스토어 이동',downloadVisit:'다운로드 링크 접속',downloadIos:'App Store 이동',downloadAndroid:'Google Play 이동',ios:'App Store',android:'Google Play',
-  editorLogin:'스토리 편집자 로그인',editorLogout:'스토리 편집자 로그아웃',login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
+  testerAdd:'테스터 등록',testerRemove:'테스터 해제',editorLogin:'스토리 편집자 로그인',editorLogout:'스토리 편집자 로그아웃',login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
 const title=id=>data.stories.find(s=>s.id===id)?.title.name || '—';
 const tabs=[...document.querySelectorAll('[data-tab]')];
 let editor;
@@ -317,6 +317,7 @@ function render(){
     el(key+'State').textContent=data.links[key]?'등록됨':'출시 준비 중';
   }
   renderAnalysis();
+  renderTesters(data.testers ?? []);
   updateShare();
   el('login').hidden=true;
   el('exit').hidden=el('desk').hidden=false;
@@ -379,6 +380,29 @@ el('clearReader').onclick=()=>{
   readerFilter=el('readerAccount').value='';
   request();
 };
+function renderTesters(rows){
+  if(!rows.length){
+    el('testerList').replaceChildren(node('p','등록된 테스터가 없습니다.','hint'));
+    return;
+  }
+  table('testerList',[['별칭','계정번호','등록일','권한'],...rows.map(r=>[r.label||'—',r.id,time(r.created),''])]);
+  rows.forEach(({id},i)=>{
+    const remove=node('button','해제');
+    remove.onclick=()=>{
+      if(confirm(id+'의 전체 작품 권한을 해제할까요?')) request({op:'testerRemove',id});
+    };
+    el('testerList').querySelector('table').rows[i+1].cells[3].append(remove);
+  });
+}
+el('testerForm').onsubmit=e=>{
+  e.preventDefault();
+  const id=el('testerId').value.trim().toUpperCase();
+  if(!/^\d{20}$/.test(id.replace(/[ -]/g,'')) && !/^[PS](-[A-F0-9]{4}){5}$/.test(id)){
+    statusText.textContent='설정에서 복사한 계정번호 20자리를 입력하세요.';
+    return;
+  }
+  request({op:'testerAdd',id,label:el('testerLabel').value.trim()});
+};
 async function request(body){
   if(working) return;
   working=true;
@@ -396,6 +420,7 @@ async function request(body){
       return;
     }
     data=await response.json();
+    if(body?.op==='testerAdd') el('testerForm').reset();
     render();
     if(body && body.op!=='login') statusText.textContent='저장했습니다.';
   } catch { statusText.textContent='연결을 확인한 후 다시 시도해 주세요.'; }

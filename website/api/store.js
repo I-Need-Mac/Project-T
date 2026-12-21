@@ -1,4 +1,5 @@
 import { analyze } from '../lib/analytics.js';
+import { testers, editTester, testerId } from '../lib/testers.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
 import { roleFor } from '../lib/admin-auth.js';
 import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
@@ -23,6 +24,13 @@ export default async function handler(req,res) {
     if(req.method==='OPTIONS') return res.status(204).end();
   }
   try {
+    if(action==='tester'){
+      if(req.method!=='POST') return fail(405);
+      const id=testerId(req.body?.key);
+      if(!id) return fail(400);
+      const {allowed}=await run(db=>({allowed:!!db.prepare('select 1 from testers where id=?').get(id)}));
+      return res.json({id,allowed});
+    }
     if(req.method==='GET' && action==='links') {
       const {data}=await run(db=>{
         const write=query.get('entry')==='download' && address && secret
@@ -60,7 +68,7 @@ export default async function handler(req,res) {
     if(admin && (!['','app-ios','app-android'].includes(platform) ||
       !['','account','network'].includes(identity) || (storyFilter && !ids.has(storyFilter)))) return fail(400);
     const dashboard=db=>({
-      ...readStore(db,day,true), links:links(db), metrics:summary(db,day,days,now,account),
+      ...readStore(db,day,true), links:links(db), testers:testers(db), metrics:summary(db,day,days,now,account),
       analytics:analyze(db,day,days,{platform,story:storyFilter,identity}),
     });
     if(req.method==='GET' && ['admin','catalog','rankings','author'].includes(action)) {
@@ -80,7 +88,7 @@ export default async function handler(req,res) {
     if(!input || typeof input!=='object') return fail(400);
     if(admin){
       const op=input.op??'author';
-      if(!['login','links','author','logout'].includes(op)) return fail(400);
+      if(!['login','links','author','logout','testerAdd','testerRemove'].includes(op)) return fail(400);
       if(role==='editor'){
         await run(db=>{
           log(db,op==='login'?'editorLogin':'editorLogout','',now);
@@ -89,7 +97,8 @@ export default async function handler(req,res) {
         return res.json({role,stories:op==='login'?catalog.map(({id,version,title})=>({id,version,title:{name:title.name}})):[]});
       }
       const result=await run(db=>{
-        const status=op==='links'?configure(db,input,now):op==='author'?edit(db,input):200;
+        const status=op==='links'?configure(db,input,now):op==='author'?edit(db,input):
+          op==='testerAdd'||op==='testerRemove'?editTester(db,input,now):200;
         if(status!==200) return {status};
         log(db,op,op==='author'?input.story:'',now);
         return {status,write:true,data:dashboard(db)};
