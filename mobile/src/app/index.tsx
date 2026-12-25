@@ -1,10 +1,11 @@
+import { UiText } from '../story/ui-text';
 import { shelfCopy } from '../story/shelf-copy';
 import { testIds, testReader } from '../story/test-reader';
 import { downloadState, hasInstalledPack, needsPack, useDownloads } from '../story/downloads';
 import { DownloadProgress } from '../story/download-progress';
 import { readerCopy } from '../story/reader-copy';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StorySummary } from '../story/story-summary';
 import { bookIds, books, titles, type BookId } from '../story/books';
@@ -12,8 +13,8 @@ import { useLibrary } from '../story/library';
 import { useMemo, useState } from 'react';
 import { ReadingSettings, Sheet } from '../story/reading-settings';
 import { useWindowLayout } from '../story/use-window-layout';
-import { Restore } from '../story/offer';
-import { supported, useStore } from '../story/store';
+import { StoreNotice } from '../story/offer';
+import { useStore } from '../story/store';
 import { Storefront } from '../story/storefront';
 import { shelfPercent } from '../story/engine';
 import { splitShelf } from '../story/discovery';
@@ -35,30 +36,34 @@ export default function Shelf() {
   const tab = selected === 'mine' || selected === 'shop' ? selected : (sections.mine.length ? 'mine' : 'shop');
   const ids = sections[tab];
   const page = [s.page, { paddingHorizontal: layout.gutter, maxWidth: layout.columns ? layout.shelfWidth : 640 }];
-  function open(id: BookId) {
+  function open(id: BookId, preview = false) {
     if (!ready) return;
-    router.push({ pathname: '/book/[id]', params: { id } });
+    router.push({ pathname: '/book/[id]', params: preview ? { id, preview: '1' } : { id } });
   }
   return <SafeAreaView style={s.safe}>
     <View style={page}>
-      <View style={s.mast}><Text style={s.brand}>{copy.brand}</Text><Pressable
-        disabled={!ready} accessibilityRole="button" accessibilityLabel={copy.settings} onPress={() => setSettings(true)} style={s.settings}>
-        <Text style={s.action}>{copy.settings}</Text>
-      </Pressable></View>
+      <View style={s.mast}><Text numberOfLines={1} adjustsFontSizeToFit style={s.brand}>{copy.brand}</Text>
+        <Pressable
+          disabled={!ready} accessibilityRole="button" accessibilityLabel={copy.settings} onPress={() => setSettings(true)} style={s.settings}>
+          <Text style={s.action}>{copy.settings}</Text>
+        </Pressable>
+      </View>
       <View style={s.tabs}>
         {(['mine', 'shop'] as const).map(key => <Pressable key={key} accessibilityRole="tab"
           accessibilityState={{ selected: key === tab }} onPress={() => setSelected(key)}
           style={[s.tab, key === tab && s.active]}>
-          <Text style={[s.tabText, key === tab && s.ink]}>{copy[key]}　{sections[key].length}</Text>
+          <Text style={[s.tabText, key === tab && s.ink]}>{copy[key]}{'\u00a0\u00a0'}{sections[key].length}</Text>
         </Pressable>)}
       </View>
     </View>
-    <ScrollView key={tab + (search || '')} keyboardShouldPersistTaps="handled" contentContainerStyle={[...page, { paddingBottom: 32 }]}>
+    <StoreNotice />
+    <ScrollView key={tab + (search || '')} automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled" contentContainerStyle={[...page, { paddingBottom: 32 }]}>
       {issue ? <Text accessibilityRole="alert" style={s.error}>{issue}</Text> : null}
       {!ready ? <Text style={s.caption}>{copy.loading}</Text> : !ids.length ? <View style={s.empty}>
-        <Text style={s.emptyTitle}>{sections.shop.length ? copy.emptyLibrary : copy.loadFailed}</Text>
+        <UiText style={s.emptyTitle}>{sections.shop.length ? copy.emptyLibrary : copy.loadFailed}</UiText>
         {!!sections.shop.length && <Pressable accessibilityRole="button" onPress={() => setSelected('shop')} style={s.browse}>
-          <Text style={{ color: theme.page, fontWeight: '600' }}>{copy.browse}</Text>
+          <UiText style={{ color: theme.page, fontWeight: '600' }}>{copy.browse}</UiText>
         </Pressable>}
       </View> : tab === 'shop' ? <Storefront key={prefs.language} ids={ids} owned={owned} focusSearch={!!search} open={open} disabled={testReader && busy} /> :
       <View style={layout.columns && s.grid}>
@@ -76,11 +81,11 @@ export default function Shelf() {
         const accent = theme.dark ? theme.color : title.color;
         const status = download?.status === 'loading' ? ' ' + label + (download.percent === undefined ? '' : ' ' + download.percent + '%') : '';
         return <View key={id} style={[s.item, layout.columns && { width: '48%' }]}>
-          <StorySummary id={id} disabled={testReader && busy} onPress={() => open(id)}
+          <StorySummary id={id} showHook={!progress} disabled={testReader && busy} onPress={() => open(id)}
             label={[title.name, title.author?.display_name, reading, action + status].filter(Boolean).join(' ')}>
             {download?.status === 'loading' ? <DownloadProgress label={label} percent={download.percent} /> :
               <View style={s.read}>
-                <Text style={[s.action, { color: accent }]}>{action}  ›</Text>
+                <Text style={[s.action, { color: accent }]}>{action}{'\u00a0›'}</Text>
                 {percent !== undefined && <>
                   <View style={s.track}>
                     <View style={{ width: `${percent}%`, height: '100%', backgroundColor: accent }} />
@@ -118,20 +123,18 @@ export default function Shelf() {
           </Pressable>
         </>}
       </View>}
-      {(tab === 'shop' || supported || testReader) && <Restore />}
     </ScrollView>
     {settings && <Sheet full title={copy.settings} close={() => setSettings(false)}><ReadingSettings main /></Sheet>}
   </SafeAreaView>;
 }
-const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 const shelfStyles = (t: ReturnType<typeof useLibrary>['theme']) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: t.page }, page: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 24 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   mast: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderColor: t.line },
-  settings: { minHeight: 44, justifyContent: 'center', paddingLeft: 12 },
-  brand: { flexShrink: 1, fontFamily: serif, fontSize: 25, color: t.color, letterSpacing: -1 }, caption: { color: t.muted, fontSize: 12 },
-  tabs: { flexDirection: 'row', marginBottom: 16, marginTop: 2 },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 16, borderBottomWidth: 2, borderColor: t.line },
+  settings: { minWidth: 44, alignItems: 'flex-end', minHeight: 44, justifyContent: 'center', paddingLeft: 12 },
+  brand: { flex: 1, ...t.title, fontSize: 26, lineHeight: 36, color: t.color, letterSpacing: t.title.letterSpacing * 2 }, caption: { color: t.muted, fontSize: 12 },
+  tabs: { flexDirection: 'row', marginBottom: 10 },
+  tab: { flex: 1, alignItems: 'center', minHeight: 46, justifyContent: 'center', paddingVertical: 8, borderBottomWidth: 2, borderColor: t.line },
   active: { borderColor: t.color }, tabText: { textAlign: 'center', color: t.muted, fontSize: 15 }, ink: { fontWeight: '700', color: t.color },
   empty: { paddingVertical: 78, alignItems: 'center', gap: 22 }, emptyTitle: { fontSize: 18, color: t.color },
   browse: { padding: 16, backgroundColor: t.color, borderRadius: 10 },

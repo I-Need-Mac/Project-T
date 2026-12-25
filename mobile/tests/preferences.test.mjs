@@ -33,3 +33,18 @@ test('all paper and ink combinations are legible for prose and choices', () => {
     }
   }));
 });
+
+test('language changes tune line height without changing the selected size or spacing', () => {
+  for (const [language, normal] of Object.entries({ ko: 31, ja: 29, en: 28 })) {
+    const prefs = { ...defaults, language, size: 18, spacing: 1 };
+    assert.equal(appearance(prefs).prose.lineHeight, normal);
+    for (let size = 14; size <= 28; size++) {
+      const heights = [0, 1, 2].map(spacing => {
+        const { prose } = appearance({ ...prefs, size, spacing });
+        assert.equal(prose.fontSize, size);
+        return prose.lineHeight;
+      });
+      assert.ok(size < heights[0] && heights[0] < heights[1] && heights[1] < heights[2]);
+    }
+  }
+});

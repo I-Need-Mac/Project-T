@@ -15,6 +15,7 @@ import { catalog, entitled, reconcile } from './access';
 
 type Billing = typeof import('expo-iap');
 type Tester = { id: string; allowed: boolean | null };
+type RestoreResult = (result: StoreMessage) => void;
 type Store = {
   tester: Tester | null;
   priceFailed: boolean;
@@ -22,7 +23,7 @@ type Store = {
   downloadTests: (code: string, only?: BookId) => Promise<void>;
   retry: (id: string) => void;
   owned: BookId[]; awaiting: BookId[]; prices: Partial<Record<BookId, string>>; busy: boolean; message: StoreMessage;
-  buy: (id: BookId) => void; restore: () => void; refresh: () => void;
+  buy: (id: BookId) => void; restore: (onResult: RestoreResult) => void; refresh: () => void;
 };
 const Context = createContext<Store | null>(null);
 export function useStore() {
@@ -122,7 +123,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setBusy(working || !!waiting);
     };
     // Serialize native snapshots, so an older restore cannot undo a new purchase.
-    function sync(restore = false, event?: Purchase, pricesOnly = false) {
+    function sync({ restore = false, event, pricesOnly = false, onResult }: {
+      restore?: boolean; event?: Purchase; pricesOnly?: boolean; onResult?: RestoreResult;
+    } = {}) {
       queue = queue.then(async () => {
         if (!active) return;
         working = true;
@@ -186,18 +189,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             connected = false;
             if (active) setPriceFailed(true);
           }
-          result = 'failed';
+          // A background catalog check must not put a permanent error above the library.
+          if (restore || pricesOnly || event || waiting) result = 'failed';
         } finally {
           if (event && identify(event.productId) === waiting) clear();
           working = false;
-          status(result);
+          // Manual restores report back to Settings, independently of later store events.
+          status(onResult ? '' : result);
+          if (active) onResult?.(result);
         }
       });
     }
     function error(e: { code?: string }) {
       if (!active) return;
       clear();
-      if (e.code === 'already-owned') { sync(true); return; }
+      if (e.code === 'already-owned') { sync({ restore: true }); return; }
       status(e.code === 'user-cancelled' ? 'cancelled' :
         e.code === 'deferred-payment' || e.code === 'pending' ? 'pending' : 'failed');
     }
@@ -210,11 +216,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         status('pending');
         return;
       }
-      sync(false, p);
+      sync({ event: p });
     });
     const failure = api.purchaseErrorListener(error);
     actions.current = {
-      refresh: () => sync(false, undefined, true), restore: () => sync(true),
+      refresh: () => sync({ pricesOnly: true }), restore: onResult => sync({ restore: true, onResult }),
       buy(id) {
         if (working || waiting) return;
         if (!connected) { sync(); return; }
@@ -241,7 +247,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [retry]);
   return <Context.Provider value={{ tester,
     priceFailed, canBuy, downloadTests, retry, owned, awaiting, prices, busy: busy || checkingTester, message,
-    buy: id => { if (canBuy && prices[id] && !busy && !checkingTester && !owned.includes(id) && !awaiting.includes(id)) actions.current.buy(id); }, restore: () => actions.current.restore(), refresh: () => actions.current.refresh() }}>
+    buy: id => { if (canBuy && prices[id] && !busy && !checkingTester && !owned.includes(id) && !awaiting.includes(id)) actions.current.buy(id); }, restore: onResult => actions.current.restore(onResult), refresh: () => actions.current.refresh() }}>
     {children}
   </Context.Provider>;
 }

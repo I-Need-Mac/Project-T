@@ -1,5 +1,6 @@
+import { UiText } from './ui-text';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppearance, useLibrary } from './library';
 import { readerCopy } from './reader-copy';
@@ -47,8 +48,8 @@ export function StoryMenu({ full, reduced, previous, close, open }: Props) {
         backgroundColor: pressed ? t.panel : undefined, opacity: disabled ? .55 : 1 }]}>
       <MenuSymbol icon={icon} />
       <View style={s.copy}>
-        <Text style={[s.label, { color: t.color }]}>{label}</Text>
-        {!!note && <Text numberOfLines={2} style={[s.note, { color: t.muted }]}>{note}</Text>}
+        <UiText style={[s.label, { color: t.color }]}>{label}</UiText>
+        {!!note && <UiText numberOfLines={previous && icon === 'rewind' ? 2 : undefined} style={[s.note, { color: t.muted }]}>{note}</UiText>}
       </View>
       {!disabled && <Text style={{ color: t.muted, fontSize: 23 }}>›</Text>}
     </Pressable>;
@@ -66,7 +67,7 @@ export function StoryMenu({ full, reduced, previous, close, open }: Props) {
           {row('rewind', copy.rewind, previous ?? copy.noCheckpoint, !previous)}
           {row('notes', copy.notes, copy.noteHint)}
           {full && row('endings', copy.endings)}
-          {row('settings', copy.settings, copy.settingsHint)}
+          {row('settings', copy.settings)}
           {row('restart', copy.startOver)}
         </ScrollView>
       </SafeAreaView>
@@ -74,25 +75,44 @@ export function StoryMenu({ full, reduced, previous, close, open }: Props) {
   </View>;
 }
 
-export function RewindDialog({ previous, cancel, confirm }: {
-  previous: string; cancel: () => void; confirm: () => void;
+function MoonDivider() {
+  const t = useAppearance();
+  const gold = t.dark ? '#e0bc7e' : '#99652e';
+  return <View style={s.divider} accessible={false}>
+    <View style={[s.rule, { backgroundColor: gold }]} />
+    <View style={[s.diamond, { backgroundColor: gold }]} />
+    <View style={[s.moon, { backgroundColor: gold }]}>
+      <View style={[s.moon, { backgroundColor: t.page, left: 6, top: -4 }]} />
+    </View>
+    <View style={[s.diamond, { backgroundColor: gold }]} />
+    <View style={[s.rule, { backgroundColor: gold }]} />
+  </View>;
+}
+
+export function StoryConfirmDialog({ title, info, action, previous, retained, cancel, confirm }: {
+  title: string; info: string; action: string; previous?: string; retained?: string;
+  cancel: () => void; confirm: () => void;
 }) {
   const t = useAppearance();
   const copy = readerCopy[useLibrary().prefs.language];
-  return <View style={[s.shade, { alignItems: 'center', justifyContent: 'center', padding: 20 }]}>
+  return <View style={[s.shade, { alignItems: 'center', justifyContent: 'center', padding: 20 }, retained && { backgroundColor: '#100f11a8' }]}>
     <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={cancel} />
     <View accessibilityViewIsModal style={[s.dialog, { backgroundColor: t.page }]}>
       <ScrollView>
-        <Text accessibilityRole="header" style={{ color: t.color, fontSize: 19, fontWeight: '700' }}>{copy.rewindQuestion}</Text>
-        <Text style={[s.quote, { backgroundColor: t.panel, color: t.color }]}>{previous}</Text>
-        <Text style={{ fontSize: 15, lineHeight: 23, color: t.muted }}>{copy.rewindInfo}</Text>
+        {retained && <MoonDivider />}
+        <UiText accessibilityRole="header" style={[{ color: t.color, fontSize: 19, fontWeight: '700' }, retained && s.restartTitle]}>{title}</UiText>
+        {previous && <Text style={[s.quote, { backgroundColor: t.panel, color: t.color }]}>{previous}</Text>}
+        {retained ? <View style={{ gap: 4, marginTop: 15 }}>
+          <UiText style={[s.restartBody, { color: t.muted }]}>{info}</UiText>
+          <UiText style={[s.restartBody, { color: t.color, fontWeight: '600' }]}>{retained}</UiText>
+        </View> : <UiText style={{ fontSize: 15, lineHeight: 23, color: t.muted }}>{info}</UiText>}
       </ScrollView>
-      <View style={s.buttons}>
-        <Pressable accessibilityRole="button" onPress={cancel} style={[s.button, { backgroundColor: t.panel }]}>
+      <View style={[s.buttons, retained && { marginTop: 26 }]}>
+        <Pressable accessibilityRole="button" onPress={cancel} style={({ pressed }) => [s.button, { backgroundColor: t.panel, opacity: pressed ? 0.65 : 1 }, retained && { backgroundColor: t.page, borderWidth: 1, borderColor: t.line }]}>
           <Text style={{ color: t.color }}>{copy.cancel}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={confirm} style={[s.button, { backgroundColor: t.color }]}>
-          <Text style={{ color: t.page, fontWeight: '700' }}>{copy.goBack}</Text>
+        <Pressable accessibilityRole="button" onPress={confirm} style={({ pressed }) => [s.button, { backgroundColor: t.color, opacity: pressed ? 0.65 : 1 }, retained && { flex: 1.55 }]}>
+          <Text style={{ color: t.page, fontWeight: '700' }}>{action}</Text>
         </Pressable>
       </View>
     </View>
@@ -105,14 +125,21 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 8, paddingVertical: 12 },
   title: { flex: 1, fontSize: 21, fontWeight: '700' },
   close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 17, minHeight: 60, borderTopWidth: StyleSheet.hairlineWidth },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 12, minHeight: 54, borderTopWidth: StyleSheet.hairlineWidth },
   copy: { flex: 1 },
   label: { fontSize: 16, lineHeight: 23, fontWeight: '600' },
   note: { fontSize: 13, lineHeight: 19, marginTop: 4 },
+  divider: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11, marginTop: 8, marginBottom: 18 },
+  rule: { width: 42, height: 1, opacity: .48 },
+  diamond: { width: 4, height: 4, transform: [{ rotate: '45deg' }] },
+  moon: { width: 24, height: 24, borderRadius: 12 },
+  restartTitle: { fontFamily: Platform.select({ ios: 'AppleMyungjo', android: 'serif', default: 'AppleMyungjo, serif' }),
+    textAlign: 'center', fontSize: 22, lineHeight: 32 },
+  restartBody: { fontSize: 15, lineHeight: 23, textAlign: 'center' },
   dialog: { width: '100%', maxWidth: 380, maxHeight: '85%', borderRadius: 20, padding: 22 },
   quote: { marginVertical: 16, padding: 12, borderRadius: 10, fontSize: 16, lineHeight: 23 },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 20 },
-  button: { flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  button: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   icon: { width: 24, height: 24 },
   rail: { position: 'absolute', left: 2, height: 1.7, width: 20, borderRadius: 1 },
   knob: { position: 'absolute', top: -2, width: 6, height: 6, borderRadius: 3 },

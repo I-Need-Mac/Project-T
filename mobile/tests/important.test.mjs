@@ -28,7 +28,10 @@ test('only the latest decision survives, including reaction and inventory, witho
   const back = rewindImportant(end);
   assert.deepEqual(back.run, c.run);
   assert.equal(back.cursor.choices, true);
-  assert.deepEqual(reload(back).endings, []);
+  assert.equal(end.newEnding, 'end');
+  assert.deepEqual(reload(back).endings, ['end']);
+  assert.equal(back.newEnding, undefined);
+  assert.equal(choose(book, back, 'skip').newEnding, undefined);
   assert.deepEqual(choose(book, back, 'skip').endings, ['end']);
   assert.equal(rewindImportant(reload(back)).important, null);
   assert.equal(choose(book, back, 'skip').important, null);

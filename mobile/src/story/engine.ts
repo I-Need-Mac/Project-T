@@ -210,13 +210,13 @@ export function choose(book: Book, progress: Progress, id: string, roll = Math.r
 }
 
 export function rewindImportant(progress: Progress): Progress {
-  const { important, run, newEnding, ...rest } = progress;
+  const { important, run, endings, excerpt } = progress;
   if (!important) return progress;
   const { index, inventory } = important;
   const entry = run.history[index];
   if (!entry) return progress;
-  const endings = newEnding === run.node ? rest.endings.filter(id => id !== newEnding) : rest.endings;
-  return { ...rest, endings, important: null, cursor: { end: 0, offset: 0, choices: true }, run: {
+  // A checkpoint rolls back the run, never the collection.
+  return { ...(excerpt && { excerpt }), endings, important: null, cursor: { end: 0, offset: 0, choices: true }, run: {
     node: entry.node, ...(entry.assignment && { assignment: entry.assignment }), ...(entry.reaction && { reaction: entry.reaction }), inventory,
     turns: run.turns - (run.history.length - index), history: run.history.slice(0, index),
   } };
@@ -274,7 +274,7 @@ export function restore(book: Book, value: unknown): Progress | null {
     ...(record.newEnding === record.run.node && Object.hasOwn(book.endings, record.newEnding) && { newEnding: record.newEnding }),
     run: record.run,
     important: savedDecision(book, record.run, record.important),
-    endings: record.endings.filter(id => Object.hasOwn(book.endings, id)),
+    endings: [...new Set(record.endings.filter(id => Object.hasOwn(book.endings, id)))],
   };
 }
 

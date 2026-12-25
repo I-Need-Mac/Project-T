@@ -19,5 +19,7 @@ export function discover(ids: string[], titles: Record<string, Title>, catalog: 
     const { name, author } = titles[id];
     return !terms || [name, author?.display_name, catalog[id].genre].some(value => value && normalize(value).includes(terms));
   });
-  return { genres, selected, ranked, results, filtering: !!(terms || selected) };
+  const filtering = !!(terms || selected);
+  const highlights = !filtering && ids.length > 1 ? (ranked.length ? ranked : ids).slice(0, 10) : [];
+  return { genres, selected, ranked, results, filtering, highlights };
 }
