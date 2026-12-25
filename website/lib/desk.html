@@ -38,6 +38,7 @@
 <p class="hint">방문은 네트워크와 기기 유형을 기준으로 추정합니다. 같은 네트워크의 같은 기기 유형은 한 건으로 합쳐질 수 있습니다. 동일 페이지의 30초 이내 반복 조회는 제외합니다.</p>
 </section>
 <section id="works" hidden>
+<div class="panel"><h2>작품 공개 범위</h2><p>웹과 앱의 목록에 적용됩니다. 모두 숨김은 테스터와 구매자에게도 표시되지 않습니다. 구매 내역과 읽던 기록은 유지됩니다.</p><div id="visibility"></div></div>
 <div id="sales" class="cards"></div>
 <div class="panel"><h2>앱 구매 전환</h2><div class="scroll" id="conversion"></div>
 <p class="hint">선택 기간에 같은 작품을 미리 보거나 구매를 시도한 뒤 구매가 확인된 방문자를 집계합니다. 전체 행에서는 여러 작품을 이용한 방문자를 한 번만 셉니다.</p></div>
@@ -49,6 +50,9 @@
 </section>
 <section id="downloads" hidden>
 <div class="cards" id="traffic"></div>
+<div class="panel"><h2>유입 경로별 스토어 이동</h2><div id="storeSources" class="scroll"></div>
+<p class="hint">링크에 표시한 출처를 기준으로 집계합니다. 같은 방문자가 같은 스토어로 30초 이내에 다시 이동하면 처음 한 건만 셉니다. 출처가 없거나 집계 시작 전인 기록은 기타·미분류에 포함됩니다.</p>
+<div class="share"><button type="button" id="copyProfile">Instagram 프로필 링크 복사</button><button type="button" id="copyDm">Instagram 공용 DM 링크 복사</button></div><h3>일본 릴스 DM 링크</h3><div class="share"><button type="button" id="copyIntro">전체 티저 복사</button><button type="button" id="copyRyta">RYTA 복사</button><button type="button" id="copyLab">the LAB 복사</button><button type="button" id="copyBell">두 번 울린 종 복사</button></div></div>
 <div class="panel editor"><h2>앱 배포 링크</h2>
 <p class="hint">공유 주소를 열면 iPhone과 iPad는 App Store로, Android는 Google Play로 이동합니다. PC에서는 스토어를 선택합니다.</p>
 <div class="share"><a href="/download?choose=1" id="share" target="_blank" rel="noopener">/download</a><button id="copy">주소 복사</button></div>

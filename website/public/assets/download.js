@@ -2,7 +2,9 @@ const message=document.querySelector('#message');
 const query=new URLSearchParams(location.search);
 const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const platform=ios?'ios':/Android/i.test(navigator.userAgent)?'android':null;
-const dest=key=>'/api/store?action=go&platform='+key;
+const tags=query.getAll('src');
+const suffix=tags.length===1 && ['profile','dm','dm_intro_ja','dm_ryta_ja','dm_lab_ja','dm_bell_ja'].includes(tags[0]) ? '&src='+tags[0] : '';
+const dest=key=>'/api/store?action=go&platform='+key+suffix;
 if(platform && !query.has('choose')){
   location.replace(dest(platform));
 } else fetch('/api/store?action=links',{cache:'no-store'}).then(async response=>{

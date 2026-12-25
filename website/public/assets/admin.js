@@ -25,7 +25,7 @@ const names={home:'홈',app:'앱 실행',play:'미리보기',download:'다운로
   direct:'직접 방문',internal:'내부 이동',external:'외부 사이트',search:'검색',social:'소셜','app-ios':'iOS 앱','app-android':'Android 앱',PC:'기타 웹',Android:'Android 웹',iOS:'iOS 웹',
   page:'페이지 조회',preview:'미리보기 시작',full:'본편 읽기',sampleEnd:'미리보기 끝',ending:'결말 도달',buy:'구매 시도',purchase:'구매 확인',
   start:'본편 요청',complete:'본편 다운로드 완료',error:'본편 다운로드 실패',sampleDownload:'미리보기 다운로드',sampleError:'미리보기 실패',out:'스토어 이동',ios:'App Store',android:'Google Play',
-  testerAdd:'테스터 등록',testerRemove:'테스터 해제',editorLogin:'스토리 편집자 로그인',editorLogout:'스토리 편집자 로그아웃',login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
+  visibility:'작품 공개 범위 변경',testerAdd:'테스터 등록',testerRemove:'테스터 해제',editorLogin:'스토리 편집자 로그인',editorLogout:'스토리 편집자 로그아웃',login:'로그인',logout:'로그아웃',links:'배포 링크 저장',author:'작가 정보 저장'};
 const title=id=>data.stories.find(s=>s.id===id)?.title.name || '—';
 const tabs=[...document.querySelectorAll('[data-tab]')];
 let editor;
@@ -122,6 +122,20 @@ function render(){
     return;
   }
   const m=data.metrics;
+  el('visibility').replaceChildren(...data.stories.map(({id,title})=>{
+    const row=node('form',null,'tools'), label=node('label',title.name+'　'), select=node('select');
+    for(const [value,name] of Object.entries({public:'전체 공개',test:'테스터만 공개',hidden:'모두 숨김'}))
+      select.add(new Option(name,value));
+    select.value=data.visibility?.[id] ?? 'public';
+    label.append(select);
+    row.append(label,node('button','저장'));
+    row.onsubmit=e=>{
+      e.preventDefault();
+      if(select.value!==(data.visibility?.[id] ?? 'public'))
+        request({op:'visibility',story:id,mode:select.value,revision:data.revision});
+    };
+    return row;
+  }));
   renderTesters(data.testers ?? []);
   const previous=story.value;
   story.replaceChildren(...data.stories.map(s=>new Option(s.title.name+' · '+(s.title.author?.display_name ?? '미정'),s.id)));
@@ -165,6 +179,9 @@ function render(){
   })]);
   table('transfers',[['작품','버전','미리보기 완료','미리보기 실패','본편 요청','본편 완료','본편 실패'],...data.stories.map(s=>[s.title.name,'v'+s.version,...['sampleDownload','sampleError','start','complete','error'].map(k=>count(k,s.id))])]);
   stats('traffic',[['다운로드 페이지',count('page','download')],['스토어 이동',count('out')],['App Store 이동',count('out','ios')],['Google Play 이동',count('out','android')]]);
+  const sourceNames={profile:'Instagram 프로필',dm:'Instagram DM · 공용',dm_intro_ja:'일본 DM · 전체 티저',dm_ryta_ja:'일본 DM · RYTA',dm_lab_ja:'일본 DM · the LAB',dm_bell_ja:'일본 DM · 두 번 울린 종',other:'기타·미분류'};
+  if(el('storeSources')) table('storeSources',[['유입 경로','App Store','Google Play','합계'],
+    ...(m.storeSources??[]).map(r=>[sourceNames[r.source],r.ios,r.android,r.ios+r.android])]);
   table('recent',[['한국 시간','활동','대상','기기','국가'],...m.recent.map(e=>[time(e.last),names[e.kind],names[e.item]||title(e.item),names[e.device]||e.device,e.country])]);
   table('history',[['한국 시간','작업','작품'],...m.audit.map(a=>[time(a.at),names[a.action],title(a.item)])]);
   dirty=false;
@@ -224,6 +241,13 @@ el('edit').onsubmit=e=>{
     {id:author.value==='new'?null:author.value,name:el('name').value,bio:el('bio').value}:null});
 };
 story.onchange=select;author.onchange=profile;
+for(const [id,src] of [['copyProfile','profile'],['copyDm','dm'],['copyIntro','dm_intro_ja'],['copyRyta','dm_ryta_ja'],['copyLab','dm_lab_ja'],['copyBell','dm_bell_ja']]){
+  el(id)?.addEventListener('click',async()=>{
+    const url=location.origin+'/download?src='+src;
+    try {await navigator.clipboard.writeText(url);statusText.textContent=url+' 복사 완료';}
+    catch {statusText.textContent=url;}
+  });
+}
 el('copy').onclick=async()=>{
   try {await navigator.clipboard.writeText(el('share').textContent);statusText.textContent='공유 주소를 복사했습니다.';}
   catch{statusText.textContent=el('share').textContent;}
@@ -241,7 +265,7 @@ el('exit').onclick=()=>{
 };
 el('csv').onclick=()=>{
   const rows=[['날짜','방문','조회'],...series().map(r=>[date(r.day),r.visitors,r.views]),[]];
-  for(const id of ['access','conversion','progress','funnel','transfers'])for(const row of el(id).querySelectorAll('tr')) rows.push(Array.from(row.cells,c=>c.textContent));
+  for(const id of ['access','conversion','progress','funnel','transfers','storeSources'])for(const row of el(id)?.querySelectorAll('tr')??[]) rows.push(Array.from(row.cells,c=>c.textContent));
   rows.push([],['항목','대상','집계'],...data.metrics.totals.map(r=>[r.kind,r.item,r.n]));
   const content=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=node('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));

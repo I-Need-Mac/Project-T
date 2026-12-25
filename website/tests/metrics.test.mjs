@@ -90,3 +90,29 @@ test('progress handles branches, cycles, unreachable nodes and distinct preview 
  assert.equal(meter(run('lost')),undefined);
  assert.equal(readingMeter(book,['c'])(run('c','a')),100);
 });
+
+test('store source counts partition redirects across sources, platforms, dates and legacy rows',()=>{
+  const db=open(':memory:');
+  const who={day:100,visitor:'one',device:'web',country:'JP'};
+  const out=(tag,ms,platform='ios')=>capture(db,who,'out',platform,tag,ms);
+  out('',0);
+  out('profile',30000);
+  assert.equal(out('dm',31000),false);
+  out('dm',60000);
+  out('dm',60000,'android');
+  who.day++;
+  out('profile',90000,'android');
+  const report=days=>summary(db,who.day,days).storeSources.map(r=>[r.source,r.ios,r.android]);
+  const reels=['dm_intro_ja','dm_ryta_ja','dm_lab_ja','dm_bell_ja'];
+  const empty=reels.map(k=>[k,0,0]);
+  assert.deepEqual(report(7),[['profile',1,1],['dm',1,1],...empty,['other',1,0]]);
+  assert.deepEqual(report(1),[['profile',0,1],['dm',0,0],...empty,['other',0,0]]);
+  out('dm_intro_ja',120000);
+  out('dm_bell_ja',150000);
+  out('dm_bell_ja',150000,'android');
+  assert.deepEqual(report(1).slice(2),[['dm_intro_ja',1,0],['dm_ryta_ja',0,0],['dm_lab_ja',0,0],['dm_bell_ja',1,1],['other',0,0]]);
+  who.day=130;
+  out('',100000);
+  assert.equal(db.prepare('select min(day) d from store_sources').get().d,101);
+  db.close();
+});

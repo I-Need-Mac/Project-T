@@ -3,8 +3,8 @@ import { testers, editTester, testerId } from '../lib/testers.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
 import editorVersions from '../lib/editor-versions.json' with {type:'json'};
 import { roleFor } from '../lib/admin-auth.js';
-import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
-import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl } from '../lib/metrics.js';
+import { run, dayAt, readStore, setVisibility, ids, edit, record } from '../lib/database.js';
+import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeTags, storeUrl } from '../lib/metrics.js';
 
 export default async function handler(req,res) {
   const query=new URL(req.url,'https://localhost').searchParams;
@@ -25,6 +25,13 @@ export default async function handler(req,res) {
     if(req.method==='OPTIONS') return res.status(204).end();
   }
   try {
+    if(action==='catalog' && req.method==='POST'){
+      const id=testerId(req.body?.key);
+      if(!id) return fail(400);
+      const {data}=await run(db=>({data:readStore(db,day,false,!!db.prepare('select 1 from testers where id=?').get(id))}));
+      data.stories=await publishedStories(data.stories);
+      return res.json(data);
+    }
     if(action==='tester'){
       if(req.method!=='POST') return fail(405);
       const id=testerId(req.body?.key);
@@ -38,10 +45,12 @@ export default async function handler(req,res) {
     }
     if(req.method==='GET' && action==='go') {
       const platform=query.get('platform');
+      const tags=query.getAll('src');
+      const source=tags.length===1 && storeTags.includes(tags[0]) ? tags[0] : '';
       if(!['ios','android'].includes(platform)) return fail(400);
       const {url}=await run(db=>{
         const url=storeUrl(platform,links(db)[platform]);
-        const write=!!(url && address && secret && capture(db,visitorInfo(req,day,address,secret),'out',platform));
+        const write=!!(url && address && secret && capture(db,visitorInfo(req,day,address,secret),'out',platform,source,now));
         return {url,write};
       });
       res.setHeader('Location',url||'/download?choose=1');
@@ -53,7 +62,7 @@ export default async function handler(req,res) {
     if(req.method==='GET' && ['admin','catalog','rankings','author'].includes(action)) {
       const {data}=await run(db=>({data:admin?dashboard(db):readStore(db,day)}));
       if(action==='catalog') data.stories=await publishedStories(data.stories);
-      if(!admin) res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=30');
+
       if(action==='author'){
         const author=data.authors.find(a=>a.slug===query.get('id'));
         if(!author) return fail(404);
@@ -68,7 +77,7 @@ export default async function handler(req,res) {
     if(!input || typeof input!=='object') return fail(400);
     if(admin){
       const op=input.op??'author';
-      if(!['login','links','author','logout','testerAdd','testerRemove'].includes(op)) return fail(400);
+      if(!['login','links','author','logout','visibility','testerAdd','testerRemove'].includes(op)) return fail(400);
       if(role==='editor'){
         await run(db=>{
           log(db,op==='login'?'editorLogin':'editorLogout','',now);
@@ -78,10 +87,10 @@ export default async function handler(req,res) {
           .map(({id,title})=>({id,version:editorVersions[id],title:{name:title.name}})):[]});
       }
       const result=await run(db=>{
-        const status=op==='links'?configure(db,input,now):op==='author'?edit(db,input):
+        const status=op==='links'?configure(db,input,now):op==='visibility'?setVisibility(db,input):op==='author'?edit(db,input):
           op==='testerAdd'||op==='testerRemove'?editTester(db,input,now):200;
         if(status!==200) return {status};
-        log(db,op,op==='author'?input.story:'',now);
+        log(db,op,op==='author'||op==='visibility'?input.story:'',now);
         return {status,write:true,data:dashboard(db)};
       });
       return result.status===200?res.json(result.data):fail(result.status);

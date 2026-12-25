@@ -7,6 +7,9 @@ export const schema = `
     day integer, visitor text, kind text, item text, device text, country text, source text,
     first integer, last integer, times integer, peak integer,
     primary key(day,visitor,kind,item)) without rowid;
+  create table if not exists store_sources(
+    day integer, platform text, source text, times integer not null,
+    primary key(day,platform,source)) without rowid;
   create table if not exists audit(at integer, action text, item text);
 `;
 export function storeUrl(platform, raw) {
@@ -34,6 +37,7 @@ export function log(db, action, item='', now=Date.now()) {
   db.prepare('insert into audit values(?,?,?)').run(now,action,item);
   db.prepare('delete from audit where at<? or rowid not in (select rowid from audit order by rowid desc limit 500)').run(now-90*86400000);
 }
+export const storeTags=['profile','dm','dm_intro_ja','dm_ryta_ja','dm_lab_ja','dm_bell_ja'];
 export const pages=['home','play','authors','support','market','studio','privacy','download','app'];
 export const storyEvents=['preview','full','sampleEnd','start','complete','error','buy','purchase','ending','sampleDownload','sampleError'];
 export function visitorInfo(req, day, address, secret, client) {
@@ -57,7 +61,15 @@ export function capture(db,who,kind,item='',source='',now=Date.now(),percent=nul
     where (excluded.peak is not null and excluded.peak>coalesce(peak,-1))
        or (excluded.peak is null and excluded.last-last>=? and times<200)`)
     .run(day,visitor,kind,item,device,country,source,now,now,reading?percent:null,gap).changes;
-  if(changed) db.prepare('delete from events where day<?').run(day-29);
+  if(changed) {
+    // Attribute only accepted redirects, sharing the existing per-platform deduplication window.
+    if(kind==='out' && storeTags.includes(source)){
+      db.prepare(`insert into store_sources values(?,?,?,1)
+        on conflict(day,platform,source) do update set times=times+1`).run(day,item,source);
+    }
+    db.prepare('delete from events where day<?').run(day-29);
+    db.prepare('delete from store_sources where day<?').run(day-29);
+  }
   return changed>0;
 }
 
@@ -65,6 +77,18 @@ export function summary(db,day,days,now=Date.now()) {
   const from=day-days+1;
   const rows=(sql,...params)=>db.prepare(sql).all(...params);
   const totals=rows(`select kind,item,sum(times) n from events where day between ? and ? group by kind,item`,from,day);
+  const tagged=rows(`select source,platform,sum(times) n from store_sources
+    where day between ? and ? group by source,platform`,from,day);
+  const storeSources=[...storeTags,'other'].map(source=>{
+    const result={source};
+    for(const platform of ['ios','android']){
+      const total=totals.find(r=>r.kind==='out'&&r.item===platform)?.n??0;
+      const attributed=tagged.filter(r=>r.platform===platform);
+      result[platform]=source==='other' ? total-attributed.reduce((n,r)=>n+r.n,0)
+        : attributed.find(r=>r.source===source)?.n??0;
+    }
+    return result;
+  });
   const readers=rows('select story item,count(*) n from hits where day between ? and ? group by story',from,day);
   const daily=rows(`select day,count(distinct visitor) visitors,sum(times) views from events
     where day between ? and ? and kind='page' group by day order by day`,from,day);
@@ -104,7 +128,7 @@ export function summary(db,day,days,now=Date.now()) {
     select kind,item,count(*) readers,round(avg(pct),1) average,
       sum(pct>=10) p10,sum(pct>=30) p30,sum(pct>=50) p50,sum(pct>=70) p70,
       sum(pct>=90) p90,sum(pct=100) finished from readers group by kind,item`,from,day);
-  return {day,days,now,totals,readers,daily,conversion,access,progress,recent,visitors:visitors(days),today:visitors(1),week:visitors(7),month:visitors(30),
+  return {day,days,now,totals,storeSources,readers,daily,conversion,access,progress,recent,visitors:visitors(days),today:visitors(1),week:visitors(7),month:visitors(30),
     active:db.prepare('select count(distinct visitor) n from events where last>=?').get(now-300000).n,
     devices:breakdown('device'),countries:breakdown('country'),sources:breakdown('source'),
     audit:rows('select * from audit where at>=? order by rowid desc limit 100',now-90*86400000)};
