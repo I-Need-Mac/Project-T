@@ -16,10 +16,10 @@ async function openDownload(search,userAgent='Desktop'){
   return {redirect,...elements};
 }
 test('desktop and manual choice retain a single allowed source on both links', async()=>{
-  for(const [query,ua,tag] of [['?src=profile','Desktop','&src=profile'],['?choose=1&src=dm','iPhone','&src=dm'],['?src=profile&src=dm','Desktop',''],['?src=dm_bell_ja','Desktop','&src=dm_bell_ja'],['?src=dm_intro_ja&src=dm_bell_ja','Desktop',''],['?src=unknown','Desktop','']]){
+  for(const [query,ua,tag] of [['?src=profile','Desktop','&src=profile'],['?choose=1&src=dm','iPhone','&src=dm'],['?src=profile&src=dm','Desktop',''],['?src=dm_bell_ja','Desktop','&src=dm_bell_ja'],['?src=dm_intro_ja&src=dm_bell_ja','Desktop',''],['?src=unknown','Desktop',''],['?utm_source=newsletter','Desktop','&utm_source=newsletter']]){
     const page=await openDownload(query,ua);
     assert.equal(page.redirect,undefined);
-    for(const platform of ['ios','android']) assert.equal(page[platform].href,'/api/store?action=go&platform='+platform+tag);
+    for(const platform of ['ios','android']) assert.equal(page[platform].href,'/api/store?action=go&platform='+platform+'&manual=1'+tag);
   }
 });
 test('mobile fallback forwards only the source tag',async()=>{
