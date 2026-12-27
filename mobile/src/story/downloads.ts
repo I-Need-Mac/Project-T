@@ -17,7 +17,9 @@ import * as db from './supabase';
 import { interfaceAudio, mountAudio } from './interface-audio';
 const uiBase = db.publicMedia + '/ui/1/';
 const root = process.env.EXPO_PUBLIC_STORY_STORE_URL?.replace(/\/+$/, '') || undefined;
-const indexKey = (testReader ? 'project-t.test.catalog.v1.' : 'project-t.catalog.v1.') + (root ?? db.project);
+const storageKey = (testReader ? 'project-t.test.catalog.v1.' : 'project-t.catalog.v1.') + (root ?? db.project);
+// Keep installed purchase pointers across upgrades, but never trust the old unfiltered list.
+const indexKey = root || testReader ? storageKey : storageKey + '.public';
 const cards = new Map<string, Card>();
 const previews = new Map<string, Pack>();
 const installed = new Map<string, number>();
@@ -26,7 +28,7 @@ const bundled = new Set(bookIds);
 export const needsPack = (id: string) => cards.has(id) && installed.get(id) !== cards.get(id)?.version;
 export const hasInstalledPack = (id: string) => installed.has(id);
 export const isRemote = (id: string) => cards.has(id);
-const pointer = (id: string, demo = false) => indexKey + (demo ? '.preview.' : '.') + id;
+const pointer = (id: string, demo = false) => storageKey + (demo ? '.preview.' : '.') + id;
 const path = (p: Card) => '/' + p.id + '/' + p.version + '/';
 const publicBase = (p: Card) => (root ?? db.publicMedia) + path(p);
 const folder = (p: Card, demo = false) => fs.documentDirectory + (testReader ? 'test-' : '') + (demo ? 'story-previews' : 'story-packs') + path(p);
@@ -75,7 +77,7 @@ function mount(pack: Pack, base: string, urls?: Record<string, string>) {
   titles[p.id] = { ...title, author: cards.get(p.id)?.title.author, rank: cards.get(p.id)?.title.rank };
   catalog[p.id] = store;
   cues[p.id] = p.cues;
-  if (!bookIds.includes(p.id)) bookIds.push(p.id);
+  // Only the catalog can add a title. Downloads may finish after it was hidden.
 }
 
 async function request(path: string, body?: object) {
@@ -115,8 +117,14 @@ function addIndex(entries: unknown) {
     try {
       const p = validateCard(entry);
       const prior = cards.get(p.id);
-      if (bundled.has(p.id) || (prior && (prior.store.sku !== p.store.sku || prior.version >= p.version))
+      if (bundled.has(p.id) || (prior && (prior.store.sku !== p.store.sku || prior.version > p.version))
         || bookIds.some(id => id !== p.id && catalog[id].sku === p.store.sku)) continue;
+      // Weekly ranks can change without a new pack. Keep the mounted, localized artwork.
+      if (prior?.version === p.version) {
+        prior.title.rank = p.title.rank;
+        titles[p.id].rank = p.title.rank;
+        continue;
+      }
       cards.set(p.id, p);
       const key = (name: string) => p.id + ':' + p.version + ':' + name;
       for (const [name, asset] of Object.entries(p.assets)) artwork[key(name)] = { uri: publicBase(p) + asset.file };
@@ -126,11 +134,39 @@ function addIndex(entries: unknown) {
   }
 }
 
+async function fetchCatalog() {
+  const { stories, testOnly } = await shopListings();
+  const visible = new Set(stories.map(s => s.id));
+  addIndex(stories);
+  bookIds.splice(0, bookIds.length, ...bookIds.filter(id => visible.has(id)));
+  for (const id of cards.keys()) if (visible.has(id) && !bookIds.includes(id)) bookIds.push(id);
+  await AsyncStorage.setItem(indexKey, JSON.stringify(stories.filter(s => !testOnly.includes(s.id)))).catch(() => {});
+}
+
+export async function refreshCatalog() {
+  if (root || testReader) return false;
+  const before = new Map(bookIds.map(id => [id, titles[id].rank]));
+  await fetchCatalog();
+  const added = bookIds.filter(id => !before.has(id));
+  await Promise.allSettled(added.map(async id => {
+    const p = cards.get(id)!;
+    await cached(p).catch(() => {});
+    if (!installed.has(id)) await cached(p, true);
+  }));
+  if (added.length || before.size !== bookIds.length) return true;
+  if (bookIds.some(id => before.get(id) !== titles[id].rank)) {
+    // Notify the shelf without restarting billing or resetting the open reader.
+    snapshot = { ...snapshot };
+    listeners.forEach(listener => listener());
+  }
+  return false;
+}
+
 async function bootstrap() {
   if (!root) {
     try {
-      addIndex(await shopListings().catch(() => db.listings()));
-      await AsyncStorage.setItem(indexKey, JSON.stringify([...cards.values()]));
+      if (testReader) addIndex(await db.listings());
+      else await fetchCatalog();
     } catch (error) {
       if (__DEV__) console.warn('Using saved catalog', error);
       addIndex(JSON.parse(await AsyncStorage.getItem(indexKey) ?? '[]'));

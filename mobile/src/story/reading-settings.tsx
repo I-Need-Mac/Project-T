@@ -1,6 +1,9 @@
+import { UiText } from './ui-text';
 import Constants from 'expo-constants';
 import * as Clipboard from 'expo-clipboard';
-import { useStore } from './store';
+import { supported, useStore } from './store';
+import { shelfCopy, type StoreMessage } from './shelf-copy';
+import { bookIds } from './books';
 import { languages, type StoryLanguage } from './locale';
 import { settingsCopy } from './settings-copy';
 import { BackButton } from './reader-icons';
@@ -10,7 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSound, musicKeys, musicTitle } from './sound';
 import { defaults, papers, readingSpeeds } from './preferences';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, Linking, Modal, Switch, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, Switch, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TypedText } from './typed-text';
 import { useLibrary } from './library';
@@ -89,7 +92,11 @@ const accountLabels = {
 export function ReadingSettings({ main = false }: { main?: boolean }) {
   const { prefs: p, theme: t, configure, speed } = useLibrary();
   const ui = settingsCopy[p.language];
-  const { tester } = useStore();
+  const { tester, busy, restore } = useStore();
+  const storeCopy = shelfCopy[p.language];
+  const [restoreResult, setRestoreResult] = useState<StoreMessage | 'restoring'>('');
+  const restoring = restoreResult === 'restoring';
+  const restoreDisabled = restoring || busy || !bookIds.length;
   const account = accountLabels[p.language];
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -107,22 +114,23 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
   const { play, setPreview, reading, musicPlayer } = useSound();
   const [song, setSong] = useState(0);
   const [tab, setTab] = useState(0);
+  const help = main && tab === tabs.length;
   const [replay, setReplay] = useState(0);
   const [reset, setReset] = useState(false);
   const accent = t.dark ? '#efb9d6' : '#693753';
   const ink = { color: t.color };
-  const note = { color: t.muted, lineHeight: 21, fontSize: 14 };
+  const note = { color: t.muted, lineHeight: p.language === 'ko' ? 21 : 20, fontSize: 14 };
   const card = [styles.card, { backgroundColor: t.card, borderColor: t.line }];
   useEffect(() => {
     setPreview(tab === 2 && !reading ? musicKeys[song] ?? null : null);
     return () => setPreview(null);
   }, [tab, setPreview, reading, song]);
 
-  function button(label: string, press: () => void, disabled = false, name = label) {
+  function button(label: string, press: () => void, disabled = false, name = label, compact = false) {
     return <Pressable accessibilityRole="button" accessibilityLabel={name} accessibilityState={{ disabled }}
-      disabled={disabled} onPress={press} style={({ pressed }) => [styles.button,
+      disabled={disabled} onPress={press} style={({ pressed }) => [styles.button, compact && { flexGrow: 0, paddingHorizontal: 8 },
         { backgroundColor: t.panel, opacity: disabled ? .4 : pressed ? .65 : 1 }]}>
-      <Text style={[styles.label, ink]}>{label}</Text>
+      <UiText style={[styles.label, ink, { textAlign: 'center' }]}>{label}</UiText>
     </Pressable>;
   }
   function group(labels: string[], selected: number, select: (index: number) => void, navigation = false) {
@@ -130,20 +138,20 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
       {labels.map((label, i) => <Pressable key={label} accessibilityRole={navigation ? 'tab' : 'radio'}
         accessibilityState={navigation ? { selected: selected === i } : { checked: selected === i }}
         onPress={() => select(i)} style={[styles.option, selected === i && { backgroundColor: accent }]}>
-        <Text style={{ color: selected === i ? t.page : t.color, fontWeight: selected === i ? '700' : '400', fontSize: 15, textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+        <UiText style={{ color: selected === i ? t.page : t.color, fontWeight: selected === i ? '700' : '400', fontSize: 15, textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit>{label}</UiText>
       </Pressable>)}
     </View>;
   }
   function toggle(label: string, key: 'music' | 'effects' | 'illustrations' | 'motion' | 'follow' | 'bold') {
     return <View style={styles.row}>
-      <Text style={[styles.label, ink]}>{label}</Text>
+      <UiText style={[styles.label, ink]}>{label}</UiText>
       <Switch accessibilityLabel={label} value={p[key]} trackColor={{ true: accent, false: t.line }}
         onValueChange={value => configure({ [key]: value })} />
     </View>;
   }
-  function volume(label: string, key: 'musicLevel' | 'effectsLevel', enabled: boolean) {
-    return <View style={[styles.row, !enabled && { opacity: .5 }]}>
-      <Slider style={{ flex: 1, height: 44 }} accessibilityLabel={label} disabled={!enabled}
+  function volume(label: string, key: 'musicLevel' | 'effectsLevel') {
+    return <View style={styles.row}>
+      <Slider style={{ flex: 1, height: 44 }} accessibilityLabel={label}
         value={p[key]} minimumValue={0} maximumValue={100} step={1} minimumTrackTintColor={accent}
         maximumTrackTintColor={t.line} thumbTintColor={accent} onValueChange={v => configure({ [key]: Math.round(v) })} />
       <Text style={[note, { minWidth: 46, textAlign: 'right' }]}>{p[key]}%</Text>
@@ -151,7 +159,7 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
   }
   return <View style={[styles.width, { flex: 1 }]}>
     <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
-      {group(tabs, tab, i => { setTab(i); setReset(false); }, true)}
+      {group(main ? [...tabs, ui.help] : tabs, tab, i => { setTab(i); setReset(false); }, true)}
     </View>
     <ScrollView keyboardShouldPersistTaps="handled" key={tab} contentContainerStyle={styles.content}>
       {main && tab === 0 && <View style={card}>
@@ -159,26 +167,26 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
         {group(locales.map(lang => languages[lang]), locales.indexOf(p.language), i => {
           if (locales[i] !== p.language) configure({ language: locales[i] });
         })}
-        <Text style={note}>{ui.languageHint}</Text>
+        <UiText style={note}>{ui.languageHint}</UiText>
       </View>}
-      {tab !== 2 && <View style={[card, { backgroundColor: t.page }]}>
+      {tab < 2 && <View style={[card, { backgroundColor: t.page }]}>
         <View style={styles.row}>
           <Text style={note}>{ui.textPreview}</Text>
           {tab === 1 && button(ui.replay, () => setReplay(n => n + 1))}
         </View>
-        {tab === 0 ? <Text style={t.prose}>{sample}</Text> :
+        {tab === 0 ? <UiText style={t.prose}>{sample}</UiText> :
           <TypedText key={p.language + speed.id + replay} style={[t.prose, { minHeight: t.prose.lineHeight * 2 }]} interval={speed.ms} text={sample} />}
       </View>}
       {tab === 0 && <>
         <View style={card}>
           <Text style={[styles.label, ink]}>{ui.background}</Text>
-          <View style={styles.row}>
+          <View style={[styles.row, { gap: 5 }]}>
             {papers.map((paper, i) => <Pressable key={paper.name} accessibilityRole="radio" accessibilityState={{ checked: i === p.paper }}
               accessibilityLabel={ui.paper[i]} onPress={() => configure({ paper: i })} style={styles.swatch}>
               <View style={[styles.tile, { backgroundColor: paper.page, borderColor: i === p.paper ? accent : t.line, borderWidth: i === p.paper ? 3 : 1 }]}>
                 <Text style={{ color: paper.inks[p.ink], fontSize: 19 }}>{ui.glyph}</Text>
               </View>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[note, i === p.paper && { color: accent, fontWeight: '700' }]}>{ui.paper[i]}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[note, { fontSize: 13 }, i === p.paper && { color: accent, fontWeight: '700' }]}>{ui.paper[i]}</Text>
             </Pressable>)}
           </View>
           <Text style={[styles.label, ink]}>{ui.textColor}</Text>
@@ -189,11 +197,13 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
           </View>
         </View>
         <View style={card}>
-          <View style={styles.row}>
-            <Text style={[styles.label, ink, { flex: 1 }]}>{ui.size}</Text>
-            {button('−', () => configure({ size: p.size - 1 }), p.size <= 14, ui.smaller)}
-            <Text style={[ink, styles.label]}>{p.size}</Text>
-            {button('＋', () => configure({ size: p.size + 1 }), p.size >= 28, ui.larger)}
+          <View style={[styles.row, { flexWrap: 'wrap' }]}>
+            <Text style={[styles.label, ink]}>{ui.size}</Text>
+            <View style={styles.row}>
+              {button('−', () => configure({ size: p.size - 1 }), p.size <= 14, ui.smaller, true)}
+              <Text style={[ink, styles.label]}>{p.size}</Text>
+              {button('＋', () => configure({ size: p.size + 1 }), p.size >= 28, ui.larger, true)}
+            </View>
           </View>
           <Text style={[styles.label, ink]}>{ui.spacing}</Text>
           {group(ui.gaps, p.spacing, spacing => configure({ spacing }))}
@@ -217,67 +227,105 @@ export function ReadingSettings({ main = false }: { main?: boolean }) {
       {tab === 2 && <>
         <View style={card}>
           {toggle(ui.music, 'music')}
-          {volume(ui.musicVolume, 'musicLevel', p.music)}
-          {!!musicKeys.length && <Text style={note}>{reading ? ui.chapter : ui.preview} · {musicTitle(reading ?? musicKeys[song])}</Text>}
-          {!!musicKeys.length && !reading && <View style={styles.row}>
-            {button(ui.prev, () => setSong(i => (i + musicKeys.length - 1) % musicKeys.length), !p.music)}
-            {button(ui.next, () => setSong(i => (i + 1) % musicKeys.length), !p.music)}
+          {p.music && volume(ui.musicVolume, 'musicLevel')}
+          {p.music && !!musicKeys.length && <Text style={note}>{reading ? ui.chapter : ui.preview} · {musicTitle(reading ?? musicKeys[song])}</Text>}
+          {p.music && !!musicKeys.length && !reading && <View style={styles.row}>
+            {button(ui.prev, () => setSong(i => (i + musicKeys.length - 1) % musicKeys.length))}
+            {button(ui.next, () => setSong(i => (i + 1) % musicKeys.length))}
           </View>}
-          {!p.music || !p.musicLevel ? <Text style={note}>{p.music ? ui.silent : ui.off}</Text>
-            : musicPlayer && <MusicProgress key={musicPlayer.id} player={musicPlayer} />}
+          {p.music && (!p.musicLevel ? <UiText style={note}>{ui.silent}</UiText>
+            : musicPlayer && <MusicProgress key={musicPlayer.id} player={musicPlayer} />)}
         </View>
         <View style={card}>
           {toggle(ui.effects, 'effects')}
-          {volume(ui.effectsVolume, 'effectsLevel', p.effects)}
-          <Text style={note}>{ui.previewEffects}</Text>
-          <View style={styles.row}>
-            {button(ui.choice, () => play('choice'), !p.effects || !p.effectsLevel)}
-            {button(ui.inventory, () => play('inventory'), !p.effects || !p.effectsLevel)}
-          </View>
+          {p.effects && <>
+            {volume(ui.effectsVolume, 'effectsLevel')}
+            <Text style={note}>{ui.previewEffects}</Text>
+            <View style={styles.row}>
+              {button(ui.choice, () => play('choice'), !p.effectsLevel)}
+              {button(ui.inventory, () => play('inventory'), !p.effectsLevel)}
+            </View>
+          </>}
         </View>
       </>}
-      <Text style={[note, { textAlign: 'center' }]}>{ui.autosave}</Text>
-      {reset ? <View style={card}>
-        <Text style={ink}>{ui.confirmReset}</Text>
-        <View style={styles.row}>
-          {button(ui.cancel, () => setReset(false))}
-          {button(ui.reset, () => { configure({ ...defaults, legacyReaderName: p.legacyReaderName, language: p.language }); setReset(false); })}
-        </View>
-      </View> : button(ui.resetSettings, () => setReset(true))}
-      {main && tester && <View style={styles.accountRow}>
-        <Text selectable style={[styles.accountText, { color: t.muted }]}>
-          {account.title} {tester.id}
-        </Text>
-        <Pressable accessibilityRole="button" onPress={copyNumber} style={styles.copy}>
-          <Text style={[styles.accountText, { color: t.muted }]}>{copied ? account.copied : account.copy}</Text>
-        </Pressable>
+      {!help && <View style={styles.footer}>
+        <UiText style={[note, styles.autosave]}>{ui.autosave}</UiText>
+        {reset ? <View style={card}>
+          <UiText style={[ink, { lineHeight: 22 }]}>{ui.confirmReset}</UiText>
+          <View style={styles.row}>
+            {button(ui.cancel, () => setReset(false))}
+            {button(ui.reset, () => { configure({ ...defaults, legacyReaderName: p.legacyReaderName, language: p.language }); setReset(false); })}
+          </View>
+        </View> : <Pressable accessibilityRole="button" style={styles.copy} onPress={() => setReset(true)}>
+          <Text style={note}>{ui.resetSettings}</Text>
+        </Pressable>}
       </View>}
-      {main && Constants.expoConfig?.version && <Text selectable style={[styles.accountText, { color: t.muted, textAlign: 'center' }]}>
-        {ui.appVersion} {Constants.expoConfig.version}
-      </Text>}
-      <View style={[styles.row, { flexWrap: 'wrap', justifyContent: 'center' }]}>
-        {(['privacy', 'support'] as const).map(path => {
-          const url = 'https://munjangsai-reader.vercel.app/' + path;
-          return <Pressable key={path} accessibilityRole="link" style={styles.button}
-            onPress={() => Linking.openURL(url).catch(() => Alert.alert(ui[path], url))}>
-            <Text style={[note, { textDecorationLine: 'underline' }]}>{ui[path]}</Text>
-          </Pressable>;
-        })}
-      </View>
+      {help && <>
+        {supported && <>
+          <Text accessibilityRole="header" style={[styles.section, { color: t.muted }]}>{ui.purchases}</Text>
+          <View style={[card, styles.list]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={storeCopy.restore}
+              accessibilityState={{ busy: restoring, disabled: restoreDisabled }} disabled={restoreDisabled}
+              onPress={() => { setRestoreResult('restoring'); restore(setRestoreResult); }}
+              style={({ pressed }) => [styles.listRow, { opacity: pressed || (restoreDisabled && !restoring) ? .55 : 1 }]}>
+              <UiText style={[styles.label, { color: accent }]}>{restoring ? storeCopy.checking : storeCopy.restore}</UiText>
+              {restoring && <ActivityIndicator color={accent} />}
+            </Pressable>
+          </View>
+          <View style={styles.helpText}>
+            {!!restoreResult && restoreResult !== 'restoring' && <UiText accessibilityLiveRegion="polite"
+              style={[note, { color: t.color, fontWeight: '600' }]}>{storeCopy.messages[restoreResult]}</UiText>}
+            <UiText style={note}>{bookIds.length ? ui.restoreHint : storeCopy.loadFailed}</UiText>
+          </View>
+        </>}
+        <View style={[card, styles.list]}>
+          {(['support', 'privacy'] as const).map(path => {
+            const url = 'https://munjangsai-reader.vercel.app/' + path;
+            return <Pressable key={path} accessibilityRole="link"
+              style={({ pressed }) => [styles.listRow, pressed && { opacity: .55 },
+                path === 'privacy' && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: t.line }]}
+              onPress={() => Linking.openURL(url).catch(() => Alert.alert(ui[path], url))}>
+              <UiText style={[styles.label, ink]}>{ui[path]}</UiText>
+              <Text accessible={false} style={note}>↗</Text>
+            </Pressable>;
+          })}
+        </View>
+        <View style={styles.footer}>
+          {tester && <View style={[styles.accountRow, { paddingHorizontal: 12 }]}>
+            <View style={{ flexShrink: 1 }}>
+              <Text style={[styles.accountText, { color: t.muted }]}>{account.title}</Text>
+              <Text selectable style={[styles.accountText, ink]}>{tester.id}</Text>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={account.title + ' ' + account.copy}
+              onPress={copyNumber} style={styles.copy}>
+              <Text style={[note, { color: accent }]}>{copied ? account.copied : account.copy}</Text>
+            </Pressable>
+          </View>}
+          {Constants.expoConfig?.version && <Text selectable style={[styles.accountText, { color: t.muted, textAlign: 'center' }]}>
+            {ui.appVersion} {Constants.expoConfig.version}
+          </Text>}
+        </View>
+      </>}
     </ScrollView>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  accountRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 8 },
-  accountText: { fontSize: 12, fontVariant: ['tabular-nums'], flexShrink: 1 },
+  section: { marginTop: 6, marginHorizontal: 12, fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  list: { paddingVertical: 0, gap: 0 },
+  listRow: { minHeight: 52, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  helpText: { paddingHorizontal: 12, gap: 8, marginBottom: 10 },
+  footer: { gap: 4 },
+  autosave: { textAlign: 'center', fontSize: 13, lineHeight: 19 },
+  accountRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
+  accountText: { fontSize: 12, lineHeight: 18, fontVariant: ['tabular-nums'], flexShrink: 1 },
   copy: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   width: { width: '100%', maxWidth: 640, alignSelf: 'center' },
-  content: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
+  content: { paddingHorizontal: 20, paddingBottom: 6, gap: 12 },
   card: { padding: 16, gap: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 34 },
   button: { minHeight: 44, minWidth: 44, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 10, flexGrow: 1, maxWidth: '100%' },
-  label: { fontSize: 16, fontWeight: '600', flexShrink: 1 },
+  label: { fontSize: 16, lineHeight: 22, fontWeight: '600', flexShrink: 1 },
   group: { flexDirection: 'row', padding: 4, borderRadius: 13 },
   option: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 10 },
   swatch: { flex: 1, gap: 5, alignItems: 'center' },

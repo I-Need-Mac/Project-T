@@ -15,6 +15,7 @@ export function open(file) {
   db.exec(`
     pragma foreign_keys=on;
     pragma secure_delete=on;
+    create table if not exists visibility(story text primary key, mode text not null check(mode in ('public','test','hidden')));
     create table if not exists testers(id text primary key, label text not null, created integer not null);
     create table if not exists authors(id text primary key, name text not null, bio text not null);
     create table if not exists credits(story text primary key, author text references authors(id));
@@ -28,20 +29,30 @@ export function open(file) {
   return db;
 }
 
-export function readStore(db, day, admin=false) {
+export function setVisibility(db, {story, mode, revision}) {
+  if (!ids.has(story) || !['public','test','hidden'].includes(mode)) return 400;
+  if (revision !== db.prepare('select revision from settings').get().revision) return 409;
+  db.prepare('insert or replace into visibility values(?,?)').run(story,mode);
+  db.exec('update settings set revision=revision+1');
+  return 200;
+}
+
+export function readStore(db, day, admin=false, tester=false) {
+  const visibility=Object.fromEntries(db.prepare('select * from visibility').all().map(r=>[r.story,r.mode]));
+  const visible=c=>admin || !visibility[c.id] || visibility[c.id]==='public' || (tester && visibility[c.id]==='test');
   const authors = db.prepare('select id as slug,name as display_name,bio from authors order by name').all();
   const byId = new Map(authors.map(a=>[a.slug,a]));
   const credits = new Map(db.prepare('select * from credits').all().map(r=>[r.story,r.author]));
   const counts = new Map(db.prepare('select story,count(*) n from hits where day between ? and ? group by story')
     .all(day-6,day).map(r=>[r.story,r.n]));
-  const stories = catalog.map(c => ({...c,title:{...c.title,author:byId.get(credits.get(c.id))},
+  const stories = catalog.filter(visible).map(c => ({...c,title:{...c.title,author:byId.get(credits.get(c.id))},
     reads:counts.get(c.id) ?? 0})).sort((a,b)=>b.reads-a.reads);
   let rank = 0;
   stories.forEach((s,i)=>{
     if (!i || s.reads !== stories[i-1].reads) rank = i+1;
     s.rank = s.reads ? rank : null;
   });
-  return {stories,authors:admin ? authors : authors.filter(a=>stories.some(s=>s.title.author===a)),
+  return {stories,...(admin ? {visibility} : tester ? {testOnly:stories.filter(s=>visibility[s.id]==='test').map(s=>s.id)} : {}),authors:admin ? authors : authors.filter(a=>stories.some(s=>s.title.author===a)),
     revision:db.prepare('select revision from settings').get().revision};
 }
 

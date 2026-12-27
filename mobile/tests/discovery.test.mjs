@@ -36,3 +36,17 @@ test('search works across titles, authors, genres and combines with a genre filt
   assert.deepEqual(search('숲', 'SF').results, []);
   assert.equal(search('  ', 'removed').filtering, false);
 });
+
+test('multi-story shelves show weekly highlights above the complete list, even with two titles', () => {
+  const shelf = (items, query = '', genre = '') => discover(items, titles, catalog, query, genre);
+  assert.deepEqual(shelf(['a']).highlights, []);
+  const pair = shelf(['a', 'b']);
+  assert.deepEqual(pair.highlights, ['b', 'a']);
+  assert.deepEqual(pair.results, ['a', 'b']);
+  assert.deepEqual(shelf(ids).highlights, ['b', 'd', 'a']);
+  assert.deepEqual(shelf(ids, '별').highlights, []);
+  assert.deepEqual(shelf(ids, '', '동화').highlights, []);
+  const pending = discover(['a', 'c'], { a: { name: 'A' }, c: titles.c }, catalog, '', '');
+  assert.deepEqual(pending.ranked, []);
+  assert.deepEqual(pending.highlights, ['a', 'c']);
+});

@@ -2,7 +2,7 @@ import { previewNodes } from '../src/story/pack.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cues, typingSteps, sentenceEnds, reactToScene, splitScene } from '../src/story/pacing.ts';
+import { cues, typingSteps, sentenceEnds, reactToScene, sceneHelp, splitScene } from '../src/story/pacing.ts';
 import { choose, options, restore, start } from '../src/story/engine.ts';
 import { access, catalog } from '../src/story/access.ts';
 
@@ -70,4 +70,13 @@ test('typing progresses inside a sentence without extra beats for wrapped lines'
   assert.ok(steps.every((s,i) => !i || s.at > steps[i-1].at && s.end > steps[i-1].end));
   assert.deepEqual(typingSteps(text.replace('\n',' ')), steps);
   assert.equal(typingSteps('🌙 밤.')[0].end, 2);
+});
+
+test('only the three LastSignal instructions appear as localized reader help', () => {
+  for (const node of ['Story_0010', 'Story_0040', 'Story_0048']) {
+    assert.equal(sceneHelp('LastSignal', node, { toast: '確認用カセット' }), '確認用カセット');
+    assert.equal(sceneHelp('RYTA', node, { toast: 'label' }), undefined);
+  }
+  assert.equal(sceneHelp('LastSignal', 'Story_0100', { toast: '기록 01' }), undefined);
+  assert.equal(sceneHelp('theLAB', 'Story_0407', { toast: '폐쇄 구역' }), undefined);
 });

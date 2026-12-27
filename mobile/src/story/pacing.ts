@@ -2,6 +2,12 @@ import { bundledCues } from '../data/bundled.ts';
 import type { BookId } from './books';
 import type { Progress, Scene } from './engine';
 
+// Other toast fields contain location or chapter labels, not player instructions.
+const helpScenes = new Set(['Story_0010', 'Story_0040', 'Story_0048']);
+export function sceneHelp(id: BookId, node: string, scene?: Pick<Scene, 'toast'>) {
+  return id === 'LastSignal' && helpScenes.has(node) ? scene?.toast.trim() : undefined;
+}
+
 // Offsets in the original prose, independent of the device's font and line wrapping.
 export function sentenceEnds(text: string) {
   const ends: number[] = [];

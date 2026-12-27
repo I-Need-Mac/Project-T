@@ -3,8 +3,9 @@ import { testers, editTester, testerId } from '../lib/testers.js';
 import catalog from '../lib/catalog.json' with {type:'json'};
 import editorVersions from '../lib/editor-versions.json' with {type:'json'};
 import { roleFor } from '../lib/admin-auth.js';
-import { run, dayAt, readStore, ids, edit, record } from '../lib/database.js';
-import { configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl } from '../lib/metrics.js';
+import { run, dayAt, readStore, setVisibility, ids, edit, record } from '../lib/database.js';
+import { analyze } from '../lib/analytics.js';
+import { analyticsVisitor, downloadSource, accountPattern, captureReaderProgress, configure, links, log, capture, visitorInfo, pages, storyEvents, summary, storeUrl } from '../lib/metrics.js';
 
 export default async function handler(req,res) {
   const query=new URL(req.url,'https://localhost').searchParams;
@@ -25,6 +26,13 @@ export default async function handler(req,res) {
     if(req.method==='OPTIONS') return res.status(204).end();
   }
   try {
+    if(action==='catalog' && req.method==='POST'){
+      const id=testerId(req.body?.key);
+      if(!id) return fail(400);
+      const {data}=await run(db=>({data:readStore(db,day,false,!!db.prepare('select 1 from testers where id=?').get(id))}));
+      data.stories=await publishedStories(data.stories);
+      return res.json(data);
+    }
     if(action==='tester'){
       if(req.method!=='POST') return fail(405);
       const id=testerId(req.body?.key);
@@ -33,27 +41,49 @@ export default async function handler(req,res) {
       return res.json({id,allowed});
     }
     if(req.method==='GET' && action==='links') {
-      const {data}=await run(db=>({data:links(db)}));
+      const {data}=await run(db=>{
+        const write=query.get('entry')==='download' && address && secret
+          ? capture(db,visitorInfo(req,day,address,secret),'downloadVisit',downloadSource(query),'',now)
+          : false;
+        return {data:links(db),write};
+      });
       return res.json({ios:!!data.ios,android:!!data.android});
     }
     if(req.method==='GET' && action==='go') {
       const platform=query.get('platform');
       if(!['ios','android'].includes(platform)) return fail(400);
+      const source=downloadSource(query);
       const {url}=await run(db=>{
         const url=storeUrl(platform,links(db)[platform]);
-        const write=!!(url && address && secret && capture(db,visitorInfo(req,day,address,secret),'out',platform));
-        return {url,write};
+        if(!address || !secret) return {url};
+        const who=visitorInfo(req,day,address,secret);
+        const visit=query.get('manual')!=='1' && capture(db,who,'downloadVisit',source,'',now);
+        const attributed=url && capture(db,who,platform==='ios'?'downloadIos':'downloadAndroid',source,'',now);
+        const outbound=url && capture(db,who,'out',platform,source,now);
+        return {url,write:visit || attributed || outbound};
       });
-      res.setHeader('Location',url||'/download?choose=1');
+      const fallback=new URLSearchParams({choose:'1'});
+      if(source) fallback.set(query.has('src')?'src':'utm_source',source);
+      res.setHeader('Location',url||'/download?'+fallback);
       return res.status(302).end();
     }
     const days=Number(query.get('days')||7);
+    const account=query.get('reader')||'';
+    if(admin && account && !accountPattern.test(account)) return fail(400);
     if(admin && ![1,7,30].includes(days)) return fail(400);
-    const dashboard=db=>({...readStore(db,day,true),testers:testers(db),links:links(db),metrics:summary(db,day,days,now)});
+    const platform=query.get('platform')||'';
+    const storyFilter=query.get('work')||'';
+    const identity=query.get('identity')||'';
+    if(admin && (!['','app-ios','app-android'].includes(platform) ||
+      !['','account','network'].includes(identity) || (storyFilter && !ids.has(storyFilter)))) return fail(400);
+    const dashboard=db=>({
+      ...readStore(db,day,true), links:links(db), testers:testers(db), metrics:summary(db,day,days,now,account),
+      analytics:analyze(db,day,days,{platform,story:storyFilter,identity}),
+    });
     if(req.method==='GET' && ['admin','catalog','rankings','author'].includes(action)) {
       const {data}=await run(db=>({data:admin?dashboard(db):readStore(db,day)}));
       if(action==='catalog') data.stories=await publishedStories(data.stories);
-      if(!admin) res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=30');
+
       if(action==='author'){
         const author=data.authors.find(a=>a.slug===query.get('id'));
         if(!author) return fail(404);
@@ -68,7 +98,7 @@ export default async function handler(req,res) {
     if(!input || typeof input!=='object') return fail(400);
     if(admin){
       const op=input.op??'author';
-      if(!['login','links','author','logout','testerAdd','testerRemove'].includes(op)) return fail(400);
+      if(!['login','links','author','logout','visibility','testerAdd','testerRemove'].includes(op)) return fail(400);
       if(role==='editor'){
         await run(db=>{
           log(db,op==='login'?'editorLogin':'editorLogout','',now);
@@ -78,28 +108,37 @@ export default async function handler(req,res) {
           .map(({id,title})=>({id,version:editorVersions[id],title:{name:title.name}})):[]});
       }
       const result=await run(db=>{
-        const status=op==='links'?configure(db,input,now):op==='author'?edit(db,input):
+        const status=op==='links'?configure(db,input,now):op==='visibility'?setVisibility(db,input):op==='author'?edit(db,input):
           op==='testerAdd'||op==='testerRemove'?editTester(db,input,now):200;
         if(status!==200) return {status};
-        log(db,op,op==='author'?input.story:'',now);
+        log(db,op,op==='author'||op==='visibility'?input.story:'',now);
         return {status,write:true,data:dashboard(db)};
       });
       return result.status===200?res.json(result.data):fail(result.status);
     }
     if(!address || !secret) return fail(400);
-    const {story,client,percent}=input;
+    const {story,client,percent,reader}=input;
     const kind=input.kind;
     if((['preview','sampleEnd'].includes(kind) && input.page!=='app') || (kind==='page' && input.page==='play')) return fail(410);
     if(percent!==undefined && (!['preview','full'].includes(kind) || !Number.isInteger(percent)
         || percent<0 || percent>100 || percent%10!==0)) return fail(400);
+    if(reader!==undefined && (action!=='event' || !['ios','android'].includes(client)
+      || percent===undefined || !reader || typeof reader.id!=='string' || !accountPattern.test(reader.id)
+      || typeof reader.key!=='string' || !/^[a-f0-9]{64}$/.test(reader.key))) return fail(400);
     const page=kind==='page';
     if(page?!pages.includes(input.page):!storyEvents.includes(kind)||!ids.has(story)) return fail(400);
     const source=['direct','search','social','external','internal','app'].includes(input.source)?input.source:'direct';
     const who=visitorInfo(req,day,address,secret,client);
+    if(input.analyticsId!==undefined){
+      if(!['ios','android'].includes(client) || typeof input.analyticsId!=='string' ||
+        !/^[a-f0-9]{64}$/.test(input.analyticsId) || (reader && reader.key!==input.analyticsId)) return fail(400);
+      who.visitor=analyticsVisitor(input.analyticsId,secret);
+    }
     await run(db=>{
       const read=['preview','full'].includes(kind) && record(db,day,story,address,secret);
       const write=capture(db,who,kind,page?input.page:story,source,now,percent);
-      return {write:read||write};
+      const progress=reader && captureReaderProgress(db,{story,kind,percent,reader},secret,day,now);
+      return {write:read||write||progress};
     });
     return res.status(204).end();
   } catch(error) {

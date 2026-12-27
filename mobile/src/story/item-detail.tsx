@@ -75,10 +75,18 @@ export function ItemDialog({ item, zoom, expand, close }: {
         })}
       </ScrollView>
     </View>
-    {zoom && <Pressable accessibilityRole="button" accessibilityLabel={copy.closeImage} onPress={close} style={s.zoom}>
-      <Image source={artwork[zoom]} resizeMode="contain" style={{ width: '100%', flex: 1 }} />
+    {zoom && <ImageZoom image={zoom} close={close} />}
+  </SafeAreaView>;
+}
+
+export function ImageZoom({ image, close }: { image: string; close: () => void }) {
+  const { prefs } = useLibrary();
+  const copy = readerCopy[prefs.language];
+  return <SafeAreaView style={s.shade} accessibilityViewIsModal>
+    <Pressable accessibilityRole="button" accessibilityLabel={copy.closeImage} onPress={close} style={s.zoom}>
+      <Image source={artwork[image]} resizeMode="contain" style={{ width: '100%', flex: 1 }} />
       <Text style={{ color: 'white', padding: 18 }}>{copy.tapClose}</Text>
-    </Pressable>}
+    </Pressable>
   </SafeAreaView>;
 }
 

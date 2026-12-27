@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { books, bookIds, type BookId } from './books';
 import { restore, type Progress } from './engine';
 
+import { titleStyle } from './typography';
 import { appearance, defaults, loadPreferences, readingSpeeds, type Preferences } from './preferences';
 
 const warnings = {
@@ -15,12 +16,16 @@ const warnings = {
 };
 type Warning = keyof typeof warnings | '';
 
-const Appearance = createContext(appearance(defaults));
+function readerTheme(prefs: Preferences) {
+  return { ...appearance(prefs), title: titleStyle(prefs.language) };
+}
+
+const Appearance = createContext(readerTheme(defaults));
 export const useAppearance = () => useContext(Appearance);
 const prefsKey = 'project-t.preferences.v1';
 type Shelf = Partial<Record<BookId, Progress>>;
 type Change = (id: BookId, update: (previous?: Progress) => Progress, onSaved?: (saved: Progress) => void) => void;
-const Library = createContext<{ deferred: ReadonlySet<string>; shelf: Shelf; ready: boolean; issue: string; change: Change; speed: typeof readingSpeeds[number]; prefs: Preferences; theme: ReturnType<typeof appearance>; configure: (patch: Partial<Preferences>) => void } | null>(null);
+const Library = createContext<{ deferred: ReadonlySet<string>; shelf: Shelf; ready: boolean; issue: string; change: Change; speed: typeof readingSpeeds[number]; prefs: Preferences; theme: ReturnType<typeof readerTheme>; configure: (patch: Partial<Preferences>) => void } | null>(null);
 
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
@@ -28,7 +33,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState(defaults);
   const latest = useRef(defaults);
   const speed = readingSpeeds.find(s => s.id === prefs.speed) ?? readingSpeeds[1];
-  const theme = useMemo(() => appearance(prefs), [prefs]);
+  const theme = useMemo(() => readerTheme(prefs), [prefs]);
   const [ready, setReady] = useState(false);
   const [problem, setIssue] = useState<Warning>('');
   const issue = problem ? warnings[problem][prefs.language] : '';

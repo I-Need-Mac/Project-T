@@ -41,10 +41,16 @@ export function loadPreferences(raw: string | null, oldSpeed: string | null): Pr
   };
 }
 
+const lineSpacing = {
+  ko: [1.45, 1.72, 2],
+  ja: [1.4, 1.6, 1.85],
+  en: [1.35, 1.55, 1.8],
+};
+
 export function appearance(p: Preferences) {
   const paper = papers[p.paper];
   const color = paper.inks[p.ink];
-  const lineHeight = Math.round(p.size * [1.45, 1.72, 2][p.spacing]);
+  const lineHeight = Math.round(p.size * lineSpacing[p.language][p.spacing]);
   const fontWeight = p.bold ? '700' as const : '400' as const;
   return { ...paper, color, illustrations: p.illustrations, dark: p.paper === 4,
     prose: { color, fontSize: p.size, lineHeight, fontWeight },
